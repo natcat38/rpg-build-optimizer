@@ -64,7 +64,7 @@ export function AppDrawer({
                 // on the left it sat flush against the viewport and was never
                 // visible. overscroll-contain keeps the wheel out of the page
                 // behind the overlay.
-                'fixed inset-y-0 left-0 z-50 w-full max-w-md overflow-y-auto overscroll-contain border-l border-r-2 border-l-white/10 border-r-accent/50 bg-surface-700/60 p-6 backdrop-blur-md'
+                'fixed inset-y-0 left-0 z-50 w-full max-w-md overflow-y-auto overscroll-contain border-r-2 border-l border-r-accent/50 border-l-white/10 bg-surface-700/60 p-6 backdrop-blur-md'
               : // pb has to *include* p-5's 1.25rem: a bare safe-area-inset padding overrode
                 // it outright, so on a phone without a safe-area inset the
                 // bottom padding collapsed to 0.
@@ -86,7 +86,7 @@ export function AppDrawer({
                 the 44px target. */}
             <button
               type="button"
-              className="focus-ring touch-target -mr-1 grid w-11 flex-none place-items-center rounded-lg text-muted transition-colors hover:text-paper"
+              className="-mr-1 grid touch-target w-11 flex-none place-items-center rounded-lg text-muted focus-ring transition-colors hover:text-paper"
               onClick={onClose}
               aria-label="Close"
             >

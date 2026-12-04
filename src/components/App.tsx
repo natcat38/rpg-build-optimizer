@@ -75,7 +75,7 @@ const LEFT_PANE = new Set(['step-load', 'step-optimise']);
  *  the first run. Hidden below `lg`, where there is no right pane. */
 function ResultsPlaceholder() {
   return (
-    <div className="well hidden px-5 py-8 text-sm text-muted lg:block">
+    <div className="hidden well px-5 py-8 text-sm text-muted lg:block">
       Results appear here after you run Optimise.
     </div>
   );
@@ -419,7 +419,7 @@ export function App() {
     <div className="relative z-10 mx-auto max-w-3xl px-5 py-12 sm:py-16 lg:max-w-7xl">
       <a
         href="#content"
-        className="focus-ring sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface-700 focus:px-4 focus:py-2 focus:text-paper"
+        className="sr-only focus-ring focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-surface-700 focus:px-4 focus:py-2 focus:text-paper"
       >
         Skip to Content
       </a>
@@ -449,7 +449,7 @@ export function App() {
             <nav
               ref={navRef}
               aria-label="Steps"
-              className="relative flex snap-x scroll-px-5 gap-2 overflow-x-auto border-b border-white/5 bg-surface-800/80 px-5 py-2 backdrop-blur-md mask-[linear-gradient(to_right,transparent,black_12px,black_calc(100%-12px),transparent)]"
+              className="relative flex snap-x scroll-px-5 gap-2 overflow-x-auto border-b border-white/5 bg-surface-800/80 mask-[linear-gradient(to_right,transparent,black_12px,black_calc(100%-12px),transparent)] px-5 py-2 backdrop-blur-md"
             >
               {STEPS.map((s) => {
                 if (!unlocked[s.id]) {
@@ -474,7 +474,7 @@ export function App() {
                         e.preventDefault();
                         setLockedHintShown(true);
                       }}
-                      className="chip touch-target hidden flex-none cursor-not-allowed snap-start items-center whitespace-nowrap border-white/5 text-muted sm:inline-flex"
+                      className="chip hidden touch-target flex-none cursor-not-allowed snap-start items-center border-white/5 whitespace-nowrap text-muted sm:inline-flex"
                     >
                       <LockGlyph />
                       <span className="font-mono">{s.n}</span>
@@ -520,7 +520,7 @@ export function App() {
             {lockedHintShown && (
               <p
                 aria-hidden="true"
-                className="absolute left-5 top-full mt-2 rounded-lg border border-white/10 bg-surface-700 px-3 py-2 text-xs text-paper shadow-panel"
+                className="absolute top-full left-5 mt-2 rounded-lg border border-white/10 bg-surface-700 px-3 py-2 text-xs text-paper shadow-panel"
               >
                 {LOCKED_HINT}
               </p>
@@ -590,7 +590,7 @@ export function App() {
           <div
             className={cn(
               'space-y-10',
-              'lg:grid lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] lg:items-start lg:gap-x-8 lg:space-y-0',
+              'lg:grid lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] lg:items-start lg:space-y-0 lg:gap-x-8',
             )}
           >
             {twoPane ? (

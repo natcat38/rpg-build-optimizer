@@ -84,7 +84,7 @@ export function ArtifactForm() {
 
   return (
     <form
-      className="panel panel-sm space-y-4"
+      className="panel space-y-4 panel-sm"
       onSubmit={(e) => {
         e.preventDefault();
         submit();

@@ -169,7 +169,7 @@ function SearchProgressLine({ onCancel }: { onCancel: () => void }) {
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <p className="text-xs text-muted">
           Searching — <SearchCounts explored={explored} pruned={pruned} /> ·{' '}
-          <span className="font-mono tabular-nums text-paper">
+          <span className="font-mono text-paper tabular-nums">
             {(elapsedMs / 1000).toFixed(1)}s
           </span>
         </p>
@@ -343,7 +343,7 @@ export function OptimizePanel({
   }, [running]);
 
   return (
-    <div className="panel panel-md space-y-5">
+    <div className="panel space-y-5 panel-md">
       <div className="space-y-4">
         {/* Miller's Law: five decisions in one flat grid reads as one big
             choice. Two named groups — what's being built vs. what constrains

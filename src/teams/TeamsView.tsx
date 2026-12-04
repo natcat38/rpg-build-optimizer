@@ -26,7 +26,7 @@ const COMING_SOON: string[] = ['Imaginarium Theater', 'Stygian Onslaught'];
 function TeamCard({ title, team }: { title: string; team: TeamInstance }) {
   const arch = getArchetype(team.archetypeId);
   return (
-    <div data-testid="team-card" className="card min-w-0 p-4">
+    <div data-testid="team-card" className="min-w-0 card p-4">
       <p className="micro-label">{title}</p>
       <h3 className="font-display text-base font-bold text-paper">
         {archetypeName(team.archetypeId)}
@@ -90,7 +90,7 @@ export function TeamsView() {
   );
 
   return (
-    <div className="panel panel-md space-y-4">
+    <div className="panel space-y-4 panel-md">
       <p className="text-xs text-muted">
         Curated from KQM guides for patch {PATCH} — Abyss blessings change each
         patch, so treat these as archetypes, not answers.

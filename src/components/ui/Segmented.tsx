@@ -78,7 +78,7 @@ export function Segmented<T extends string>({
             className={cn(
               // transition-colors, not `transition`: a focus ring that fades
               // in over 150ms reads as lag, so box-shadow stays instant.
-              'focus-ring touch-target flex-1 rounded-md px-3 text-sm font-semibold transition-colors',
+              'touch-target flex-1 rounded-md px-3 text-sm font-semibold focus-ring transition-colors',
               active
                 ? 'bg-accent/15 text-accent-bright'
                 : 'text-muted hover:text-paper',

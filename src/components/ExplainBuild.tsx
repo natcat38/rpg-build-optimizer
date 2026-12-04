@@ -70,7 +70,7 @@ export function ExplainBuild({
       </p>
       <div>
         {(explanation || loading) && (
-          <div className="panel panel-md space-y-2">
+          <div className="panel space-y-2 panel-md">
             <p className="field-label">AI explanation</p>
             {loading ? (
               // Skeleton in the box the text will fill, so the panel doesn't
@@ -92,7 +92,7 @@ export function ExplainBuild({
           a second take had no way to ask for one. */}
       <button
         type="button"
-        className="btn-ghost mt-2"
+        className="mt-2 btn-ghost"
         onClick={() => void run()}
         aria-busy={loading}
         aria-disabled={loading}
