@@ -2,7 +2,7 @@
  * Roster assessment: every owned character with a build score, banded and
  * sorted. A row opens the character's detail drawer.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRoster } from '../state/roster';
 import { useInventory } from '../state/inventory';
 import { useOptimizeRequest } from '../state/optimizeRequest';
@@ -93,6 +93,10 @@ export function RosterView() {
   const artifacts = useInventory((s) => s.artifacts);
   const [showAll, setShowAll] = useState(false);
   const [openKey, setOpenKey] = useState<string | null>(null);
+  // Pending post-drawer scroll; cleared on unmount so it never fires into a
+  // torn-down page.
+  const scrollTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(scrollTimer.current), []);
 
   const byLocation = useMemo(() => groupByLocation(artifacts), [artifacts]);
 
@@ -174,7 +178,11 @@ export function RosterView() {
               // has finished animating out, so scrolling synchronously here is
               // a no-op. ponytail: fixed delay rather than watching for the
               // lock to lift — revisit if vaul's exit timing changes.
-              setTimeout(() => scrollToId('step-optimise'), DRAWER_EXIT_MS);
+              clearTimeout(scrollTimer.current);
+              scrollTimer.current = setTimeout(
+                () => scrollToId('step-optimise'),
+                DRAWER_EXIT_MS,
+              );
             }}
           >
             Optimise This Character
