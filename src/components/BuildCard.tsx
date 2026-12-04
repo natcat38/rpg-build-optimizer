@@ -330,7 +330,7 @@ export function BuildCard({
                         ("Crimson Witch o…") with no way to read them. A
                         clamp would still hide the main-stat value on a 320px
                         phone, so the row simply grows. */}
-                    <span className="min-w-0 flex-1 break-words">
+                    <span className="min-w-0 flex-1 wrap-break-word">
                       <span className="font-medium">
                         {formatSetName(a.setKey)}
                       </span>

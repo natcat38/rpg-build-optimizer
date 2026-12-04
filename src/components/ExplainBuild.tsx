@@ -76,9 +76,9 @@ export function ExplainBuild({
               // Skeleton in the box the text will fill, so the panel doesn't
               // appear from nowhere once the request lands.
               <div aria-hidden="true" className="space-y-2">
-                <div className="h-3 w-full animate-pulse rounded bg-white/10" />
-                <div className="h-3 w-11/12 animate-pulse rounded bg-white/10" />
-                <div className="h-3 w-2/3 animate-pulse rounded bg-white/10" />
+                <div className="h-3 w-full animate-pulse rounded-sm bg-white/10" />
+                <div className="h-3 w-11/12 animate-pulse rounded-sm bg-white/10" />
+                <div className="h-3 w-2/3 animate-pulse rounded-sm bg-white/10" />
               </div>
             ) : (
               <p className="text-sm leading-relaxed text-paper/90">

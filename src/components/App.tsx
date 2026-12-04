@@ -449,7 +449,7 @@ export function App() {
             <nav
               ref={navRef}
               aria-label="Steps"
-              className="relative flex snap-x scroll-px-5 gap-2 overflow-x-auto border-b border-white/5 bg-surface-800/80 px-5 py-2 backdrop-blur-md [mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-12px),transparent)]"
+              className="relative flex snap-x scroll-px-5 gap-2 overflow-x-auto border-b border-white/5 bg-surface-800/80 px-5 py-2 backdrop-blur-md mask-[linear-gradient(to_right,transparent,black_12px,black_calc(100%-12px),transparent)]"
             >
               {STEPS.map((s) => {
                 if (!unlocked[s.id]) {
@@ -598,7 +598,7 @@ export function App() {
                 {/* Sticky, and scrolls on its own when it is taller than the
                     screen (Load plus Optimise is). The -m-1/p-1 pair keeps
                     focus rings from being clipped by that scroll box. */}
-                <div className="sticky top-[4.5rem] -m-1 max-h-[calc(100dvh-5.5rem)] space-y-10 overflow-y-auto p-1">
+                <div className="sticky top-18 -m-1 max-h-[calc(100dvh-5.5rem)] space-y-10 overflow-y-auto p-1">
                   {sampleNode}
                   {loadNode}
                   {optimiseNode}

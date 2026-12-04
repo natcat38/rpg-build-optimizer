@@ -96,7 +96,7 @@ export function Section({
  *  decoration, so it carries no alt text. */
 function Wordmark() {
   return (
-    <h1 className="flex items-center gap-3 font-display text-4xl font-bold leading-tight text-paper sm:text-5xl">
+    <h1 className="flex items-center gap-3 font-display text-4xl font-bold leading-tight text-paper sm:text-5xl sm:leading-none">
       <img
         src="/favicon.svg"
         alt=""

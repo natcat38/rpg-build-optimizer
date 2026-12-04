@@ -170,7 +170,7 @@ export function CharacterDetail({
                 </p>
               )}
               <SourceLink
-                className="inline-flex min-h-6 items-center text-xs text-flux-bright underline [@media(pointer:coarse)]:min-h-11"
+                className="inline-flex min-h-6 items-center text-xs text-flux-bright underline pointer-coarse:min-h-11"
                 href={meta.source}
               >
                 Source guide (KQM)
@@ -181,7 +181,7 @@ export function CharacterDetail({
               {profile && profile.source !== meta.source && (
                 <p>
                   <SourceLink
-                    className="inline-flex min-h-6 items-center text-xs text-muted underline [@media(pointer:coarse)]:min-h-11"
+                    className="inline-flex min-h-6 items-center text-xs text-muted underline pointer-coarse:min-h-11"
                     href={profile.source}
                   >
                     Damage Profile Source

@@ -90,7 +90,7 @@ function SummaryRow({
               conflicts on line 2. From sm everything shares one line. */}
           <span
             title={name}
-            className="min-w-[9rem] flex-1 truncate text-sm text-paper sm:min-w-0"
+            className="min-w-36 flex-1 truncate text-sm text-paper sm:min-w-0"
           >
             {name}
           </span>

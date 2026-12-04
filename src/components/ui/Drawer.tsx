@@ -55,7 +55,7 @@ export function AppDrawer({
       direction={desktop ? 'left' : 'bottom'}
     >
       <Vaul.Portal>
-        <Vaul.Overlay className="fixed inset-0 z-40 bg-surface-900/60 backdrop-blur-sm" />
+        <Vaul.Overlay className="fixed inset-0 z-40 bg-surface-900/60 backdrop-blur-xs" />
         <Vaul.Content
           aria-modal="true"
           className={
