@@ -20,7 +20,7 @@ Per-patch data refresh: `docs/runbooks/patch-refresh.md`.
 memories there too. It is deliberately standalone — no `.claude/` dependency —
 so any agent on any machine picks it up.
 
-## Merging and CI (learned 2026-09-06)
+## Merging and CI
 
 - Auto-merge is disabled on this repo (`gh pr merge --auto` errors); the ruleset
   requires linear history, so a PR whose `mergeStateStatus` is `BEHIND` must be
