@@ -82,7 +82,8 @@
     "@vercel/node": {
       "undici": "6.29.1",
       "@vercel/nft": {
-        "glob": "^14.0.6"
+        "glob": "^14.0.6",
+        "tar": "^8.0.0"
       }
     }
   }
