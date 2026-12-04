@@ -191,7 +191,7 @@ export function ImportPanel() {
   const uidOk = /^\d{9,10}$/.test(uid.trim());
 
   return (
-    <div className="panel panel-md space-y-5">
+    <div className="panel space-y-5 panel-md">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="micro-label">Inventory</span>
         {/* Two explicit element children, not an element plus a bare text
@@ -242,7 +242,7 @@ export function ImportPanel() {
             type="file"
             accept="application/json,.json"
             onChange={(e) => void onFile(e)}
-            className="focus-ring touch-target block w-full cursor-pointer rounded-md text-xs text-muted file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-accent/15 file:px-3 file:py-2 file:font-semibold file:text-accent-bright hover:file:bg-accent/25"
+            className="block touch-target w-full cursor-pointer rounded-md text-xs text-muted focus-ring file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-accent/15 file:px-3 file:py-2 file:font-semibold file:text-accent-bright hover:file:bg-accent/25"
           />
         </div>
 

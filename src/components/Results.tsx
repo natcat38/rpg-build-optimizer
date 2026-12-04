@@ -268,7 +268,7 @@ export function Results({
           {relax && relaxTo != null && (
             <button
               type="button"
-              className="btn-ghost mt-2"
+              className="mt-2 btn-ghost"
               onClick={() => onRelax(relax.key, relaxTo)}
             >
               Relax {statLabel(relax.key)} to {formatStat(relax.key, relaxTo)}
@@ -382,7 +382,7 @@ export function Results({
           <Callout tone="error" className="mt-2">
             <p>Couldn’t copy automatically — copy it from here:</p>
             <input
-              className="field mt-2"
+              className="mt-2 field"
               readOnly
               value={share.url}
               aria-label="Share link"
@@ -413,7 +413,7 @@ export function Results({
       {searched && (
         <div className="panel space-y-2 px-4 py-3">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs">
-            <span className="micro-label font-mono">Exact search</span>
+            <span className="font-mono micro-label">Exact search</span>
             {/* Sentence in the body face, numerals in mono: a full sentence set
                 in mono reads as output, not prose. */}
             <span className="text-muted">

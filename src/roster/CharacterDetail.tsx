@@ -81,7 +81,7 @@ export function CharacterDetail({
         id={panelId}
         aria-labelledby={tabId(tab)}
         tabIndex={0}
-        className="focus-ring space-y-3 rounded-lg text-sm"
+        className="space-y-3 rounded-lg text-sm focus-ring"
       >
         {tab === 'Overview' && (
           <>
@@ -116,7 +116,7 @@ export function CharacterDetail({
               const a = artifacts.find((x) => x.slot === s);
               return (
                 <li key={s} className="well px-3 py-2">
-                  <span className="mr-2 text-xs uppercase text-muted">
+                  <span className="mr-2 text-xs text-muted uppercase">
                     {SLOT_LABELS[s]}
                   </span>
                   {a ? (
@@ -170,7 +170,7 @@ export function CharacterDetail({
                 </p>
               )}
               <SourceLink
-                className="inline-flex min-h-6 items-center text-xs text-flux-bright underline [@media(pointer:coarse)]:min-h-11"
+                className="inline-flex min-h-6 items-center text-xs text-flux-bright underline pointer-coarse:min-h-11"
                 href={meta.source}
               >
                 Source guide (KQM)
@@ -181,7 +181,7 @@ export function CharacterDetail({
               {profile && profile.source !== meta.source && (
                 <p>
                   <SourceLink
-                    className="inline-flex min-h-6 items-center text-xs text-muted underline [@media(pointer:coarse)]:min-h-11"
+                    className="inline-flex min-h-6 items-center text-xs text-muted underline pointer-coarse:min-h-11"
                     href={profile.source}
                   >
                     Damage Profile Source

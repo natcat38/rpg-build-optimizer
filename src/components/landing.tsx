@@ -45,7 +45,7 @@ export function Section({
     <div className={collapse ? 'min-w-0 flex-1' : 'mb-3'}>
       <h2
         id={headingId}
-        className="text-pretty font-display text-2xl font-bold tracking-tight text-paper"
+        className="font-display text-2xl font-bold tracking-tight text-pretty text-paper"
       >
         {n != null && (
           <span className="section-badge mr-3 align-middle">
@@ -70,7 +70,7 @@ export function Section({
           open={collapse.open}
           onToggle={(e) => collapse.onOpenChange(e.currentTarget.open)}
         >
-          <summary className="focus-ring touch-target mb-3 flex cursor-pointer select-none items-center gap-3 rounded-lg">
+          <summary className="mb-3 flex touch-target cursor-pointer items-center gap-3 rounded-lg focus-ring select-none">
             {heading}
             <span
               aria-hidden="true"
@@ -96,7 +96,7 @@ export function Section({
  *  decoration, so it carries no alt text. */
 function Wordmark() {
   return (
-    <h1 className="flex items-center gap-3 font-display text-4xl font-bold leading-tight text-paper sm:text-5xl">
+    <h1 className="flex items-center gap-3 font-display text-4xl leading-tight font-bold text-paper sm:text-5xl sm:leading-none">
       <img
         src="/favicon.svg"
         alt=""
@@ -161,7 +161,7 @@ export function SolvedHero({ hero }: { hero: HeroExample | null }) {
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
           <div>
             <p className="micro-label">Crit Value · fixed demo inventory</p>
-            <p className="font-mono text-3xl font-bold leading-none text-accent-bright">
+            <p className="font-mono text-3xl leading-none font-bold text-accent-bright">
               {formatScore(score, 1)}
             </p>
           </div>
@@ -170,7 +170,7 @@ export function SolvedHero({ hero }: { hero: HeroExample | null }) {
               brute force. Sentence in the body face, numerals in mono. */}
           <p className="max-w-sm text-xs leading-relaxed text-muted">
             Search space:{' '}
-            <span className="font-mono tabular-nums text-paper">
+            <span className="font-mono text-paper tabular-nums">
               {formatCount(naive)}
             </span>{' '}
             combinations · <SearchCounts explored={explored} pruned={pruned} />{' '}

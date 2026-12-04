@@ -43,7 +43,7 @@ function Row({
     <li className="card transition-colors hover:border-accent/30 hover:bg-surface-700/70">
       <button
         type="button"
-        className="focus-ring touch-target flex w-full flex-col items-stretch gap-2 rounded-xl px-4 py-3 text-left transition-transform active:scale-[0.995] sm:flex-row sm:items-center sm:gap-3"
+        className="flex touch-target w-full flex-col items-stretch gap-2 rounded-xl px-4 py-3 text-left focus-ring transition-transform active:scale-[0.995] sm:flex-row sm:items-center sm:gap-3"
         onClick={() => onOpen(characterKey)}
       >
         {/* No <h3>: a heading inside a button is stripped of its heading role
@@ -131,7 +131,7 @@ export function RosterView() {
   const openEntry = openKey ? entries[openKey] : undefined;
 
   return (
-    <div className="panel panel-md space-y-3">
+    <div className="panel space-y-3 panel-md">
       {/* The Section hint above already says what this list is and how it is
           ordered; this line only adds what the hint can't — the formula. */}
       <p className="text-sm text-muted">
@@ -167,7 +167,7 @@ export function RosterView() {
           />
           <button
             type="button"
-            className="btn-primary mt-4 w-full"
+            className="mt-4 btn-primary w-full"
             onClick={() => {
               const s = useOptimizeRequest.getState();
               s.setCharacterKey(openKey);

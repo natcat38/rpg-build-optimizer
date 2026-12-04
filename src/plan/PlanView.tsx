@@ -78,7 +78,7 @@ function SummaryRow({
           if (e.currentTarget.open) setMounted(true);
         }}
       >
-        <summary className="focus-ring touch-target flex w-full cursor-pointer select-none flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-3 py-2 text-left transition-colors hover:bg-white/5">
+        <summary className="flex touch-target w-full cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-3 py-2 text-left focus-ring transition-colors select-none hover:bg-white/5">
           <span
             aria-hidden="true"
             className="w-3 flex-none text-2xs text-muted transition group-open:rotate-90"
@@ -90,12 +90,12 @@ function SummaryRow({
               conflicts on line 2. From sm everything shares one line. */}
           <span
             title={name}
-            className="min-w-[9rem] flex-1 truncate text-sm text-paper sm:min-w-0"
+            className="min-w-36 flex-1 truncate text-sm text-paper sm:min-w-0"
           >
             {name}
           </span>
           {value !== null ? (
-            <span className="font-mono text-sm tabular-nums text-accent-bright">
+            <span className="font-mono text-sm text-accent-bright tabular-nums">
               {value}
             </span>
           ) : (
@@ -127,7 +127,7 @@ function SummaryRow({
               : ''}
           </span>
         </summary>
-        <div className="px-3 pb-3 pt-1">{mounted && children}</div>
+        <div className="px-3 pt-1 pb-3">{mounted && children}</div>
       </details>
     </li>
   );
@@ -287,7 +287,7 @@ export function PlanView({
 
   return (
     <div className="space-y-4">
-      <div className="panel panel-md flex flex-wrap items-center justify-between gap-3">
+      <div className="panel flex flex-wrap items-center justify-between gap-3 panel-md">
         {/* The Section hint above already says "an optimised build for all
             eight members, plus one farming list"; this line only adds the
             part it doesn't — who gets first pick of the shared bag. */}
@@ -361,7 +361,7 @@ export function PlanView({
             return (
               <section
                 key={team.archetypeId}
-                className="panel panel-sm space-y-2"
+                className="panel space-y-2 panel-sm"
               >
                 <h3 className="font-display text-base font-bold text-paper">
                   {i === 0 ? 'First Half' : 'Second Half'} —{' '}
@@ -399,7 +399,7 @@ export function PlanView({
           })}
 
           {plan.farming.length > 0 && (
-            <div className="panel panel-md space-y-2">
+            <div className="panel space-y-2 panel-md">
               <h3 className="font-display text-base font-bold text-paper">
                 What to Farm
               </h3>
@@ -411,7 +411,7 @@ export function PlanView({
             </div>
           )}
           {advice.length > 0 && (
-            <div className="panel panel-md space-y-2">
+            <div className="panel space-y-2 panel-md">
               <h3 className="font-display text-base font-bold text-paper">
                 Worth Investing In
               </h3>
@@ -429,7 +429,7 @@ export function PlanView({
                           {' '}
                           <SourceLink
                             href={a.source}
-                            className="focus-ring underline decoration-dotted underline-offset-2 hover:text-paper"
+                            className="underline decoration-dotted underline-offset-2 focus-ring hover:text-paper"
                           >
                             source
                           </SourceLink>

@@ -24,7 +24,7 @@ export function Disclosure({
     <details className={cn('group', className)} {...rest}>
       <summary
         className={cn(
-          'focus-ring inline-flex cursor-pointer select-none items-center gap-2 rounded-md transition',
+          'inline-flex cursor-pointer items-center gap-2 rounded-md focus-ring transition select-none',
           size === 'md' ? 'min-h-11 py-2 text-sm font-medium' : 'py-1',
           tone === 'flux'
             ? 'text-flux-bright hover:text-flux'

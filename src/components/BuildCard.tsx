@@ -132,7 +132,7 @@ function DrivingThis({
                     value={peak > 0 ? (Math.abs(m.value) / peak) * 100 : 0}
                     className="min-w-0 flex-1"
                   />
-                  <span className="flex-none font-mono tabular-nums text-paper/80">
+                  <span className="flex-none font-mono text-paper/80 tabular-nums">
                     {formatScore(m.value)}
                   </span>
                 </li>
@@ -190,7 +190,7 @@ export function BuildCard({
   const weakest = grade?.perStat.reduce((a, s) => (s.pct < a.pct ? s : a));
 
   return (
-    <div className="panel panel-sm space-y-5">
+    <div className="panel space-y-5 panel-sm">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           {rank != null && (
@@ -204,7 +204,7 @@ export function BuildCard({
           <div>
             <p className="micro-label">{objectiveLabel(request.objective)}</p>
             <div className="flex items-baseline gap-2">
-              <p className="font-mono text-2xl font-bold leading-tight text-accent-bright">
+              <p className="font-mono text-2xl leading-tight font-bold text-accent-bright">
                 {formatScore(build.objectiveValue)}
               </p>
               {delta != null && (
@@ -214,7 +214,7 @@ export function BuildCard({
                 // separator. The sign comes from the value rather than being
                 // written in, so a zero gap can't print as "−0.0".
                 <span
-                  className="chip flex-none px-1.5 py-0 font-mono text-2xs tabular-nums text-muted"
+                  className="chip flex-none px-1.5 py-0 font-mono text-2xs text-muted tabular-nums"
                   aria-label={`Rank gap: ${formatScore(delta)} against rank 1`}
                   title="Gap to rank 1 in the ranking score"
                 >
@@ -303,7 +303,7 @@ export function BuildCard({
         {SHOW.map((k) => (
           <div key={k} className="flex items-baseline justify-between gap-2">
             <dt className="text-muted">{statLabel(k)}</dt>
-            <dd className="font-mono tabular-nums text-paper">
+            <dd className="font-mono text-paper tabular-nums">
               {formatStat(k, build.totals[k] ?? 0)}
             </dd>
           </div>
@@ -320,7 +320,7 @@ export function BuildCard({
                     box this used to sit in was scaffolding for an unreliable
                     text glyph — the mark carries itself now. */}
                 <SlotGlyph slot={s} className="h-[17px] w-[17px] text-accent" />
-                <span className="w-16 flex-none text-xs uppercase tracking-wide text-muted">
+                <span className="w-16 flex-none text-xs tracking-wide text-muted uppercase">
                   {SLOT_LABELS[s]}
                 </span>
                 {a ? (
@@ -330,7 +330,7 @@ export function BuildCard({
                         ("Crimson Witch o…") with no way to read them. A
                         clamp would still hide the main-stat value on a 320px
                         phone, so the row simply grows. */}
-                    <span className="min-w-0 flex-1 break-words">
+                    <span className="min-w-0 flex-1 wrap-break-word">
                       <span className="font-medium">
                         {formatSetName(a.setKey)}
                       </span>

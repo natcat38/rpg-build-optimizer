@@ -13,11 +13,11 @@ export function SearchCounts({
 }) {
   return (
     <>
-      <span className="font-mono tabular-nums text-paper">
+      <span className="font-mono text-paper tabular-nums">
         {formatCount(explored)}
       </span>{' '}
       leaves evaluated ·{' '}
-      <span className="font-mono tabular-nums text-paper">
+      <span className="font-mono text-paper tabular-nums">
         {formatCount(pruned)}
       </span>{' '}
       subtrees pruned

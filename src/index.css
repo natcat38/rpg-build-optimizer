@@ -1,6 +1,179 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@config '../tailwind.config.js';
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility focus-ring {
+  /* The two cross-cutting recipes. Defined first: the classes below @apply
+     them, and Tailwind can only resolve @apply against a rule it has read. */
+
+  /* The one focus treatment. `ring-offset-surface-900` is not optional —
+     Tailwind's default ringOffsetColor is white, which on this chassis paints
+     a bright halo instead of a gap. */
+  @apply outline-hidden focus-visible:ring-2 focus-visible:ring-accent/70 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-900;
+}
+
+@utility touch-target {
+  /* 44px: the minimum comfortable touch target. */
+  @apply min-h-11;
+  touch-action: manipulation; /* no double-tap-zoom delay on mobile */
+}
+
+@utility panel {
+  /* Instrument panel with a hairline accent border. Padding is not baked in —
+     pick .panel-md or .panel-sm, or explicit utilities for the odd case. */
+  @apply relative rounded-2xl border border-white/10 bg-surface-700/60 shadow-panel backdrop-blur-md;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      140deg,
+      rgb(var(--accent) / 0.4),
+      rgb(var(--accent) / 0.02) 35%,
+      transparent 60%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+@utility panel-md {
+  @apply p-6;
+}
+
+@utility panel-sm {
+  @apply p-5;
+}
+
+@utility card {
+  /* The second card tier: a plain bordered slab inside a .panel, for repeated
+     rows and sub-cards that must not compete with the panel's hairline.
+     Padding is the caller's, same as .panel and .well. */
+  @apply rounded-xl border border-white/10 bg-surface-700/40;
+}
+
+@utility tick {
+  /* The square single-glyph tick: geometry only, no colour. One recipe so a
+     section index and a grade marker are the same shape at the same two
+     sizes rather than two hand-matched near-misses. */
+  @apply grid flex-none place-items-center rounded-lg border text-sm font-bold;
+}
+
+@utility tick-lg {
+  @apply h-9 w-9;
+}
+
+@utility tick-sm {
+  @apply h-8 w-8;
+}
+
+@utility section-badge {
+  /* Calibrated section index — a numbered tick, not an ornament. */
+  @apply relative tick tick-lg border-accent/30 bg-accent/10 font-mono text-accent-bright;
+}
+
+@utility section-badge-sm {
+  /* Same tick one step down, for use inside a card rather than beside an h2. */
+  @apply tick-sm;
+}
+
+@utility micro-label {
+  /* The uppercase micro-label idiom: the smallest type the app sets. */
+  @apply text-2xs tracking-label text-muted uppercase;
+}
+
+@utility field-label {
+  /* Form field shell — labels above dark controls. */
+  @apply mb-1.5 block micro-label font-semibold;
+}
+
+@utility field {
+  /* text-base below sm: iOS Safari zooms the page on focus into any text
+       field under 16px and never zooms back (RPG-UX-7).
+       placeholder:text-muted/85 — /80 measures ~4.34:1 on surface-900, just
+       under the 4.5:1 AA floor; /85 clears it (~4.77:1). See issue #101. */
+  @apply touch-target w-full rounded-lg border border-white/10 bg-surface-900/70 px-3 py-2 text-base text-paper focus-ring transition-colors placeholder:text-muted/85 focus-visible:border-accent/60 sm:text-sm;
+  /* A CSS background-image can't read a custom property, so the chevron's
+     stroke is the accent hex written out rather than themed by --accent like
+     everything else. It must equal tailwind.config.js ACCENT.DEFAULT (a unit
+     test in src/palette.test.ts enforces that). A second game would override
+     this rule alongside its accent triplet. */
+  &select {
+    @apply cursor-pointer appearance-none bg-no-repeat pr-9;
+    background-position: right 0.75rem center;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23f5ba51' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  }
+  &select option {
+    background-color: --theme(--color-surface-700);
+    color: --theme(--color-paper);
+  }
+}
+
+@utility btn-primary {
+  /* Primary action — the accent reading, made actionable.
+     `aria-disabled:` repeats every `disabled:` rule because an async action
+     that goes truly `disabled` mid-click drops focus to <body>. Those buttons
+     set aria-disabled and early-return instead, and still have to look off. */
+  @apply inline-flex touch-target items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-surface-900 shadow-glow-accent focus-ring transition-[transform,opacity] hover:-translate-y-0.5 hover:opacity-90 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:translate-y-0 aria-disabled:hover:opacity-40;
+  background: linear-gradient(
+    150deg,
+    rgb(var(--accent-bright)),
+    rgb(var(--accent)) 60%,
+    rgb(var(--accent-deep))
+  );
+}
+
+@utility btn-ghost {
+  /* Secondary action — the constraint signal, ghosted. */
+  @apply inline-flex touch-target items-center justify-center gap-2 rounded-lg border border-flux/30 bg-flux/5 px-4 py-2 text-sm font-semibold text-flux-bright focus-ring transition-colors hover:border-flux/60 hover:bg-flux/10 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:border-flux/30 aria-disabled:hover:bg-flux/5;
+}
+
+@utility btn-danger {
+  /* Destructive action — same shape as .btn-ghost, rose instead of flux. Only
+     for a confirmed/armed destructive step (e.g. "Confirm Clear"), never the
+     first click of a two-step confirm — that one stays .btn-ghost. */
+  @apply inline-flex touch-target items-center justify-center gap-2 rounded-lg border border-rose/30 bg-rose/5 px-4 py-2 text-sm font-semibold text-rose focus-ring transition-colors hover:border-rose/60 hover:bg-rose/10 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:border-rose/30 aria-disabled:hover:bg-rose/5;
+}
+
+@utility well {
+  /* Recessed well — the one inset-panel treatment, for nested lists and
+     read-only detail blocks inside a .panel. Padding is the caller's: wells
+     wrap everything from a two-line row to a whole upload form. */
+  @apply rounded-lg border border-white/5 bg-surface-900/40;
+}
+
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 font-mono text-2xs tracking-wide text-muted focus-ring;
+}
+
+@utility eyebrow {
+  @apply font-mono text-2xs tracking-eyebrow text-accent/80 uppercase;
+}
 
 @layer base {
   /* Reading signal for the one live game. `--accent`, `--accent-bright` and
@@ -39,7 +212,7 @@
     /* Quiet instrument atmosphere: a faint measurement grid over the graphite
        base, one soft glow tied to the active accent. No grain, no fantasy
        poster — the numbers carry the visual weight, not the background. */
-    background-color: theme('colors.surface.900');
+    background-color: --theme(--color-surface-900);
     background-image:
       radial-gradient(
         ellipse 70% 45% at 50% -10%,
@@ -65,15 +238,15 @@
     height: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: theme('colors.surface.900');
+    background: --theme(--color-surface-900);
   }
   ::-webkit-scrollbar-thumb {
-    background: theme('colors.surface.500');
+    background: --theme(--color-surface-500);
     border-radius: 999px;
-    border: 2px solid theme('colors.surface.900');
+    border: 2px solid --theme(--color-surface-900);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: theme('colors.surface.400');
+    background: --theme(--color-surface-400);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -88,153 +261,42 @@
   }
 }
 
-@layer components {
-  /* The two cross-cutting recipes. Defined first: the classes below @apply
-     them, and Tailwind can only resolve @apply against a rule it has read. */
-
-  /* The one focus treatment. `ring-offset-surface-900` is not optional —
-     Tailwind's default ringOffsetColor is white, which on this chassis paints
-     a bright halo instead of a gap. */
-  .focus-ring {
-    @apply outline-none focus-visible:ring-2 focus-visible:ring-accent/70 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-900;
+/* ponytail: Tailwind v3 space-y semantics, kept through the v4 upgrade.
+   v4 puts the gap below every child but the last, so a trailing sr-only or
+   display:none child adds a stray gap (and a leading one drops one). This
+   restores "gap above every child after the first". Drop it once each
+   container is flex + gap. */
+@layer utilities {
+  :where([class*='space-y-'] > :not(:last-child)) {
+    margin-block-end: 0;
   }
-
-  /* 44px: the minimum comfortable touch target. */
-  .touch-target {
-    @apply min-h-11;
-    touch-action: manipulation; /* no double-tap-zoom delay on mobile */
+  :where(.space-y-0\.5 > :not([hidden]) ~ :not([hidden])) {
+    margin-block-start: calc(var(--spacing) * 0.5);
   }
-
-  /* Instrument panel with a hairline accent border. Padding is not baked in —
-     pick .panel-md or .panel-sm, or explicit utilities for the odd case. */
-  .panel {
-    @apply relative rounded-2xl border border-white/10 bg-surface-700/60 shadow-panel backdrop-blur-md;
+  :where(.space-y-1 > :not([hidden]) ~ :not([hidden])) {
+    margin-block-start: calc(var(--spacing) * 1);
   }
-  .panel-md {
-    @apply p-6;
+  :where(.space-y-1\.5 > :not([hidden]) ~ :not([hidden])) {
+    margin-block-start: calc(var(--spacing) * 1.5);
   }
-  .panel-sm {
-    @apply p-5;
+  :where(.space-y-2 > :not([hidden]) ~ :not([hidden])) {
+    margin-block-start: calc(var(--spacing) * 2);
   }
-
-  .panel::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(
-      140deg,
-      rgb(var(--accent) / 0.4),
-      rgb(var(--accent) / 0.02) 35%,
-      transparent 60%
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
+  :where(.space-y-3 > :not([hidden]) ~ :not([hidden])) {
+    margin-block-start: calc(var(--spacing) * 3);
   }
-
-  /* The second card tier: a plain bordered slab inside a .panel, for repeated
-     rows and sub-cards that must not compete with the panel's hairline.
-     Padding is the caller's, same as .panel and .well. */
-  .card {
-    @apply rounded-xl border border-white/10 bg-surface-700/40;
+  :where(.space-y-4 > :not([hidden]) ~ :not([hidden])) {
+    margin-block-start: calc(var(--spacing) * 4);
   }
-
-  /* The square single-glyph tick: geometry only, no colour. One recipe so a
-     section index and a grade marker are the same shape at the same two
-     sizes rather than two hand-matched near-misses. */
-  .tick {
-    @apply grid flex-none place-items-center rounded-lg border text-sm font-bold;
+  :where(.space-y-5 > :not([hidden]) ~ :not([hidden])) {
+    margin-block-start: calc(var(--spacing) * 5);
   }
-  .tick-lg {
-    @apply h-9 w-9;
+  :where(.space-y-10 > :not([hidden]) ~ :not([hidden])) {
+    margin-block-start: calc(var(--spacing) * 10);
   }
-  .tick-sm {
-    @apply h-8 w-8;
-  }
-
-  /* Calibrated section index — a numbered tick, not an ornament. */
-  .section-badge {
-    @apply tick tick-lg relative border-accent/30 bg-accent/10 font-mono text-accent-bright;
-  }
-  /* Same tick one step down, for use inside a card rather than beside an h2. */
-  .section-badge-sm {
-    @apply tick-sm;
-  }
-
-  /* The uppercase micro-label idiom: the smallest type the app sets. */
-  .micro-label {
-    @apply text-2xs uppercase tracking-label text-muted;
-  }
-
-  /* Form field shell — labels above dark controls. */
-  .field-label {
-    @apply micro-label mb-1.5 block font-semibold;
-  }
-  .field {
-    /* text-base below sm: iOS Safari zooms the page on focus into any text
-       field under 16px and never zooms back (RPG-UX-7).
-       placeholder:text-muted/85 — /80 measures ~4.34:1 on surface-900, just
-       under the 4.5:1 AA floor; /85 clears it (~4.77:1). See issue #101. */
-    @apply focus-ring touch-target w-full rounded-lg border border-white/10 bg-surface-900/70 px-3 py-2 text-base text-paper transition-colors placeholder:text-muted/85 focus-visible:border-accent/60 sm:text-sm;
-  }
-  /* A CSS background-image can't read a custom property, so the chevron's
-     stroke is the accent hex written out rather than themed by --accent like
-     everything else. It must equal tailwind.config.js ACCENT.DEFAULT (a unit
-     test in src/palette.test.ts enforces that). A second game would override
-     this rule alongside its accent triplet. */
-  select.field {
-    @apply cursor-pointer appearance-none bg-no-repeat pr-9;
-    background-position: right 0.75rem center;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23f5ba51' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  }
-  select.field option {
-    background-color: theme('colors.surface.700');
-    color: theme('colors.paper');
-  }
-
-  /* Primary action — the accent reading, made actionable.
-     `aria-disabled:` repeats every `disabled:` rule because an async action
-     that goes truly `disabled` mid-click drops focus to <body>. Those buttons
-     set aria-disabled and early-return instead, and still have to look off. */
-  .btn-primary {
-    @apply focus-ring touch-target inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-surface-900 shadow-glow-accent transition-[transform,opacity] hover:-translate-y-0.5 hover:opacity-90 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:translate-y-0 aria-disabled:hover:opacity-40;
-    background: linear-gradient(
-      150deg,
-      rgb(var(--accent-bright)),
-      rgb(var(--accent)) 60%,
-      rgb(var(--accent-deep))
-    );
-  }
-
-  /* Secondary action — the constraint signal, ghosted. */
-  .btn-ghost {
-    @apply focus-ring touch-target inline-flex items-center justify-center gap-2 rounded-lg border border-flux/30 bg-flux/5 px-4 py-2 text-sm font-semibold text-flux-bright transition-colors hover:border-flux/60 hover:bg-flux/10 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:border-flux/30 aria-disabled:hover:bg-flux/5;
-  }
-
-  /* Destructive action — same shape as .btn-ghost, rose instead of flux. Only
-     for a confirmed/armed destructive step (e.g. "Confirm Clear"), never the
-     first click of a two-step confirm — that one stays .btn-ghost. */
-  .btn-danger {
-    @apply focus-ring touch-target inline-flex items-center justify-center gap-2 rounded-lg border border-rose/30 bg-rose/5 px-4 py-2 text-sm font-semibold text-rose transition-colors hover:border-rose/60 hover:bg-rose/10 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:border-rose/30 aria-disabled:hover:bg-rose/5;
-  }
-
-  /* Recessed well — the one inset-panel treatment, for nested lists and
-     read-only detail blocks inside a .panel. Padding is the caller's: wells
-     wrap everything from a two-line row to a whole upload form. */
-  .well {
-    @apply rounded-lg border border-white/5 bg-surface-900/40;
-  }
-
-  .chip {
-    @apply focus-ring inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 font-mono text-2xs tracking-wide text-muted;
-  }
-
-  .eyebrow {
-    @apply font-mono text-2xs uppercase tracking-eyebrow text-accent/80;
+  @media (width >= 64rem) {
+    :where(.lg\:space-y-0 > :not([hidden]) ~ :not([hidden])) {
+      margin-block-start: 0;
+    }
   }
 }

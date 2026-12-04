@@ -211,7 +211,7 @@ export function Combobox({
           // exist, and a dangling idref is a broken relationship, not an
           // empty one.
           aria-expanded="false"
-          className="field flex w-full items-center justify-between gap-2 text-left"
+          className="flex field w-full items-center justify-between gap-2 text-left"
           onClick={openList}
           // Down/Up opening the list is the combobox convention; without it
           // the only keyboard way in was Enter/Space.
