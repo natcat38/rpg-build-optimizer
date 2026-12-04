@@ -29,3 +29,8 @@ Future `@vercel/node` majors follow the same rule while the import stays type-on
   stops holding. Majors would then need a manual check of the `/api/explain` route on a
   preview deploy.
 - #134 merged on 2026-11-02 with all five checks green.
+- 2026-12-04: `package.json` overrides `tar` to `^8.0.0` (top level: npm 10 and
+  11 disagree on the nested form).
+  `@mapbox/node-pre-gyp` asks for `tar@^7.4.0`, and every open Dependabot alert
+  (9, 8 high) was in `tar` 7.x, fixed only in 8.0.0. The type-only import never
+  runs that code. Drop the override once `@mapbox/node-pre-gyp` allows `tar` 8.
