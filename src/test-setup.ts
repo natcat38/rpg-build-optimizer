@@ -9,6 +9,14 @@ Element.prototype.setPointerCapture ??= () => {};
 Element.prototype.releasePointerCapture ??= () => {};
 Element.prototype.hasPointerCapture ??= () => false;
 
+// jsdom 31+ applies stylesheet animations but never fires animationend, so
+// Radix Presence (inside vaul) would keep a closed drawer mounted forever.
+// Turn motion off, as a reduced-motion browser would.
+const noMotion = document.createElement('style');
+noMotion.textContent =
+  '*, *::before, *::after { animation: none !important; transition: none !important; }';
+document.head.appendChild(noMotion);
+
 // jsdom has no matchMedia; components branch on it (drawer direction, reduced
 // motion). Default every query to "doesn't match" — i.e. the mobile/reduced
 // baseline — and let individual tests override.
