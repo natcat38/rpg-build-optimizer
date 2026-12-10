@@ -34,3 +34,5 @@ Future `@vercel/node` majors follow the same rule while the import stays type-on
   `@mapbox/node-pre-gyp` asks for `tar@^7.4.0`, and every open Dependabot alert
   (9, 8 high) was in `tar` 7.x, fixed only in 8.0.0. The type-only import never
   runs that code. Drop the override once `@mapbox/node-pre-gyp` allows `tar` 8.
+- 2026-12-10: `npm run api:check` fails if the compiled `api/` code imports
+  `@vercel/node` at runtime.

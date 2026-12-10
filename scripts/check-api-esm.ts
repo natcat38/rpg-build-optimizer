@@ -8,9 +8,12 @@
  * while CI stayed green. This compiles `api/` with the real module settings
  * (`tsconfig.api.json`, NodeNext), imports the emitted handler under Node, and
  * calls it with a GET, which must answer 405 without touching the network.
+ *
+ * It also fails if the emitted code imports `@vercel/node`: ADR-0022 takes that
+ * package's majors on CI alone only because `api/` uses its types and nothing else.
  */
 import { spawnSync } from 'child_process';
-import { rmSync } from 'fs';
+import { readdirSync, readFileSync, rmSync } from 'fs';
 import { join, resolve } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -37,6 +40,19 @@ const tsc = spawnSync(
 );
 if (tsc.status !== 0) {
   console.error('api:check failed — tsc could not compile api/.');
+  process.exit(1);
+}
+
+// Type-only imports are erased by tsc; any import left in the output runs.
+const runtimeImport = /(from|import|require)\s*\(?\s*['"]@vercel\/node['"]/;
+const offenders = readdirSync(OUT, { recursive: true, encoding: 'utf8' })
+  .filter((f) => f.endsWith('.js'))
+  .filter((f) => runtimeImport.test(readFileSync(join(OUT, f), 'utf8')));
+if (offenders.length > 0) {
+  console.error(
+    `api:check failed — runtime import of @vercel/node in ${offenders.join(', ')}.\n` +
+      'Use `import type`, or revisit ADR-0022 before keeping the value import.',
+  );
   process.exit(1);
 }
 
