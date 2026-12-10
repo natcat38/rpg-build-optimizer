@@ -11,11 +11,17 @@ v1.0.0 completed one full cycle (see `CHANGELOG.md`). The boxes below are for th
 ## Stages
 
 - [ ] 1 · Define — <!-- TODO: owner decision --> next feature not yet chosen
+      Exit: user has signed off the product scope. Skills: superpowers:brainstorming, grill-with-docs, feature-scope-docs.
 - [ ] 2 · Plan — tech scope for the next feature
+      Exit: numbered vertical slices exist and the user approves. Skills: superpowers:writing-plans, to-issues, hallmark (design direction).
 - [ ] 3 · Build — vertical slices
+      Exit: all slices to the cut line done, CI green. Skills: tdd, ponytail.
 - [ ] 4 · Verify — the real thing works end to end
+      Exit: no known broken flows. Skills: run, webapp-testing, diagnose.
 - [ ] 5 · Review — findings addressed or waived
+      Exit: findings addressed or explicitly waived. Skills: code-review, simplify, web-design-guidelines.
 - [ ] 6 · Ship — `/repo-review` comes back clean
+      Exit: /repo-review comes back clean. Skills: repo-review.
 
 ## House rules
 
