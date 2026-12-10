@@ -2,12 +2,14 @@
 
 ## Setup
 
-Node >= 20.
+Node >= 22.12.
 
 ```bash
 npm install
 npm run dev
 ```
+
+`npm install` also switches on `.githooks/pre-push`, which runs Prettier on the files a push changes.
 
 ## Scripts
 
@@ -25,7 +27,7 @@ npm run dev
 | `npm run build`         | Production build → `dist/`                               |
 | `npm run build:data`    | Regenerate the frozen `genshin-db` snapshot              |
 | `npm run bench`         | Regenerate `docs/speed-report.md`                        |
-| `npm run docs:check`    | ADR numbering, knowledge-bundle freshness, dead links    |
+| `npm run docs:check`    | ADR numbering, knowledge bundle, dead links, stale names |
 
 `FILE-MAP.md` is hand-maintained — update it in the same commit that adds or moves a top-level source directory.
 
@@ -42,12 +44,6 @@ A second workflow, `.github/workflows/okf.yml`, validates the `knowledge/` bundl
 Write the failing test first, then the implementation. Every task should leave `npm test`, `npm run lint`, and `npm run typecheck` green before it is committed.
 
 `main` is protected: changes land via PR (no direct pushes), history stays linear (merge commits are rejected — rebase or squash), CI must pass before merging, and force-pushes/branch deletion are blocked.
-
-**Windows/CRLF gotcha:** with `core.autocrlf` on, a repo-wide `npm run format:check` fails locally on line endings while CI is green. Format only the files you changed:
-
-```bash
-npx prettier --write path/to/changed-file.tsx
-```
 
 ## Data refresh
 
@@ -73,4 +69,4 @@ The button calls `api/explain.ts`, a Vercel serverless function that proxies Cla
 
 Run `vercel dev` (not `npm run dev`) locally to serve the `/api` function.
 
-Vercel loads `api/*.ts` as plain Node ESM, which only resolves relative imports that carry a `.js` extension (`import { x } from './_ratelimit.js'`). `tsconfig.api.json` uses `NodeNext` so `npm run typecheck` rejects an extensionless import anywhere `api/` reaches, and `npm run api:check` (also in CI) compiles `api/`, imports the handler under Node, and expects a `GET` to answer 405.
+Vercel loads `api/*.ts` as plain Node ESM, which only resolves relative imports that carry a `.js` extension (`import { x } from './_ratelimit.js'`). `tsconfig.api.json` uses `NodeNext` so `npm run typecheck` rejects an extensionless import anywhere `api/` reaches, and `npm run api:check` (also in CI) compiles `api/`, imports the handler under Node, and expects a `GET` to answer 405. It also fails if `api/` imports `@vercel/node` at runtime ([ADR-0022](docs/adr/0022-vercel-node-major-bump-type-only.md)).

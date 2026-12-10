@@ -11,7 +11,11 @@ tables underneath it are not.
 
 ## Checklist
 
-1. **Refresh the dataset.**
+1. **Bump the patch string first.** Set `patch:` in `scripts/build-dataset.ts`. It
+   reaches the app as `PATCH` (header chip, footer, Teams curation note), so a stale value
+   is visible to users.
+
+2. **Refresh the dataset.**
 
    ```bash
    npm run build:data
@@ -19,10 +23,6 @@ tables underneath it are not.
 
    Bump the `genshin-db` dependency first if the new patch's characters or weapons are
    missing from it.
-
-2. **Bump the patch string.** `PATCH` in `src/game/genshin/adapter.ts`. It is surfaced
-   in the header chip, the footer, and the Teams curation note, so a stale value is
-   visible to users.
 
 3. **Re-verify each curated table** against its `source` URL and the patch notes:
    - `src/meta/metaTargets.ts` — build recipes (set, main stats, ER floor, objective,
