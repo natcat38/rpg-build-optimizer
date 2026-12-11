@@ -5,7 +5,7 @@
  *   1. ADR numbering in docs/adr/ is contiguous (no gaps, no duplicates).
  *   2. knowledge/index.md lists every ADR (catches a stale knowledge bundle).
  *   3. Relative links resolve in CONTEXT.md, docs/adr/*.md and the working notes
- *      (CLAUDE.md, ROADMAP.md, docs/runbooks/, memory/).
+ *      (CLAUDE.md, ROADMAP.md, docs/runbooks/).
  *   4. The working notes name only things that exist: backticked paths,
  *      "`symbol` in `file`" pairs, `npm run` scripts and ADR counts.
  *
@@ -62,7 +62,6 @@ const notes = [
   path.join(root, 'CLAUDE.md'),
   path.join(root, 'ROADMAP.md'),
   ...markdownIn('docs/runbooks'),
-  ...markdownIn('memory'),
 ];
 
 // 3. Relative links resolve. Scan CONTEXT.md, every ADR and the notes.

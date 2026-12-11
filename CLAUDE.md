@@ -1,5 +1,4 @@
 - Issues live in GitHub Issues (`gh`).
 - Read `CONTEXT.md`; read the ADRs in `docs/adr/` that touch your area; use glossary terms; flag ADR conflicts.
 - Patch updates follow `docs/runbooks/patch-refresh.md`.
-- Read `memory/MEMORY.md` at start; write new memories there.
 - No auto-merge: rebase, wait for CI, squash, one PR at a time. Prettier covers Markdown.
