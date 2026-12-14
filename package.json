@@ -59,7 +59,7 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vercel/node": "^36.0.0",
+    "@vercel/node": "^39.0.1",
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.13.0",
