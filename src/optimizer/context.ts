@@ -63,11 +63,20 @@ export function buildContext(req: OptimizeRequest): OptimizeContext {
   // adapter itself.
   const setNames: Record<string, string> = {};
   const weaponType = genshinAdapter.weapon(req.weaponKey)?.type;
+  const element = genshinAdapter.character(req.characterKey)?.element;
   for (const s of genshinAdapter.sets()) {
     const four: StatVec | undefined =
-      fourPieceVector(s.key, { weaponType, damage, base, shares, erFloor }) ??
-      s.fourPiece;
-    setBonuses[s.key] = { two: s.twoPiece, four };
+      fourPieceVector(s.key, {
+        weaponType,
+        element,
+        damage,
+        base,
+        shares,
+        erFloor,
+      }) ?? s.fourPiece;
+    // A Pyro bonus does nothing for a Hydro character (ADR-0028).
+    const offElement = s.twoPieceElement && s.twoPieceElement !== element;
+    setBonuses[s.key] = { two: offElement ? {} : s.twoPiece, four };
     setNames[s.key] = s.name;
   }
 

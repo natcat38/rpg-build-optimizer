@@ -25,6 +25,8 @@ export interface SnapshotSet {
   key: string;
   name: string;
   twoPiece?: Record<string, number>;
+  /** Set only when `twoPiece` is one element's DMG bonus. */
+  twoPieceElement?: string;
   fourPiece?: Record<string, number>;
 }
 

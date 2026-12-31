@@ -42,7 +42,7 @@ The full decision record is in [`docs/adr/`](../docs/adr/):
 - [ADR-0011 — elemental DMG as single fungible stat](../docs/adr/0011-elemental-dmg-as-single-fungible-stat.md) _(amended by ADR-0014)_
 - [ADR-0012 — collapse the GameAdapter seam to a concrete adapter](../docs/adr/0012-collapse-gameadapter-seam-to-concrete-adapter.md)
 - [ADR-0013 — per-IP rate limiting on the AI explain proxy](../docs/adr/0013-rate-limit-ai-proxy.md)
-- [ADR-0014 — element-aware goblet scoring](../docs/adr/0014-element-aware-goblet-scoring.md)
+- [ADR-0014 — element-aware goblet scoring](../docs/adr/0014-element-aware-goblet-scoring.md) _(sets: [ADR-0028](../docs/adr/0028-element-aware-set-bonuses.md))_
 - [ADR-0015 — GOOD roster import](../docs/adr/0015-good-roster-import.md)
 - [ADR-0016 — damage engine as an optimisation objective](../docs/adr/0016-damage-engine-objective.md) _(supersedes ADR-0003; numbers checked per [ADR-0027](../docs/adr/0027-damage-numbers-need-outside-evidence.md))_
 - [ADR-0017 — curated comp-archetype database](../docs/adr/0017-curated-comp-database.md)

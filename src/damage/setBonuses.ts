@@ -33,13 +33,15 @@
  * Fandom wiki page; the bonus text was cross-read against community build
  * guides. Re-check on a patch refresh (`docs/runbooks/patch-refresh.md`).
  */
-import type { StatVec, WeaponType } from '../game/types';
+import type { Element, StatVec, WeaponType } from '../game/types';
 import { computeHitDamage } from './formula';
 import type { DamageContext, HitKind } from './types';
 
 export interface FourPieceBonus {
   /** The flat sheet stats the 4pc reduces to at full uptime. Scalar-safe. */
   sheet?: StatVec;
+  /** The element `sheet.elemental_dmg` is limited to; unset means "any". */
+  sheetElement?: Element;
   /** Additive DMG% by hit kind. Damage-engine only (see module docs). */
   hitDmg?: Partial<Record<HitKind, number>>;
   /** Emblem of Severed Fate: Burst DMG% = `pctOfEr`% of Energy Recharge,
@@ -59,6 +61,7 @@ export const FOUR_PIECE_BONUSES: Record<string, FourPieceBonus> = {
   // --- reduces to a flat sheet stat at full uptime -------------------------
   CrimsonWitchOfFlames: {
     sheet: { elemental_dmg: 22.5 },
+    sheetElement: 'pyro',
     uptime:
       'Assumes 3 stacks of the Elemental Skill bonus (+50% of the 2pc Pyro DMG each), i.e. +22.5% Pyro DMG on top of the 2pc. The 4pc reaction-DMG bonuses (Overloaded/Burning/Burgeon/Vaporize/Melt) are not modelled — ADR-0016 excludes reaction DMG bonuses.',
     source: `${WIKI}Crimson_Witch_of_Flames`,
@@ -77,6 +80,7 @@ export const FOUR_PIECE_BONUSES: Record<string, FourPieceBonus> = {
   },
   HuskOfOpulentDreams: {
     sheet: { def_pct: 24, elemental_dmg: 24 },
+    sheetElement: 'geo',
     uptime:
       'Assumes 4 Curiosity stacks (+6% DEF and +6% Geo DMG each) maintained on-field.',
     source: `${WIKI}Husk_of_Opulent_Dreams`,
@@ -89,6 +93,7 @@ export const FOUR_PIECE_BONUSES: Record<string, FourPieceBonus> = {
   },
   NymphsDream: {
     sheet: { atk_pct: 25, elemental_dmg: 15 },
+    sheetElement: 'hydro',
     uptime:
       'Assumes 3+ Mirrored Nymph stacks (the top tier): +25% ATK and +15% Hydro DMG.',
     source: `${WIKI}Nymph's_Dream`,
@@ -137,6 +142,7 @@ export const FOUR_PIECE_BONUSES: Record<string, FourPieceBonus> = {
   },
   NighttimeWhispersInTheEchoingWoods: {
     sheet: { elemental_dmg: 20 },
+    sheetElement: 'geo',
     uptime:
       'Assumes the Elemental Skill keeps the base +20% Geo DMG refreshed. The +150% escalation requires a Crystallize shield, which is a team state, so it is not modelled.',
     source: `${WIKI}Nighttime_Whispers_in_the_Echoing_Woods`,
@@ -259,6 +265,8 @@ export function fourPieceVector(
   setKey: string,
   opts: {
     weaponType?: WeaponType;
+    /** The wearer's element, for `sheetElement`. */
+    element?: Element | 'physical';
     damage?: DamageContext;
     /** character + weapon base stats; required whenever `damage` is given. */
     base?: StatVec;
@@ -283,6 +291,8 @@ export function fourPieceVector(
     return undefined;
 
   const out: StatVec = { ...entry.sheet };
+  if (entry.sheetElement && opts.element && entry.sheetElement !== opts.element)
+    delete out.elemental_dmg;
   const dmg = opts.damage;
   if (dmg && (entry.hitDmg || entry.burstDmgFromEr)) {
     const shares = opts.shares ?? weightedHitKindShares(opts.base ?? {}, dmg);
