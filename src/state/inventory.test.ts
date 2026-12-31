@@ -48,6 +48,19 @@ describe('inventory rehydration is a trust boundary', () => {
     ]);
   });
 
+  it('corrects a main-stat value saved by a build with a wrong table', async () => {
+    localStorage.setItem(
+      'rpg-build-optimizer/inventory',
+      JSON.stringify({
+        state: {
+          artifacts: [sample({ rarity: 4, level: 16, mainStatValue: 28.88 })],
+        },
+      }),
+    );
+    await useInventory.persist.rehydrate();
+    expect(useInventory.getState().artifacts[0].mainStatValue).toBe(34.8);
+  });
+
   it('survives a blob whose artifacts field is not an array', async () => {
     localStorage.setItem(
       'rpg-build-optimizer/inventory',
