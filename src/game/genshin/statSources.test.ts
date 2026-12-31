@@ -221,14 +221,13 @@ describe('universal baselines', () => {
     ['CRIT Rate', 'crit_rate'],
     ['CRIT DMG', 'crit_dmg'],
   ] as const)(
-    'KNOWN MISMATCH: characters without a %s ascension have no base %s',
+    'characters without a %s ascension get the universal base %s',
     (label, key) => {
       const others = data.characters.filter(
         (c) => ascension.get(c.name) !== label,
       );
       expect(others.length).toBeGreaterThan(0);
-      // Should be BASE[key] (5 or 50). The app has nothing at all.
-      for (const c of others) expect(at1(c.key)[key], c.name).toBeUndefined();
+      for (const c of others) expect(at1(c.key)[key], c.name).toBe(BASE[key]);
     },
   );
 });
@@ -261,8 +260,6 @@ interface SheetCase {
   level: BuildLevel;
   /** From the published values cited on each case. */
   published: ReturnType<typeof sheet>;
-  /** KNOWN MISMATCH: what the app has instead. */
-  app?: Partial<ReturnType<typeof sheet>>;
 }
 
 const SHEETS: SheetCase[] = [
@@ -283,7 +280,6 @@ const SHEETS: SheetCase[] = [
       crit_rate: 5,
       crit_dmg: 88.4,
     },
-    app: { crit_rate: 0 },
   },
   {
     // Same pair at 80/80. https://genshinimpact.wiki.fextralife.com/Ganyu
@@ -302,7 +298,6 @@ const SHEETS: SheetCase[] = [
       crit_rate: 5,
       crit_dmg: 78.8,
     },
-    app: { crit_rate: 0 },
   },
   {
     // HP scaler. https://genshinimpact.wiki.fextralife.com/Neuvillette  14695 HP, 208 ATK, 576 DEF, +38.4% CD
@@ -320,7 +315,6 @@ const SHEETS: SheetCase[] = [
       crit_rate: 5,
       crit_dmg: 88.4,
     },
-    app: { crit_rate: 0 },
   },
   {
     // EM scaler. https://genshinimpact.wiki.fextralife.com/Nahida  10360 HP, 299 ATK, 630 DEF, 115 EM
@@ -338,7 +332,6 @@ const SHEETS: SheetCase[] = [
       crit_rate: 5,
       crit_dmg: 50,
     },
-    app: { crit_rate: 0, crit_dmg: 0 },
   },
   {
     // DEF scaler. https://genshinimpact.wiki.fextralife.com/Noelle  12071 HP, 191 ATK, 799 DEF, 30% DEF
@@ -356,7 +349,6 @@ const SHEETS: SheetCase[] = [
       crit_rate: 5,
       crit_dmg: 50,
     },
-    app: { crit_rate: 0, crit_dmg: 0 },
   },
 ];
 
@@ -373,10 +365,10 @@ const DISPLAY_SLACK: ReturnType<typeof sheet> = {
 };
 
 describe('character + weapon totals with no artifacts', () => {
-  it.each(SHEETS)('$name', ({ character, weapon, level, published, app }) => {
+  it.each(SHEETS)('$name', ({ character, weapon, level, published }) => {
     const got = sheet(character, weapon, level);
     for (const k of Object.keys(published) as (keyof typeof published)[]) {
-      const want = app?.[k] ?? published[k];
+      const want = published[k];
       expect(
         Math.abs(got[k] - want),
         `${k}: app ${got[k]}, expected ${want}`,
@@ -384,7 +376,7 @@ describe('character + weapon totals with no artifacts', () => {
     }
   });
 
-  it('KNOWN MISMATCH: a 1★/2★ weapon adds nothing at level 80 and 90', () => {
+  it('a 1★/2★ weapon keeps its level-70 stats at level 80 and 90', () => {
     // https://zilliongamer.com/genshin-impact/c/weapons/dull-blade-stats-passive-ranks-ascension
     // Dull Blade tops out at level 70 with 185 ATK; a level-90 wielder keeps it.
     const bennett = db.characters('Bennett');
@@ -392,8 +384,7 @@ describe('character + weapon totals with no artifacts', () => {
       genshinAdapter.baseStats('bennett', 'dull_blade', level).atk!;
     expect(atk(70) - bennett.stats(70)!.attack).toBeCloseTo(185, 0);
     for (const level of [80, 90] as const)
-      // Should be 185. The app drops the whole weapon.
-      expect(atk(level) - bennett.stats(level)!.attack).toBeCloseTo(0, 1);
+      expect(atk(level) - bennett.stats(level)!.attack).toBeCloseTo(185, 0);
   });
 });
 
@@ -436,51 +427,26 @@ describe('artifact main stat values (hand-typed in build-dataset.ts)', () => {
   const published = publishedMainStats();
   const mains = Object.keys(published[5]) as StatKey[];
 
-  it('5★: +0 and +20 are exact, levels between within one display step', () => {
-    const wrong: string[] = [];
-    for (const stat of mains) {
-      published[5][stat].forEach((want, level) => {
-        // Pinned separately below.
-        if (stat === 'em' && level === 20) return;
-        const app = genshinAdapter.mainStatValue(stat, 5, level);
-        const slack =
-          level === 0 || level === 20 ? 0 : FLAT.includes(stat) ? 1 : 0.1;
-        if (!(Math.abs(app - want) <= slack + 1e-9))
-          wrong.push(`${stat} +${level}: app ${app}, published ${want}`);
-      });
-    }
-    expect(wrong).toStrictEqual([]);
-  });
-
-  it('KNOWN MISMATCH: 5★ EM at +20 is the rounded display value', () => {
-    // Published 186.5; the game shows it as 187.
-    expect(genshinAdapter.mainStatValue('em', 5, 20)).toBe(187);
-  });
-
-  // The app's 4★ table starts from the 3★ values and only reaches the 4★
-  // maximum at +20, a level a 4★ artifact cannot reach.
-  // [app at +0, app at +16 (max)]
-  const APP_4STAR: Record<string, [number, number]> = {
-    hp: [430, 2942.8],
-    atk: [28, 191.2],
-    hp_pct: [5.2, 28.88],
-    atk_pct: [5.2, 28.88],
-    def_pct: [6.6, 36.28],
-    em: [21, 116.2],
-    er_pct: [5.8, 32.12],
-    crit_rate: [3.5, 19.26],
-    crit_dmg: [7, 38.68],
-    elemental_dmg: [5.2, 28.88],
-    physical_dmg: [6.6, 36.28],
-    healing: [4.1, 22.26],
-  };
-
-  it.each(mains)('KNOWN MISMATCH: 4★ %s is too low at +0 and +16', (stat) => {
-    const got = [0, 16].map((l) => genshinAdapter.mainStatValue(stat, 4, l));
-    expect(got).toStrictEqual(APP_4STAR[stat]);
-    expect(got[0]).toBeLessThan(published[4][stat][0]);
-    expect(got[1]).toBeLessThan(published[4][stat][16]);
-  });
+  it.each([
+    [5, 20],
+    [4, 16],
+  ] as const)(
+    '%i★: +0 and +%i are exact, levels between within one display step',
+    (rarity, max) => {
+      const wrong: string[] = [];
+      for (const stat of mains) {
+        expect(published[rarity][stat]).toHaveLength(max + 1);
+        published[rarity][stat].forEach((want, level) => {
+          const app = genshinAdapter.mainStatValue(stat, rarity, level);
+          const slack =
+            level === 0 || level === max ? 0 : FLAT.includes(stat) ? 1 : 0.1;
+          if (!(Math.abs(app - want) <= slack + 1e-9))
+            wrong.push(`${stat} +${level}: app ${app}, published ${want}`);
+        });
+      }
+      expect(wrong).toStrictEqual([]);
+    },
+  );
 });
 
 /** What each 2-piece description is worth as an always-on stat. `{}` is a bonus
@@ -562,20 +528,11 @@ describe('2-piece flat bonuses (parsed from text by build-dataset.ts)', () => {
   it('scores each description as written', () => {
     for (const s of withTwoPiece) {
       // Pinned separately below.
-      if (s.name === 'Adventurer') continue;
       const want = TWO_PIECE[s.effect2Pc!.replace(/\.$/, '')];
       expect(want, `unread 2pc text: ${s.name}: ${s.effect2Pc}`).toBeDefined();
       const app = genshinAdapter.sets().find((x) => x.name === s.name)!;
       expect(app.twoPiece, s.name).toStrictEqual(want);
     }
-  });
-
-  it('KNOWN MISMATCH: Adventurer 2pc is 1 HP instead of 1000', () => {
-    expect(db.artifacts('Adventurer').effect2Pc).toBe(
-      'Max HP increased by 1,000.',
-    );
-    const app = genshinAdapter.sets().find((x) => x.key === 'Adventurer')!;
-    expect(app.twoPiece).toStrictEqual({ hp: 1 });
   });
 
   it('KNOWN MISMATCH: an off-element DMG 2pc still counts (ADR-0011)', () => {
