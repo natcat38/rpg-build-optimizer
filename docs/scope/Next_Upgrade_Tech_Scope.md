@@ -1,0 +1,310 @@
+# Next Upgrade: Tech Scope (WuWa, phases 0 and 1)
+
+Status: **draft, waiting for the owner's answers in section 3.**
+Product scope: [Next_Upgrade_Product_Scope.md](Next_Upgrade_Product_Scope.md). Design reference: `prototypes/wuwa/index.html`, thrown away after Slice 5.
+
+Covers the WuWa tab only. HSR, Genshin's new layout and phase 2 damage numbers each get their own tech scope once WuWa has shipped, so they can reuse what it teaches.
+
+## 1. Overview
+
+Sizes: S is one or two files, M is a few files with tests, L is mostly data entry and checking. Each slice is one pull request that works on its own.
+
+**Phase 0: one WuWa team, end to end, with real data**
+
+| Slice | What the owner can do after it           | Main files                                                | Size | Needs |
+| ----- | ---------------------------------------- | --------------------------------------------------------- | ---- | ----- |
+| 1     | Switch between WuWa, HSR and Genshin     | `src/components/GameShell.tsx`, `src/main.tsx`, ADR, docs | M    |       |
+| 2     | Nothing visible: checked data for a team | `src/wuwa/types.ts`, `src/wuwa/data/`, data tests         | M    | Q1    |
+| 3     | Nothing visible: the ranking, tested     | `src/wuwa/compare.ts`, `src/wuwa/rank.ts`                 | M    | 2, Q2 |
+| 4     | Nothing visible: answers that are saved  | `src/state/wuwaAccount.ts`                                | S    | 2     |
+| 5     | Use the whole screen for that team       | `src/wuwa/WuwaView.tsx` and parts                         | M    | 1 - 4 |
+
+**Stop here.** The owner fills in her real account and says whether the advice makes sense. Phase 1 starts only after that.
+
+**Phase 1: WuWa ready for every current team**
+
+| Slice | What the owner can do after it                                  | Main files                             | Size | Needs |
+| ----- | --------------------------------------------------------------- | -------------------------------------- | ---- | ----- |
+| 6     | Pick any top team in either endgame mode                        | `src/wuwa/data/`                       | L    | 5     |
+| 7     | See when teams are out of date, and one character in two builds | `src/wuwa/teams.ts`, `WuwaView.tsx`    | M    | 6     |
+| 8     | Rely on it next patch                                           | `docs/runbooks/patch-refresh.md`, docs | S    | 7     |
+
+**Cut line:** if time runs short, stop after Slice 5 plus the teams the owner actually plays.
+
+## 2. Core rules
+
+### 2.1 Ranking
+
+Input: a team in slot order (main damage dealer first), the saved answers, the builds. Output: one step.
+
+```text
+for each owned character in the team, in slot order:
+  take the FIRST that applies:
+    1 level below target                                 -> raise level
+    2 weapon not on either guide's list, listed one owned -> equip it
+    3 any agreed top skill below target                  -> raise to the next stop, together
+    4 gear set wrong                                     -> switch set, with its main stats
+      set right, main stats wrong                        -> fix main stats
+    5 weapon not listed, none owned, one is buyable      -> buy or craft it
+    6 nothing above                                      -> smaller stats
+the first character whose step is 1 to 5 wins
+if none, show "in good shape" with step 6
+```
+
+A blank answer stops that character at that point with "Tell us ...". It is never read as zero.
+
+| Skills now | Stops 6, 8, 10 | Step shown                      |
+| ---------- | -------------- | ------------------------------- |
+| 6, 6, 4    | next is 6      | Raise the third skill to 6      |
+| 6, 6, 6    | next is 8      | Raise the top three skills to 8 |
+| 10, 9, 10  | next is 10     | Raise the second skill to 10    |
+| 10, 10, 10 | none           | Done, go on to gear             |
+
+### 2.2 Comparing two guides
+
+Each build keeps both guides' answers, side by side. Nothing is merged by hand.
+
+| Part                | They agree when                         | If not                                                                                                                                                                    |
+| ------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Weapon              | They name the same best weapon          | Lists are not equally long, so a missing weapon is not a disagreement. Wearing one from either list counts as fine. If several are owned, suggest one on both lists first |
+| Top three skills    | The skill is in both top threes         | Rank uses only the shared skills. The box shows `Guides disagree` with both lists                                                                                         |
+| Gear set            | They share at least one recommended set | No gear step is given. The box shows `Guides disagree` with both                                                                                                          |
+| Main stat, per cost | They share at least one stat            | That cost shows `Guides disagree`. The other costs still count                                                                                                            |
+
+A character with fewer than two guides gets `No build data for this character yet.` and is left out of the ranking.
+
+### 2.3 Data shapes
+
+```ts
+type SkillKey = "basic" | "skill" | "forte" | "liberation" | "intro";
+
+interface Source {
+  name: string;
+  url: string; // https
+  checkedOn: string; // YYYY-MM-DD, when a person read it
+  updatedOn: string; // the guide's own date
+  gameVersion?: string; // only some guides say
+}
+
+interface GuideBuild {
+  source: Source;
+  weapons: string[]; // weapon keys, best first
+  topSkills: SkillKey[]; // three, best first
+  sets: string[]; // any of these is right
+  mainStats: { cost4: Stat[]; cost3a: Stat[]; cost3b: Stat[]; cost1: Stat[] };
+  subStats: Stat[];
+}
+
+interface Build {
+  id: string; // 'mornye-healing'
+  characterKey: string;
+  label?: string; // 'healing build', only when a character has several
+  guides: [GuideBuild, GuideBuild]; // always two
+}
+
+interface Team {
+  id: string;
+  name: string;
+  modes: ("tower" | "wastes")[];
+  gameVersion: string;
+  reviewBy: string; // YYYY-MM-DD, after this the team is out of date
+  source: Source;
+  evidence: { kind: "expert" } | { kind: "players"; sample: number };
+  slots: { options: { characterKey: string; buildId: string }[] }[]; // three, damage dealer first
+}
+```
+
+Weapons carry `type` and, where it applies, `buyable: 'battle-pass' | 'craft'` with its own `Source`.
+
+## 3. Decisions needed before Slice 2
+
+**Q1. Which second guide?** The product scope pairs the official guide with an independent one. But Kuro's terms, cited in that same document, bar copying their content without consent, and typing it in by hand may still count.
+
+- Recommended: use two independent guides, Prydwen and [Mobalytics](https://mobalytics.gg/wuthering-waves/characters/luuk-herssen-build-guide), and only link to the official page.
+- Checked for Luuk Herssen on 2026-12-31: both name the same best weapon, the same gear set, the same top three skills in the same order, and matching main stats. Mobalytics lists only two weapons where Prydwen lists twelve, and says its full guide is still coming.
+- To check in Slice 2: that Mobalytics covers the whole team, and what both sites say about reuse. The product scope found no reuse terms on Prydwen. Only facts are stored (names, order), never their text or scores.
+- Avoid top-up shop blogs. A search on 2026-12-31 found them contradicting Prydwen on the same character's skill order.
+
+**Q2. Where do the skill stops and level target come from?** No guide with these numbers turned up in a first search. [Game8](https://game8.co/games/Wuthering-Waves/archives/455396) does give the game's own limits: skills stop at level 10, and a character's rank caps them. Skill level 5 needs rank 4, level 7 needs rank 5 and level 9 needs rank 6.
+
+- Recommended: the level target is the character level that opens rank 6, because skill level 10 is out of reach before it. That is a game fact with a source to find, and may well turn out to be the mock-up's 80. The stops 6 and 8 are our own pacing, and "Why?" says so: `These stops are our own rule of thumb, not from a guide.`
+- This needs one line added to data rule 1 in the product scope: pacing choices made by the app are allowed if labelled as the app's own.
+
+**Q3. Which team is Phase 0?** One the owner can field and would really upgrade, since the test is whether the advice fits her account.
+
+# Phase 0: One team, end to end
+
+## Slice 1: Game tabs
+
+**Files:** `src/components/GameShell.tsx` (new), `src/main.tsx`, `src/components/App.tsx`, `docs/adr/`, `README.md`, `CONTEXT.md` · **Size:** M
+
+### 1.1 Shell
+
+`GameShell` shows the tabs and lazy-loads each game. `App` stays as it is and becomes the Genshin tab.
+
+```tsx
+const WuwaView = lazy(() => import("../wuwa/WuwaView")); // NEW
+const GenshinApp = lazy(() => import("./App"));
+```
+
+- A game stays mounted (hidden) after its first visit, so switching tabs does not lose a finished optimiser run.
+- Reuse `Segmented` for the tabs. It already handles arrow keys and focus.
+- HSR shows `HSR is coming soon`. WuWa shows the same until Slice 5.
+
+### 1.2 Which tab opens
+
+1. A shared build link (`?b=`) or `?game=genshin` opens Genshin.
+2. Otherwise the last tab used, saved through `safeStorage`.
+3. Otherwise WuWa. **Until Slice 5 ships, the default stays Genshin**, so the live site never opens on an empty page.
+
+⚠️ `App` puts the page title, skip link and `<main>` on the page. The shell must not add second copies.
+
+### 1.3 Decision record and docs
+
+- New ADR: each game is its own module under `src/`, sharing only `src/components/ui`, `safeStorage` and the shell. No `GameAdapter` interface returns: WuWa has no optimiser, so the two games share almost no logic. Take the next free number when writing it, as another session may add one first.
+- Update [ADR-0012](../adr/0012-collapse-gameadapter-seam-to-concrete-adapter.md) with a pointer, remove the README multi-game non-goal, list the ADR in `knowledge/index.md`.
+- Add to `CONTEXT.md`: resonator, echo, echo set, cost, main stat (WuWa), forte, build (WuWa), step, skill stop.
+
+**Done when:** all existing `App` tests pass unchanged, and new tests cover the three opening rules.
+
+## Slice 2: One team's data
+
+**Files:** `src/wuwa/types.ts`, `src/wuwa/data/{characters,weapons,sets,builds,teams}.ts`, `src/wuwa/data/data.test.ts` · **Size:** M
+
+### 2.1 Enter the data
+
+Characters, weapons and sets used by the Phase 0 team only, with the shapes from 2.3. Do not copy the mock-up's lists across: re-read both guides and record `checkedOn`.
+
+### 2.2 Tests that block bad data
+
+| Check                                                                | Product scope rule |
+| -------------------------------------------------------------------- | ------------------ |
+| Every fact has an https source and both dates; teams also a version  | 1                  |
+| Every build has two guides from different websites                   | 2                  |
+| Every key points at something that exists                            | 4                  |
+| Weapon type matches the character's weapon type                      | 4                  |
+| Three different top skills. Stops rise and never pass 10             | 4                  |
+| Three slots, and a line-up of three different characters can be made | 4                  |
+| Each team option's build belongs to that character                   | 4                  |
+| `reviewBy` is later than the team source's `checkedOn`               | 5                  |
+
+### 2.3 Catch typing mistakes
+
+These tests prove the data is well formed, not that it is true. Before merge, a second reader (a fresh agent given only the links, not our file) writes down the same facts, and the two are compared. The result goes in the pull request.
+
+## Slice 3: Ranking
+
+**Files:** `src/wuwa/compare.ts`, `src/wuwa/rank.ts`, `src/wuwa/words.ts`, tests beside each · **Size:** M
+
+### 3.1 Pure functions
+
+```ts
+compareGuides(build: Build): AgreedBuild;
+lineup(team: Team, owned: Set<string>): Lineup; // first owned option per slot, no repeats
+firstStep(character, answers, agreed): Step;
+nextStep(lineup, answers, builds): Step | null;
+describe(step: Step): { action: string; hint?: string; why: string; sources: Source[] };
+```
+
+No React and no storage in these files. Words live apart from logic so the copy can change without touching the ranking.
+
+### 3.2 Tests
+
+- One test per row of 2.1 and 2.2, written before the code.
+- A blank at each of the four questions asks for that question.
+- The damage dealer's step 5 beats a teammate's step 1, as the owner decided.
+- Marking each step done, over and over, always ends at "in good shape" and never repeats a step.
+
+## Slice 4: Saved answers
+
+**File:** `src/state/wuwaAccount.ts` · **Size:** S
+
+```ts
+interface WuwaAccount {
+  characters: Record<
+    string,
+    {
+      level?: number;
+      weapon?: string; // weapon key, or 'other'
+      spareWeapon?: string; // weapon key, or 'none'
+      skills: Partial<Record<SkillKey, number>>;
+    }
+  >;
+  gear: Record<string, { set?: boolean; mainStats?: boolean }>; // by build id
+  lastTeam?: string;
+}
+```
+
+- A character key being present means she owns them.
+- Skills are saved by name, not by position. ⚠️ The mock-up saved "top skill 1, 2, 3", which breaks as soon as a character has two builds with different top skills.
+- Gear is saved per build, level, weapon and skills per character.
+- Copy the pattern in `src/state/roster.ts`: `persist`, `safeStorage`, `version: 1`, and drop only the bad row when saved data does not fit.
+
+## Slice 5: The screen
+
+**Files:** `src/wuwa/WuwaView.tsx`, `NextStepCard.tsx`, `TeamPicker.tsx`, `Checklist.tsx`, `AnswerEditor.tsx` · **Size:** M
+
+### 5.1 Build it from the mock-up
+
+Same structure and wording as the mock-up, rewritten in React with the app's own classes and components (`SourceLink`, `Callout`, `cn`). Follow `docs/design-system.md`: 44px controls, `.focus-ring`, and one always-present status region that reads out the next step when it changes.
+
+Leave out: the sample account and the `placeholder target` labels. A first visit asks her to pick a team, then opens the first unanswered box.
+
+### 5.2 New states the mock-up did not have
+
+| State                     | Shown                                                                    |
+| ------------------------- | ------------------------------------------------------------------------ |
+| Guides disagree           | `Guides disagree` in the box, both answers with links in the open editor |
+| Fewer than two guides     | `No build data for this character yet.`                                  |
+| Guide older than the game | `Written for version 3.6`, or the guide's date if it gives no version    |
+| Browser cannot save       | Works until the page is closed, which `safeStorage` already handles      |
+
+### 5.3 Tests and checks
+
+- One test clicks through: pick a team, answer everything, mark steps done, reload, answers still there.
+- Check in a browser at 320, 375, 768 and 1440 px.
+- Run `npm run size:check`. WuWa must load as its own chunk. If the total passes the 5% limit, update the baseline on purpose and say so in the pull request.
+- Make WuWa the default tab and delete `prototypes/`.
+
+# Phase 1: Every current team
+
+## Slice 6: The rest of the data
+
+**Files:** `src/wuwa/data/` · **Size:** L
+
+- Teams from Prydwen's top two groups (T0 and T0.5), for Tower of Adversity and Whimpering Wastes. Teams the owner can field go first.
+- Work in batches of three or four characters, one pull request each, with the second-reader check from 2.3 every time.
+
+## Slice 7: Expiry and characters with two builds
+
+**Files:** `src/wuwa/teams.ts`, `src/wuwa/WuwaView.tsx` · **Size:** M
+
+### 7.1 Out-of-date teams
+
+After `reviewBy`, a team moves to the bottom marked `Out of date (version 4.0)` and is no longer recommended. She can still open it, because the character builds have their own dates.
+
+Pass today's date into the function instead of reading the clock inside it, so tests can set it.
+
+### 7.2 One character, two builds
+
+Show one row per build, and `This gear can't be shared with the [other] build.` when the sets or main stats differ.
+
+### 7.3 Team order
+
+Teams she can fully field first, then fewest missing. Same order as the source within each group.
+
+## Slice 8: Keep it fresh
+
+**Files:** `docs/runbooks/patch-refresh.md`, `README.md`, `CHANGELOG.md`, `ROADMAP.md` · **Size:** S
+
+Add a WuWa section to the runbook: re-read the tier list, set new `reviewBy` dates, re-check changed builds, add new characters. Then `/code-review`, and release.
+
+## Implementation notes
+
+- ⚠️ Another session owns `src/damage`, `src/game`, `src/optimizer` and `scripts`. Nothing here touches them.
+- ⚠️ `weapon: 'other'` with no spare answer is a blank, not "owns nothing".
+- ⚠️ When the set is wrong, do not ask about main stats. When it becomes right, the main stat answer counts again.
+- Two characters may both be told to use the same spare weapon. Phase 1 does not solve this, since it does not know how many copies she owns.
+- Opening on WuWa means visitors to the public site see the WuWa tab first, not the optimiser. That is what the product scope asks for. The README should link straight to the Genshin tab for portfolio readers, so the shell also accepts `?game=genshin`.
+- No damage percentages anywhere in phases 0 and 1, including scores copied from guides.
+- Teams are typed in by a person. There is no scraper.
