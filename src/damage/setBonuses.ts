@@ -182,9 +182,9 @@ export const FOUR_PIECE_BONUSES: Record<string, FourPieceBonus> = {
     source: `${WIKI}Heart_of_Depth`,
   },
   DesertPavilionChronicle: {
-    hitDmg: { charged: 80, normal: 40, plunge: 40 },
+    hitDmg: { charged: 40, normal: 40, plunge: 40 },
     uptime:
-      'Charged Attacks get the unconditional +40% plus the +40% refreshed by Charged Attacks hitting; Normal and Plunging attacks get only the refreshed +40%. Assumes a Charged-Attack rotation keeps the 15s window alive.',
+      'Assumes a Charged Attack hits at least every 15s, which keeps the +40% on Normal, Charged and Plunging Attacks alive.',
     source: `${WIKI}Desert_Pavilion_Chronicle`,
   },
   RetracingBolide: {

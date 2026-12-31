@@ -296,10 +296,7 @@ export const SET_BONUS_CLAIMS: Record<string, Claim[]> = {
   })),
   DesertPavilionChronicle: [
     {
-      status: 'mismatch',
-      curated: 80,
-      reason:
-        'The text grants one 40% to Charged Attacks. There is no separate unconditional Charged Attack bonus to add to it.',
+      status: verified,
       field: 'hitDmg.charged',
       pattern:
         /Normal, Charged, and Plunging Attack DMG will increase by (\d+)%/,

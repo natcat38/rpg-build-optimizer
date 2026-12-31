@@ -147,11 +147,6 @@ export const MULTIPLIER_SOURCES: Record<
     'Exquisite Throw (per proc)': {
       ...from('combat3', 'Exquisite Throw DMG', 'param2'),
       times: 3,
-      knownMismatch: {
-        profile: { multiplier: 8.2824 },
-        evidence:
-          'label is "{param2} Max HP ×3": one proc fires 3 arrows, the profile counts 1 (its weight of 14 is a proc count)',
-      },
     },
     'Burst initial': from('combat3', 'Skill DMG', 'param1'),
     'Lingering Lifeline': from('combat2', 'Skill DMG', 'param1'),
@@ -198,11 +193,6 @@ export const MULTIPLIER_SOURCES: Record<
   xiao: {
     'High plunge': {
       ...from('combat1', 'Low/High Plunge DMG', 'param13'),
-      knownMismatch: {
-        profile: { multiplier: 293.3586 },
-        evidence:
-          'Low/High Plunge DMG is 300.6267%/375.499%; 293.3586% is the common sword/claymore high plunge, not Xiao',
-      },
     },
     'Lemniscatic Wind Cycling': from('combat2', 'Skill DMG', 'param1'),
   },
@@ -216,20 +206,10 @@ export const MULTIPLIER_SOURCES: Record<
         label: 'Kuugo: Fushoudan DMG',
         param: 'param2',
       },
-      knownMismatch: {
-        profile: { multiplier: 151.1525, kind: 'skill' },
-        evidence:
-          'label is "{param2} Normal Attack DMG": 151.1525% multiplies the normal hit (1st hit shown), it is not % of ATK; the talent says it is Normal Attack DMG',
-      },
     },
     Burst: {
       ...from('combat3', 'Skill DMG', 'param1'),
       times: 5,
-      knownMismatch: {
-        profile: { multiplier: 250.24 },
-        evidence:
-          'label is "{param1}×5": the profile counts 1 of the 5 instances at weight 1',
-      },
     },
   },
 
@@ -238,28 +218,14 @@ export const MULTIPLIER_SOURCES: Record<
       ...from('combat2', 'Impale the Night DMG', 'param7'),
       times: 3,
       gameKind: CLORINDE_NORMAL,
-      knownMismatch: {
-        profile: { multiplier: 80.7696, kind: 'skill' },
-        evidence:
-          'label is "{param4}/{param5}/{param7}×3" for the three Bond of Life tiers: tier 3 is 46.136%×3, 80.7696% is tier 2; counts as Normal Attack DMG',
-      },
     },
     'Swift Hunt': {
       ...from('combat2', 'Swift Hunt DMG', 'param1'),
       gameKind: CLORINDE_NORMAL,
-      knownMismatch: {
-        profile: { kind: 'skill' },
-        evidence: CLORINDE_NORMAL.reason,
-      },
     },
     Burst: {
       ...from('combat3', 'Skill DMG', 'param1'),
       times: 5,
-      knownMismatch: {
-        profile: { multiplier: 215.696 },
-        evidence:
-          'label is "{param1}×5": the profile counts 1 of the 5 instances at weight 1',
-      },
     },
   },
 
@@ -284,11 +250,6 @@ export const MULTIPLIER_SOURCES: Record<
     'Stellar Restoration (Thunderclap Slash)': {
       ...from('combat2', 'Thunderclap Slash DMG', 'param3'),
       times: 2,
-      knownMismatch: {
-        profile: { multiplier: 142.8 },
-        evidence:
-          'label is "{param3}×2": the profile counts 1 of the 2 slashes at weight 1',
-      },
     },
   },
 
@@ -315,11 +276,6 @@ export const MULTIPLIER_SOURCES: Record<
     },
     'Riptide Slash': {
       ...from('combat2', 'Riptide Slash', 'param11'),
-      knownMismatch: {
-        profile: { kind: 'normal' },
-        evidence:
-          'Foul Legacy: Raging Tide says Riptide Slash DMG "is considered Elemental Skill DMG"',
-      },
     },
     'Havoc: Obliteration (melee)': from(
       'combat3',
@@ -336,11 +292,6 @@ export const MULTIPLIER_SOURCES: Record<
         label: 'Enhanced Repelling Fist DMG',
         param: 'param1',
       },
-      knownMismatch: {
-        profile: { multiplier: 166.9515, kind: 'charged' },
-        evidence:
-          'label is "{param1} Normal Attack DMG": 166.9515% multiplies the normal hit (1st hit shown), it is not % of ATK; Icefang Rush enhances Normal Attacks',
-      },
     },
     'Burst (per instance, 5 instances)': {
       ...from('combat3', 'Skill DMG', 'param1'),
@@ -348,11 +299,6 @@ export const MULTIPLIER_SOURCES: Record<
     },
     'Surging Blade': {
       ...from('combat3', 'Surging Blade DMG', 'param2'),
-      knownMismatch: {
-        profile: { kind: 'skill' },
-        evidence:
-          'this Surging Blade belongs to the burst talent (Darkgold Wolfbite), so it is Elemental Burst DMG',
-      },
     },
   },
 
