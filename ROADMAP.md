@@ -1,7 +1,7 @@
 # Roadmap — RPG Build Optimizer
 
-**Current stage: Define**
-**Next up:** pick the next feature to Define.
+**Current stage: Plan**
+**Next up:** tech scope for [Next Upgrade](docs/scope/Next_Upgrade_Product_Scope.md), starting with a clickable WuWa prototype.
 
 Lifecycle: Define → Plan → Build → Verify → Review → Ship.
 Agents: read this file at session start, state the current stage and next unchecked item before any other work, and update this file (checkboxes + Current stage + Next up) before ending. Product and design decisions belong to the user — elicit them with questions, never decide for them.
@@ -10,7 +10,7 @@ v1.0.0 completed one full cycle (see `CHANGELOG.md`). The boxes below are for th
 
 ## Stages
 
-- [ ] 1 · Define — <!-- TODO: owner decision --> next feature not yet chosen
+- [x] 1 · Define — Next Upgrade (WuWa, HSR, Genshin): scope approved 2026-12-31
       Exit: user has signed off the product scope. Skills: superpowers:brainstorming, grill-with-docs, feature-scope-docs.
 - [ ] 2 · Plan — tech scope for the next feature
       Exit: numbered vertical slices exist and the user approves. Skills: superpowers:writing-plans, to-issues, hallmark (design direction).

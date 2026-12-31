@@ -44,7 +44,7 @@ The full decision record is in [`docs/adr/`](../docs/adr/):
 - [ADR-0013 — per-IP rate limiting on the AI explain proxy](../docs/adr/0013-rate-limit-ai-proxy.md)
 - [ADR-0014 — element-aware goblet scoring](../docs/adr/0014-element-aware-goblet-scoring.md)
 - [ADR-0015 — GOOD roster import](../docs/adr/0015-good-roster-import.md)
-- [ADR-0016 — damage engine as an optimisation objective](../docs/adr/0016-damage-engine-objective.md) _(supersedes ADR-0003)_
+- [ADR-0016 — damage engine as an optimisation objective](../docs/adr/0016-damage-engine-objective.md) _(supersedes ADR-0003; numbers checked per [ADR-0027](../docs/adr/0027-damage-numbers-need-outside-evidence.md))_
 - [ADR-0017 — curated comp-archetype database](../docs/adr/0017-curated-comp-database.md)
 - [ADR-0018 — mode-aware team recommendation](../docs/adr/0018-mode-aware-team-recommendation.md)
 - [ADR-0019 — the Plan page](../docs/adr/0019-plan-output.md)

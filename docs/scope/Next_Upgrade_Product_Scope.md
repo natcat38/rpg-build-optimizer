@@ -1,0 +1,130 @@
+# Next Upgrade: Product Scope
+
+Status: **approved by the owner** (2026-12-31). The tech scope follows in the Plan stage.
+
+## 1. Background and problem
+
+The owner plays Wuthering Waves (WuWa), Honkai: Star Rail (HSR) and Genshin Impact casually, with limited stamina and money. Guides describe the ideal build. They do not say which upgrade matters most for the account she has.
+
+The app today covers Genshin only. It has one recommended build per character, counts all three talents equally, and does not compare a weapon upgrade with more relic farming.
+
+## 2. Proposed solution
+
+One app with a tab per game. Each tab answers: **which character do I improve next, and what one thing do I do?**
+
+- **Teams come first.** Each season she opens the app, sees the teams other players use for the current endgame, and picks one. The app says how to improve that team with what she owns.
+- **A build belongs to a character in a mode, not to a character.** A character can have several builds, each with its own weapon list, gear set and skill order. The team decides which one applies.
+- **Supports are judged by what they give the team**, not by their own damage.
+- **Only three things are advised on:** weapon, skills/talents, and relics/artifacts/echoes. Character level is shown because an unlevelled character changes the answer.
+- **Only owned characters** are ranked.
+
+## 3. Phases
+
+| Phase | Goal                                                                | Game order           |
+| ----- | ------------------------------------------------------------------- | -------------------- |
+| 0     | One WuWa team, end to end, with real data                           | WuWa                 |
+| 1     | Priority list from guides and current levels, no damage percentages | WuWa → HSR → Genshin |
+| 2     | Estimated team damage gain per upgrade, for main teams only         | WuWa → HSR → Genshin |
+
+Each game ships on its own. WuWa phase 1 is usable before HSR starts. Effort is estimated in the tech scope.
+
+### Where the teams come from
+
+Checked in a browser on 2026-12-31:
+
+| Game    | Source                                                                                   | Kind of evidence                                                                                          | Limits                                                                                                                                                  |
+| ------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HSR     | [Prydwen Memory of Chaos](https://www.prydwen.gg/star-rail/memory-of-chaos)              | Player data: 12,390 players, current season, updated 17 December 2026. Sister pages cover the other modes | Processed data is [MIT licensed](https://huggingface.co/datasets/LvlUrArti/MocDataProcessed), credit requested. Full team lists in it are not confirmed |
+| Genshin | [AstraVoy team rankings](https://astravoy.net/genshin/team-rankings), from YShelper data | Player data: 57,579 team appearances over 3 seasons. Covers Spiral Abyss and Stygian Onslaught            | Leaves out Traveler. Popular does not mean strongest. Reuse terms not found                                                                             |
+| WuWa    | [Prydwen team tier list](https://www.prydwen.gg/wuthering-waves/team-tier-list)          | Expert opinion for version 4.0, updated 22 December 2026. Covers Tower of Adversity and Whimpering Wastes | No player usage data found, so the app labels it as opinion. Reuse terms not found                                                                      |
+
+Teams are entered per season with a link back to the source. Pages are not scraped.
+
+### Where the builds and account data come from
+
+The official WuWa guide site and HoYoLAB show recommended builds beside the owner's account. **The app will not copy data out of them automatically.** [HoYoLAB's terms](https://www.hoyolab.com/agreement) (6c) bar copying and scraping without written permission. [Kuro's terms](https://wutheringwaves.kurogames.com/p/language_en/terms_of_service.html) (3(4)) bar downloading or copying their content without consent. Both allow account suspension.
+
+Instead, she fills in a short form for the characters on the chosen team, with a link to the official page beside it: level, weapon, skill levels, and whether the gear set and main stats match. Answers stay in her browser, so each character is entered once and then only updated. Genshin keeps its existing import.
+
+### How wrong data is kept out
+
+The owner cannot be expected to spot a bad recommendation, so the app has to.
+
+1. **Every fact has a source, a date and a version.** No source, not shown.
+2. **Two sources for each build.** The official guide and one independent guide are compared. If they disagree, the app shows `Guides disagree` with both, and does not pick silently.
+3. **Evidence is labelled:** `Used by players` with the sample size, or `Expert opinion`.
+4. **Automatic checks block bad data.** Characters, weapons and sets must exist. The weapon must fit the character. Set pieces must add up. Skill targets cannot exceed the cap. Teams must have the right number of different characters.
+5. **Old data expires.** When a season or version ends, its teams are marked out of date and stop being recommended.
+6. **No invented numbers.** Text or figures written by AI are never a source. Phase 2 damage estimates are compared with a published calculator or simulation, and hidden where they do not agree closely enough. The tech scope sets the tolerance.
+7. **Every recommendation has a "Why?"** in plain words, with its source link.
+
+## 4. What the user sees
+
+Written for a casual player: plain words, no unexplained jargon, one clear next step.
+
+1. Tabs along the top for WuWa, HSR and Genshin. WuWa opens first, then the last tab used.
+2. **Current endgame teams** as character cards. Teams she can field come first.
+3. She picks a team and fills in any character the app has not seen.
+4. **Do this next:** one large card with a single action.
+5. Below it, one card per character, always in the same order: weapon, skills, gear. Each shows `Done` or what to change, like the official guide pages.
+
+The layout follows that structure but uses its own design and no copied artwork. Genshin moves to the same layout, so all three tabs work the same way.
+
+```text
+Do this next
+Raise [character]'s [skill] from 6 to 10.
+Why? Both guides rank it first, and it is below target.
+```
+
+### Phase 1 ranking rule
+
+Take the first unmet step for each character, then rank the team's main damage dealer first:
+
+1. Character level is too low to use the build.
+2. The weapon is off the guide's list and a listed one is already owned.
+3. The guide's top-ranked skills are below target.
+4. The gear set or main stats are wrong.
+5. A listed weapon can be bought or crafted, including the battle pass.
+6. Substats are weak.
+
+This is a rule of thumb, not a damage calculation, and the page says so. **Phase 1 cannot say how much stronger a battle pass weapon is than more farming.** Phase 2 answers that.
+
+### Missing data
+
+| Case                                 | Shown                                                   |
+| ------------------------------------ | ------------------------------------------------------- |
+| Owned character with no guide build  | `No build data for this character yet.` Never guessed   |
+| A field is blank                     | Ask for that field. Never treat it as zero              |
+| Character in two teams, two modes    | One row per mode, noting when the gear cannot be shared |
+| Guide older than the current version | Show the version the guide was written for              |
+
+## 5. Success check
+
+- Within one minute of opening a tab, she knows the next upgrade for the team she picked.
+- Every recommendation shown passes the seven data rules above.
+
+## 6. Out of scope
+
+- Characters she does not own, pull advice and banner schedules
+- Full rotation simulation
+- Accounts, or storing anything on a server
+- A gear optimiser for WuWa or HSR
+
+## 7. Decisions
+
+Settled by the owner on 2026-12-31:
+
+- All three games, in the order WuWa, HSR, Genshin, switched by tabs
+- Guide priorities first, damage estimates second for main teams
+- The phase 1 ranking order
+- Ranking is mostly by team, with separate builds for flexible characters
+- Teams follow what other players use in the current endgame, not a fixed list
+- Account data should not depend on Inventory Kamera
+- The interface can be reworked
+
+Defaults chosen for her, open to change:
+
+- A short form instead of automatic export, because of the terms above
+- Expert opinion for WuWa teams until a player-data source exists
+
+Supporting more than one game reverses [ADR-0012](../adr/0012-collapse-gameadapter-seam-to-concrete-adapter.md) and a README non-goal. Both are updated in the Plan stage.

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { safeStorage } from './safeStorage';
 import { isPersistedArtifact } from './artifactValidation';
+import { genshinAdapter } from '../game/genshin/adapter';
 import type { Artifact } from '../game/types';
 
 interface InventoryState {
@@ -14,6 +15,17 @@ interface InventoryState {
    *  express between them. */
   replaceAll: (a: Artifact[]) => void;
   clear: () => void;
+}
+
+/** `mainStatValue` is stored on each piece, so a corrected main-stat table would
+ *  never reach saved gear, and re-importing drops the piece as a duplicate. */
+function withCurrentMainStat(a: Artifact): Artifact {
+  const mainStatValue = genshinAdapter.mainStatValue(
+    a.mainStat,
+    a.rarity,
+    a.level,
+  );
+  return mainStatValue ? { ...a, mainStatValue } : a;
 }
 
 export const useInventory = create<InventoryState>()(
@@ -48,7 +60,7 @@ export const useInventory = create<InventoryState>()(
         return {
           ...current,
           artifacts: Array.isArray(rows)
-            ? rows.filter(isPersistedArtifact)
+            ? rows.filter(isPersistedArtifact).map(withCurrentMainStat)
             : [],
         };
       },

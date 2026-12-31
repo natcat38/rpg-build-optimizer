@@ -49,6 +49,28 @@ they never discard a branch the oracle would have kept.
   incidentally exercise the new branch — the whole point of the oracle is
   exhaustive comparison, not spot-checking.
 
+## Checking the damage math
+
+`npm run damage:check` puts 21 deliberate errors into the damage code in memory, one at a time,
+and fails if the tests miss any. Why it exists, and which tests hold the outside evidence:
+[ADR-0027](../adr/0027-damage-numbers-need-outside-evidence.md).
+
+- **Changed a multiplier or set bonus?** Update its entry in `src/damage/__fixtures__/`, which
+  says where the number comes from. If the source disagrees, fix the number, not the fixture.
+- **Added a factor to `src/damage/formula.ts`?** Add a deliberate error for it in
+  `scripts/check-damage-mutants.ts`.
+
+### Adding a reading from the game
+
+A reading settles a number that no source covers. For any game:
+
+1. Take off every relic or artifact and leave the party with one character, so no buffs apply.
+2. Screenshot the full stat page, the weapon with its level, and the talent level.
+3. Note the enemy's name and level. Hit it once with one attack.
+4. Screenshot the damage number, and note whether it was a crit.
+
+For Genshin, add it to `src/damage/__fixtures__/referenceCases.ts` with `evidence: 'in-game'`.
+
 ## The benchmark and `bench:check`
 
 | Command               | What it does                                                                                                                                                                                                                      |
@@ -93,6 +115,7 @@ automation, not something to run locally.
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
 | `npm test` fails on `search.test.ts`                         | Optimiser no longer matches brute force                                                                            | `src/optimizer/search.ts`, `score.ts` — treat as a correctness bug, not a test bug             |
 | `npm test` fails elsewhere                                   | A behavior change without a matching test update                                                                   | The failing test's source file; check whether the change was intentional                       |
+| `npm run damage:check` fails                                 | The tests no longer notice a wrong damage number                                                                   | The error it names; restore the test or evidence that used to catch it                         |
 | `npm run typecheck` fails only on the API or scripts project | A change under `api/` or `scripts/` broke a type the app build doesn't check                                       | `tsconfig.api.json` / `tsconfig.scripts.json` scopes                                           |
 | `npm run docs:check` fails                                   | ADR numbering gap, a dead link, a stale `knowledge/` bundle entry, or a doc naming something that no longer exists | The script's own error message names the file                                                  |
 | CI's `bench:check` fails but local `npm test` is green       | `docs/speed-report.md` wasn't regenerated for a change to the files it gates                                       | Run `npm run bench` (see above) and commit the result                                          |

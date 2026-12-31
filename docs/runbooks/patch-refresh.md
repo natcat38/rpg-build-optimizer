@@ -37,6 +37,8 @@ tables underneath it are not.
      Re-verify each entry against its `source` wiki page, and re-check
      `UNMODELLED_FOUR_PIECE`: a new patch's sets need an entry one side or the
      other, and a reworked set can move between them.
+   - The source tests ([ADR-0027](../adr/0027-damage-numbers-need-outside-evidence.md)) fail when a
+     number disagrees with `genshin-db`. Fix the number, not the test.
 
 4. **Add entries for new characters.** Every character who is a weight-1.0 "ideal" pick
    in any archetype needs a `META_TARGETS` recipe — the coverage test in
@@ -47,6 +49,7 @@ tables underneath it are not.
 
    ```bash
    npm test
+   npm run damage:check
    npm run bench
    ```
 

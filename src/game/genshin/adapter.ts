@@ -183,12 +183,18 @@ export const genshinAdapter = {
       }
     };
     add(c.baseByLevel[String(level)]);
-    add(w.byLevel[String(level)]);
+    // A 1★/2★ weapon stops at level 70 and keeps those stats beyond it.
+    add(w.byLevel[String(level)] ?? w.byLevel['70']);
     // The universal 100% base Energy Recharge every character shares is a
     // game-wide rule, not per-character snapshot data, so the adapter owns it
     // (see ADR-0009). Add it so ER totals and ER constraints are correct
     // across the app.
     out.er_pct = (out.er_pct ?? 0) + 100;
+    // Same for the universal 5% CRIT Rate and 50% CRIT DMG, except that the
+    // snapshot already includes one for a character who ascends in that stat.
+    const own = c.baseByLevel[String(level)];
+    if (own.crit_rate === undefined) out.crit_rate = (out.crit_rate ?? 0) + 5;
+    if (own.crit_dmg === undefined) out.crit_dmg = (out.crit_dmg ?? 0) + 50;
     return out;
   },
 

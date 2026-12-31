@@ -104,8 +104,9 @@ function goodKey(name: string): string {
  * Only recognises flat-stat and elemental DMG bonuses.
  * Returns null for unrecognisable bonuses (e.g. shield strength, resistances).
  */
-function parse2pc(text: string): Record<string, number> | null {
-  if (!text) return null;
+function parse2pc(rawText: string): Record<string, number> | null {
+  if (!rawText) return null;
+  const text = rawText.replace(/(\d),(?=\d{3})/g, '$1'); // "1,000" → "1000"
 
   // Elemental DMG +15% — value AFTER the element (e.g. "Pyro DMG Bonus +15%")
   const eleDmgMatch = text.match(
@@ -190,7 +191,7 @@ function parse2pc(text: string): Record<string, number> | null {
 // 5★ artifact main stat values at +0 and +20 (level 0..20, linear interpolation).
 // Known endpoints (5★ +20):
 //   hp=4780, atk=311, hp_pct=46.6, atk_pct=46.6, def_pct=58.3(n/a as main sands),
-//   em=187, er_pct=51.8, crit_rate=31.1, crit_dmg=62.2,
+//   em=186.5 (shown as 187), er_pct=51.8, crit_rate=31.1, crit_dmg=62.2,
 //   elemental_dmg=46.6, physical_dmg=58.3, healing=35.9
 //
 // 5★ +0 (base) values sourced from the Genshin wiki:
@@ -204,25 +205,18 @@ function parse2pc(text: string): Record<string, number> | null {
 // (e.g. +10) may deviate by ~1-3% from in-game values. Acceptable while
 // final-level (+20) artifacts are the primary optimisation target.
 
-/** Build a linear 21-element array from base to max (indices 0..20). */
-function linearFill(base: number, max: number): number[] {
+/** Build a linear array from base to max, indexed by artifact level. */
+function linearFill(base: number, max: number, maxLevel = 20): number[] {
   const arr: number[] = [];
-  for (let i = 0; i <= 20; i++) {
-    arr.push(r2(base + ((max - base) * i) / 20));
+  for (let i = 0; i <= maxLevel; i++) {
+    arr.push(r2(base + ((max - base) * i) / maxLevel));
   }
   return arr;
 }
 
-// 4★ artifact main stat values (endpoints from wiki):
-// hp=3571→+20=2506(?), atk=23→+20=232...
-// Actually the 4-star values at +20:
-//   hp=3571, atk=232, hp_pct=34.8, atk_pct=34.8, def_pct=43.7,
-//   em=140, er_pct=38.7, crit_rate=23.2, crit_dmg=46.6
-//   elemental_dmg=34.8, physical_dmg=43.7, healing=26.8
-// 4★ +0 base values (from wiki):
-//   hp=430, atk=28, hp_pct=5.2, atk_pct=5.2, def_pct=6.6,
-//   em=21, er_pct=5.8, crit_rate=3.5, crit_dmg=7.0
-//   elemental_dmg=5.2, physical_dmg=6.6, healing=4.1
+// 4★ artifacts stop at +16. Endpoints checked against
+// https://keqingmains.com/misc/artifacts/ in statSources.test.ts.
+const MAX_4STAR = 16;
 
 const MAIN_STAT_VALUES: Record<string, Record<string, number[]>> = {
   '5': {
@@ -231,7 +225,7 @@ const MAIN_STAT_VALUES: Record<string, Record<string, number[]>> = {
     hp_pct: linearFill(7.0, 46.6),
     atk_pct: linearFill(7.0, 46.6),
     def_pct: linearFill(8.7, 58.3),
-    em: linearFill(28, 187),
+    em: linearFill(28, 186.5),
     er_pct: linearFill(7.8, 51.8),
     crit_rate: linearFill(4.7, 31.1),
     crit_dmg: linearFill(9.3, 62.2),
@@ -240,18 +234,18 @@ const MAIN_STAT_VALUES: Record<string, Record<string, number[]>> = {
     healing: linearFill(5.4, 35.9),
   },
   '4': {
-    hp: linearFill(430, 3571),
-    atk: linearFill(28, 232),
-    hp_pct: linearFill(5.2, 34.8),
-    atk_pct: linearFill(5.2, 34.8),
-    def_pct: linearFill(6.6, 43.7),
-    em: linearFill(21, 140),
-    er_pct: linearFill(5.8, 38.7),
-    crit_rate: linearFill(3.5, 23.2),
-    crit_dmg: linearFill(7.0, 46.6),
-    elemental_dmg: linearFill(5.2, 34.8),
-    physical_dmg: linearFill(6.6, 43.7),
-    healing: linearFill(4.1, 26.8),
+    hp: linearFill(645, 3571, MAX_4STAR),
+    atk: linearFill(42, 232, MAX_4STAR),
+    hp_pct: linearFill(6.3, 34.8, MAX_4STAR),
+    atk_pct: linearFill(6.3, 34.8, MAX_4STAR),
+    def_pct: linearFill(7.9, 43.5, MAX_4STAR),
+    em: linearFill(25.2, 139.3, MAX_4STAR),
+    er_pct: linearFill(7.0, 38.7, MAX_4STAR),
+    crit_rate: linearFill(4.2, 23.2, MAX_4STAR),
+    crit_dmg: linearFill(8.4, 46.4, MAX_4STAR),
+    elemental_dmg: linearFill(6.3, 34.8, MAX_4STAR),
+    physical_dmg: linearFill(7.9, 43.5, MAX_4STAR),
+    healing: linearFill(4.8, 26.8, MAX_4STAR),
   },
 };
 

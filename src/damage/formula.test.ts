@@ -59,6 +59,7 @@ describe('formula pieces', () => {
       2 * (1 + (2.78 * 100) / 1500),
       10,
     );
+    expect(ampMult('melt-1.5x', 0)).toBe(1.5);
     expect(ampMult('none', 100)).toBe(1);
     expect(ampMult('aggravate', 100)).toBe(1); // additive, not amplifying
   });
@@ -81,6 +82,16 @@ describe('levelMult at non-default levels (via additiveBase)', () => {
   });
   it('above the table maximum snaps to level 90', () => {
     expect(additiveBase('aggravate', 0, 200)).toBeCloseTo(1.15 * 1446.8535, 5);
+  });
+});
+
+describe('additive reactions with EM', () => {
+  it('triples the reaction base at 800 EM', () => {
+    // 1 + 5*800/(1200+800) = 3
+    expect(additiveBase('spread', 800, 90)).toBeCloseTo(
+      1.25 * 1446.8535 * 3,
+      5,
+    );
   });
 });
 

@@ -6,7 +6,16 @@ import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', '.vercel', '.worktrees', '.playwright-mcp'] },
+  {
+    ignores: [
+      'dist',
+      'coverage',
+      '.vercel',
+      '.worktrees',
+      '.claude/worktrees',
+      '.playwright-mcp',
+    ],
+  },
   {
     extends: [
       js.configs.recommended,
