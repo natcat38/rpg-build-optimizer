@@ -2,7 +2,7 @@
 <!--
   PROTOTYPE, throwaway. Question: does the WuWa tab tell a casual player which
   character to improve next, and what one thing to do?
-  Three layouts of the same screen, switched from the bottom bar (or #A #B #C).
+  Layout: a checklist you tap (picked by the owner over two others, 2026-12-31).
   Nothing is saved: a reload resets it. Not part of the app build.
   Facts were typed in by hand from the Prydwen pages linked on screen, read
   2026-12-31. Values marked PLACEHOLDER have no source yet.
@@ -55,7 +55,7 @@
       }
       body {
         margin: 0;
-        padding-bottom: 6rem;
+        padding-bottom: 2rem;
         background: var(--bg);
         color: var(--paper);
         font: 400 1rem/1.5 var(--body);
@@ -294,14 +294,8 @@
         background: none;
         border-color: var(--ink-soft);
       }
-      .btn.gold {
-        background: var(--gold);
-        border-color: var(--gold);
-        color: var(--ink);
-      }
       .btn.clear:hover,
-      .btn.dark:hover,
-      .btn.gold:hover {
+      .btn.dark:hover {
         opacity: 0.85;
       }
       .why {
@@ -324,34 +318,10 @@
       }
 
       /* character cards */
-      .chars {
-        display: grid;
-        gap: 1rem;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-        align-items: start;
-      }
-      .char {
-        display: grid;
-        gap: 1rem;
-        padding: 1rem;
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        background: var(--surface);
-      }
       .who {
         display: flex;
         align-items: center;
         gap: 0.75rem;
-      }
-      .item {
-        padding: 0.75rem 0;
-        border-top: 1px solid var(--line);
-      }
-      .item dt {
-        display: flex;
-        justify-content: space-between;
-        gap: 0.5rem;
-        font-weight: 600;
       }
       .st {
         font-size: 0.875rem;
@@ -439,30 +409,7 @@
         accent-color: var(--gold);
       }
 
-      /* layout A */
-      @media (min-width: 60rem) {
-        .A.picked {
-          grid-template-columns: 19rem minmax(0, 1fr);
-        }
-      }
-      /* layout B */
-      .B {
-        max-width: 42rem;
-      }
-      .steps {
-        display: flex;
-        gap: 0.375rem;
-      }
-      .steps i {
-        flex: 1;
-        height: 6px;
-        border-radius: 3px;
-        background: var(--surface-2);
-      }
-      .steps i.on {
-        background: var(--gold);
-      }
-      /* layout C */
+      /* checklist */
       .pick {
         display: flex;
         flex-wrap: wrap;
@@ -541,36 +488,6 @@
         margin-top: 0.5rem;
       }
 
-      /* mock-up switcher, deliberately not part of the design */
-      .switch {
-        position: fixed;
-        z-index: 9;
-        left: 50%;
-        bottom: 0.75rem;
-        translate: -50% 0;
-        display: flex;
-        align-items: center;
-        width: min(24rem, calc(100vw - 1.5rem));
-        border-radius: 999px;
-        background: #f4f4f0;
-        color: #111318;
-        box-shadow: 0 8px 28px #000a;
-      }
-      .switch button {
-        width: 3rem;
-        height: 3rem;
-        border: 0;
-        border-radius: 50%;
-        background: none;
-        font-size: 1.25rem;
-      }
-      .switch span {
-        flex: 1;
-        text-align: center;
-        font-size: 0.875rem;
-        font-weight: 600;
-        line-height: 1.25;
-      }
       @media (prefers-reduced-motion: reduce) {
         * {
           transition: none !important;
@@ -587,9 +504,11 @@
       const OFFICIAL = 'https://wutheringwaves.kurogames.com/en/main';
 
       // PLACEHOLDER targets. The guides give a skill ORDER, not a level, and no
-      // minimum character level, so these two numbers have no source yet.
+      // minimum character level, so these numbers have no source yet.
       const LEVEL_TARGET = 80;
-      const SKILL_TARGET = 10;
+      // The three skills go up together, one stop at a time.
+      const SKILL_STOPS = [6, 8, 10];
+      const SKILL_TARGET = SKILL_STOPS.at(-1);
 
       // Named as battle pass weapons in the Prydwen guides.
       const BATTLE_PASS = [
@@ -877,17 +796,9 @@
         lynae: a(60, OTHER, NONE, [3, 3, 3], 'no', 'no'),
         mornye: a(80, 'Discord', '', [6, 6, 6], 'yes', 'yes'),
       });
-      const LAYOUTS = {
-        A: 'Everything on one page',
-        B: 'One step at a time',
-        C: 'Checklist you tap',
-      };
-
       const S = {
-        v: LAYOUTS[location.hash[1]] ? location.hash[1] : 'A',
         game: 'WuWa',
         team: null,
-        step: 0,
         why: false,
         open: null,
         undo: null,
@@ -905,6 +816,11 @@
       const get = (id) => S.ans[id] ?? blank();
 
       /* ---------- ranking: scope doc section 4, phase 1 ---------- */
+      // The lowest stop not every skill has reached, and the skills below it.
+      function nextStop(levels) {
+        const to = SKILL_STOPS.find((t) => levels.some((l) => l < t));
+        return to && { to, low: [0, 1, 2].filter((i) => levels[i] < to) };
+      }
       // First unmet step for one character. A blank answer is asked for, never
       // treated as zero.
       function firstStep(id, x = get(id)) {
@@ -923,12 +839,13 @@
           return s(2, 'weapon', 'ask', { q: 'spare weapons' });
         if (x.weapon === OTHER && x.unused !== NONE)
           return s(2, 'weapon', 'do', { w: x.unused });
-        for (let i = 0; i < 3; i++) {
-          if (x.skills[i] === '')
-            return s(3, 'skills', 'ask', { q: c.skills[i] + ' level' });
-          if (x.skills[i] < SKILL_TARGET) return s(3, 'skills', 'do', { i });
-        }
+        const gap = x.skills.indexOf('');
+        if (gap >= 0)
+          return s(3, 'skills', 'ask', { q: c.skills[gap] + ' level' });
+        const up = nextStop(x.skills);
+        if (up) return s(3, 'skills', 'do', up);
         if (x.set === '') return s(4, 'gear', 'ask', { q: 'echo set' });
+        // New echoes are needed anyway, so set and main stats are one step.
         if (x.set === 'no') return s(4, 'gear', 'do', { fix: 'set' });
         if (x.main === '') return s(4, 'gear', 'ask', { q: 'main stats' });
         if (x.main === 'no') return s(4, 'gear', 'do', { fix: 'main' });
@@ -982,17 +899,19 @@
             hint: 'You already own it, so this is a quick win.',
             why: `${s.w} is on the guide's weapon list for ${n}. The one equipped now is not.`,
           };
-        if (s.part === 'skills')
+        if (s.part === 'skills') {
+          const names = s.low.map((i) => c.skills[i]);
           return {
-            act: `Raise ${n}'s ${c.skills[s.i]} from ${x.skills[s.i]} to ${SKILL_TARGET}.`,
-            hint: ph,
-            why: `The guide ranks this skill ${['first', 'second', 'third'][s.i]} for ${n}${c.mode ? ` (${c.mode})` : ''}, and it is the first one below target. The guide gives the order but not the level to stop at.`,
+            act: `Raise ${n}'s ${names.length === 3 ? 'top three skills' : names.join(' and ')} to ${s.to}.`,
+            hint: `${s.low.map((i) => `${c.skills[i]}: ${x.skills[i]} to ${s.to}`).join('<br>')}<br>${ph}`,
+            why: `These are the skills the guide ranks highest for ${n}${c.mode ? ` (${c.mode})` : ''}. We raise all three together, to ${SKILL_STOPS.join(', then ')}, so none is left behind. The guide gives the order but not the levels to stop at.`,
           };
+        }
         if (s.fix === 'set')
           return {
             act: `Switch ${n} to the ${setName(c)} echo set.`,
-            hint: 'Echoes are the gear pieces you equip.',
-            why: `The guide lists this set as best for ${n}. Weapon and top skills are already fine.`,
+            hint: `Echoes are the gear pieces you equip. Look for these main stats:<br>${mains(c)}`,
+            why: `The guide lists this set as best for ${n}. You need new echoes anyway, so get the right main stats at the same time. The main stat is the big number at the top of each echo.`,
           };
         if (s.fix === 'main')
           return {
@@ -1031,15 +950,16 @@
               ? ['change', `Later: ${bp} (battle pass)`]
               : ['none', 'Keep yours. You own nothing on the list.'];
         } else if (part === 'skills') {
-          const low = c.skills
-            .map((k, i) => [k, x.skills[i]])
-            .filter(([, l]) => l !== '' && l < SKILL_TARGET);
-          if (low.length)
+          const up = x.skills.includes('') ? null : nextStop(x.skills);
+          if (up)
             [st, t] = [
               'change',
-              low
-                .map(([k, l]) => `${k}: ${l} to ${SKILL_TARGET}`)
+              up.low
+                .map((i) => `${c.skills[i]}: ${x.skills[i]} to ${up.to}`)
                 .join('<br>') +
+                (up.to < SKILL_TARGET
+                  ? `<br>Later: all three to ${SKILL_TARGET}`
+                  : '') +
                 '<br>' +
                 ph,
             ];
@@ -1048,16 +968,16 @@
               ? ['ask', 'Skill levels']
               : ['done', 'Top three are at target'];
         } else {
-          const bad = [
-            x.set === 'no' && `Use ${setName(c)}`,
-            x.main === 'no' && mains(c),
-          ].filter(Boolean);
-          if (bad.length) [st, t] = ['change', bad.join('<br>')];
-          else
-            [st, t] =
-              x.set === '' || x.main === ''
-                ? ['ask', 'Echo set and main stats']
-                : ['done', setName(c)];
+          if (x.set === 'no')
+            [st, t] = ['change', `Use ${setName(c)}, with:<br>${mains(c)}`];
+          else if (x.set === '' || x.main === '')
+            [st, t] = ['ask', 'Echo set and main stats'];
+          else if (x.main === 'no')
+            [st, t] = [
+              'change',
+              `Right set. Fix the main stats:<br>${mains(c)}`,
+            ];
+          else [st, t] = ['done', setName(c)];
         }
         const isNow = now && now.rank < 6 && now.id === id && now.part === part;
         const label = isNow
@@ -1128,7 +1048,7 @@
         `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${t}</option>`;
       const yn = (id, k, x) =>
         `<div class="yn">${['yes', 'no'].map((v) => `<label><input type="radio" id="${id}-${k}-${v}" name="${id}-${k}" data-f="${k}" data-id="${id}" value="${v}" ${x[k] === v ? 'checked' : ''}>${v === 'yes' ? 'Yes' : 'No'}</label>`).join('')}</div>`;
-      function form(id, only) {
+      function form(id, part) {
         const c = C[id],
           x = get(id),
           d = `data-id="${id}"`,
@@ -1155,9 +1075,13 @@
               )
               .join('')}</fieldset>`,
           gear: `<fieldset class="f"><legend>Wearing the ${setName(c)} echo set?</legend>${yn(id, 'set', x)}</fieldset>
-            <fieldset class="f"><legend>Do the main stats match?</legend><p class="small muted">The big number at the top of each echo.<br>${mains(c)}</p>${yn(id, 'main', x)}</fieldset>`,
+            ${
+              x.set === 'no'
+                ? `<div><p>Then you need new echoes. Look for these main stats:</p><p class="small muted">${mains(c)}</p></div>`
+                : `<fieldset class="f"><legend>Do the main stats match?</legend><p class="small muted">The big number at the top of each echo.<br>${mains(c)}</p>${yn(id, 'main', x)}</fieldset>`
+            }`,
         };
-        return `<div class="form">${only ? parts[only] : Object.values(parts).join('')}
+        return `<div class="form">${parts[part]}
           <p class="small muted">Not sure? Check in the game, or on the ${link(OFFICIAL, 'official WuWa site')}.</p></div>`;
       }
       const notOwned = (
@@ -1169,52 +1093,19 @@
           x = get(id);
         return `<div class="who ${S.own.has(id) ? '' : 'off'}">${mono(id, true)}<div><h3>${c.n}</h3><p class="small muted">${id === team().m[0] ? 'Main damage dealer' : 'Teammate'}${S.own.has(id) && x.level !== '' ? `, level ${x.level}` : ''}</p></div></div>`;
       };
-      function charCard(id) {
-        if (!S.own.has(id))
-          return `<article class="char">${who(id)}${notOwned(id)}</article>`;
-        const open = S.open === id,
-          low = item(id, 'level');
-        const row = (p, name) => {
-          const r = item(id, p);
-          return `<div class="item"><dt>${name} ${r.tag}</dt><dd class="small">${r.t}</dd></div>`;
-        };
-        return `<article class="char" id="c-${id}">${who(id)}
-          ${open ? form(id) : `<dl>${get(id).level === '' || get(id).level < LEVEL_TARGET ? `<div class="item"><dt>Level ${low.tag}</dt><dd class="small">${low.t}</dd></div>` : ''}${row('weapon', 'Weapon')}${row('skills', 'Skills')}${row('gear', 'Gear')}</dl>`}
-          <button class="btn" id="open-${id}" data-do="open" data-v="${id}" aria-expanded="${open}">${open ? 'Done editing' : 'Change answers'}</button></article>`;
-      }
       const sampleNote =
         () => `<div class="stack tight"><p class="small muted">${S.isSample ? 'These answers are a made-up sample account, not yours.' : 'You started from empty answers.'}</p>
         <div><button class="btn" id="sample" data-do="sample">${S.isSample ? 'Clear the sample and use mine' : 'Bring the sample back'}</button></div></div>`;
 
-      /* ---------- three layouts ---------- */
-      function layoutA() {
-        const t = team();
-        return `<main class="wrap A ${t ? 'picked' : ''}"><section class="stack">${teamHead}${teamCards(t ? '' : 'grid')}</section>
-          ${t ? `<section class="stack">${nextCard()}<h2>${t.n}</h2><div class="chars">${t.m.map(charCard).join('')}</div>${sampleNote()}</section>` : ''}</main>`;
-      }
-      function layoutB() {
-        const t = team();
-        if (!t || S.step === 0)
-          return `<main class="wrap B"><h1>Which team do you want to improve?</h1>${teamCards()}<div>${teamHead}</div></main>`;
-        const bar = `<div class="steps" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= S.step ? 'on' : ''}"></i>`).join('')}</div>`;
-        const back = `<button class="btn" id="back" data-do="step" data-v="${S.step - 1}">Back</button>`;
-        if (S.step <= 3) {
-          const id = t.m[S.step - 1];
-          return `<main class="wrap B">${bar}<section class="stack">${who(id)}${S.own.has(id) ? form(id) : notOwned(id)}
-            <div class="row">${back}<button class="btn gold" id="fwd" data-do="step" data-v="${S.step + 1}">${S.step === 3 ? 'Show my next step' : 'Next: ' + C[t.m[S.step]].n}</button></div>
-            ${sampleNote()}</section></main>`;
-        }
-        return `<main class="wrap B">${bar}${nextCard()}
-          <section class="stack"><h2>The whole team</h2>${t.m.map(charCard).join('')}<div class="row"><button class="btn" id="again" data-do="step" data-v="0">Pick another team</button></div></section></main>`;
-      }
-      function layoutC() {
+      /* ---------- the screen ---------- */
+      function screen() {
         const t = team();
         const cell = (id, p, name) => {
           const r = item(id, p),
             key = id + ':' + p;
           return `<button class="cell ${r.isNow ? 'now' : ''}" id="cell-${id}-${p}" data-do="open" data-v="${key}" aria-expanded="${S.open === key}"><strong>${name}</strong>${r.tag}<span class="small muted">${r.t}</span></button>`;
         };
-        return `<main class="wrap C">${t ? nextCard() : ''}<section class="stack">${teamHead}
+        return `<main class="wrap">${t ? nextCard() : ''}<section class="stack">${teamHead}
           ${
             t
               ? `<div class="pick">${sorted()
@@ -1245,9 +1136,8 @@
           id = focusId ?? el?.id,
           caret = el?.selectionStart;
         app.innerHTML = `<header class="top"><div class="wrap tabs" role="tablist" aria-label="Game">${['WuWa', 'HSR', 'Genshin'].map((g) => `<button role="tab" id="g-${g}" data-do="game" data-v="${g}" aria-selected="${S.game === g}">${g}</button>`).join('')}</div></header>
-          ${S.game === 'WuWa' ? { A: layoutA, B: layoutB, C: layoutC }[S.v]() : `<main class="wrap"><div class="stack tight"><h1>${S.game} is coming soon</h1><p class="muted">It will work the same way as the WuWa tab.</p></div></main>`}
-          <footer class="wrap small muted"><p>Mock-up. Teams, weapons, skill order, echo sets and main stats were typed in from ${link(P + 'characters', 'Prydwen')} on 31 December 2026. Account answers are a sample. The level ${LEVEL_TARGET} and skill level ${SKILL_TARGET} targets are placeholders.</p><p>Not made or endorsed by Kuro Games or Prydwen.</p></footer>
-          <nav class="switch" aria-label="Mock-up layout"><button id="prev" data-do="v" data-v="-1" aria-label="Previous layout">←</button><span>Layout ${S.v} of C<br>${LAYOUTS[S.v]}</span><button id="nxt" data-do="v" data-v="1" aria-label="Next layout">→</button></nav>`;
+          ${S.game === 'WuWa' ? screen() : `<main class="wrap"><div class="stack tight"><h1>${S.game} is coming soon</h1><p class="muted">It will work the same way as the WuWa tab.</p></div></main>`}
+          <footer class="wrap small muted"><p>Mock-up. Teams, weapons, skill order, echo sets and main stats were typed in from ${link(P + 'characters', 'Prydwen')} on 31 December 2026. Account answers are a sample. The level ${LEVEL_TARGET} and skill level ${SKILL_STOPS.join(', ')} targets are placeholders.</p><p>Not made or endorsed by Kuro Games or Prydwen.</p></footer>`;
         const to = id && document.getElementById(id);
         if (to) {
           to.focus({ preventScroll: !focusId });
@@ -1261,7 +1151,6 @@
         if (say !== said)
           document.getElementById('live').textContent = said = say;
       }
-      const top0 = () => scrollTo({ top: 0 });
       const edit = (id) => (S.ans[id] ??= blank());
 
       const DO = {
@@ -1269,29 +1158,12 @@
           S.game = v;
           render();
         },
-        v: (v) => {
-          const k = Object.keys(LAYOUTS);
-          S.v = k[(k.indexOf(S.v) + +v + 3) % 3];
-          S.open = null;
-          S.step = S.team ? 4 : 0;
-          location.hash = S.v;
-          render();
-          top0();
-        },
         team: (v) => {
           S.team = v;
           S.open = null;
           S.undo = null;
           S.why = false;
-          S.step = 1;
-          render(S.v === 'B' ? undefined : 'next');
-          if (S.v === 'B') top0();
-        },
-        step: (v) => {
-          S.step = +v;
-          S.open = null;
-          render();
-          top0();
+          render('next');
         },
         why: () => {
           S.why = !S.why;
@@ -1303,12 +1175,11 @@
         },
         own: (v) => {
           S.own.add(v);
-          S.open = S.v === 'A' ? v : null;
+          S.open = v + ':level';
           render();
         },
         fill: (v, p) => {
-          if (S.v === 'C') S.open = v + ':' + p;
-          else S.open = v;
+          S.open = v + ':' + p;
           render();
           const f = app.querySelector(
             `[data-id="${v}"].blank, [data-id="${v}"][type=radio]:not(:checked)`,
@@ -1333,8 +1204,12 @@
           const x = edit(s.id);
           if (s.part === 'level') x.level = LEVEL_TARGET;
           else if (s.part === 'weapon') x.weapon = s.w;
-          else if (s.part === 'skills') x.skills[s.i] = SKILL_TARGET;
-          else x[s.fix] = 'yes';
+          else if (s.part === 'skills')
+            s.low.forEach((i) => (x.skills[i] = s.to));
+          else {
+            x.set = 'yes';
+            x.main = 'yes';
+          }
           render(document.getElementById('did') ? undefined : 'next');
           if (!document.getElementById('did'))
             document.getElementById('next').focus({ preventScroll: true });
@@ -1357,26 +1232,6 @@
         else x[f] = v;
         render();
       });
-      addEventListener('hashchange', () => {
-        const v = location.hash[1];
-        if (LAYOUTS[v] && v !== S.v) {
-          S.v = v;
-          S.open = null;
-          render();
-        }
-      });
-      addEventListener('keydown', (e) => {
-        if (
-          /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) ||
-          e.altKey ||
-          e.ctrlKey ||
-          e.metaKey
-        )
-          return;
-        if (e.key === 'ArrowLeft') DO.v(-1);
-        if (e.key === 'ArrowRight') DO.v(1);
-      });
-
       // Self-check of the ranking order. Look for red lines in the console.
       {
         const full = () => a(90, 'Frostburn', '', [10, 10, 10], 'yes', 'yes');
@@ -1399,6 +1254,11 @@
         same(r({ weapon: OTHER, unused: NONE, set: 'no' }), '4do');
         same(r({ weapon: OTHER, unused: NONE }), '5do');
         same(r({}), '6small');
+        const stop = (l) => JSON.stringify(nextStop(l) ?? null);
+        same(stop([6, 6, 4]), '{"to":6,"low":[2]}');
+        same(stop([6, 6, 6]), '{"to":8,"low":[0,1,2]}');
+        same(stop([10, 9, 10]), '{"to":10,"low":[1]}');
+        same(stop([10, 10, 10]), 'null');
         same(nextFor(['luuk-herssen', 'sanhua', 'verina']).id, 'luuk-herssen');
       }
       render();

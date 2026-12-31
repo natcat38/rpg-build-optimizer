@@ -72,8 +72,8 @@ The layout follows that structure but uses its own design and no copied artwork.
 
 ```text
 Do this next
-Raise [character]'s [skill] from 6 to 10.
-Why? Both guides rank it first, and it is below target.
+Raise [character]'s top three skills to 8.
+Why? Both guides rank them highest, and they are below target.
 ```
 
 ### Phase 1 ranking rule
@@ -121,6 +121,13 @@ Settled by the owner on 2026-12-31:
 - Teams follow what other players use in the current endgame, not a fixed list
 - Account data should not depend on Inventory Kamera
 - The interface can be reworked
+
+Settled after the owner tried the WuWa mock-up (2026-12-31):
+
+- The screen is a checklist: one row per character, and tapping a box changes that answer
+- A character's top three skills are raised together in stops, not one at a time. The stops (6, 8, 10 in the mock-up) still need a source
+- A wrong gear set and its main stats are one step. Main stats are a step of their own only when the set is already right
+- The ranking order stays as written, including paid steps for the main damage dealer before teammates
 
 Defaults chosen for her, open to change:
 
