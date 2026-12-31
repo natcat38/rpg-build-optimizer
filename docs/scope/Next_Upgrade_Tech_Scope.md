@@ -76,7 +76,7 @@ A character with fewer than two guides gets `No build data for this character ye
 ### 2.3 Data shapes
 
 ```ts
-type SkillKey = "basic" | "skill" | "forte" | "liberation" | "intro";
+type SkillKey = 'basic' | 'skill' | 'forte' | 'liberation' | 'intro';
 
 interface Source {
   name: string;
@@ -105,11 +105,11 @@ interface Build {
 interface Team {
   id: string;
   name: string;
-  modes: ("tower" | "wastes")[];
+  modes: ('tower' | 'wastes')[];
   gameVersion: string;
   reviewBy: string; // YYYY-MM-DD, after this the team is out of date
   source: Source;
-  evidence: { kind: "expert" } | { kind: "players"; sample: number };
+  evidence: { kind: 'expert' } | { kind: 'players'; sample: number };
   slots: { options: { characterKey: string; buildId: string }[] }[]; // three, damage dealer first
 }
 ```
@@ -143,8 +143,8 @@ Weapons carry `type` and, where it applies, `buyable: 'battle-pass' | 'craft'` w
 `GameShell` shows the tabs and lazy-loads each game. `App` stays as it is and becomes the Genshin tab.
 
 ```tsx
-const WuwaView = lazy(() => import("../wuwa/WuwaView")); // NEW
-const GenshinApp = lazy(() => import("./App"));
+const WuwaView = lazy(() => import('../wuwa/WuwaView')); // NEW
+const GenshinApp = lazy(() => import('./App'));
 ```
 
 - A game stays mounted (hidden) after its first visit, so switching tabs does not lose a finished optimiser run.
