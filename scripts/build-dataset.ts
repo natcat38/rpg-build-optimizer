@@ -408,7 +408,14 @@ function buildSets() {
 
     const key = goodKey(name); // GOOD-standard set key so imported artifacts match
 
-    result.push({ key, name, twoPiece });
+    // The stat key drops the element (ADR-0011), so keep it beside the bonus.
+    const twoPieceElement = twoPiece.elemental_dmg
+      ? ELEMENT_NAMES.find((e) =>
+          new RegExp(`${e} DMG Bonus`, 'i').test(a.effect2Pc),
+        )
+      : undefined;
+
+    result.push({ key, name, twoPiece, twoPieceElement });
   }
 
   return result;

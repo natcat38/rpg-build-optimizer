@@ -36,6 +36,8 @@ export interface ArtifactSetMeta {
   key: string;
   name: string;
   twoPiece?: StatVec;
+  /** The element an `elemental_dmg` 2pc is limited to. */
+  twoPieceElement?: Element;
   fourPiece?: StatVec;
 }
 
@@ -74,6 +76,7 @@ const SETS: readonly ArtifactSetMeta[] = Object.freeze(
     key: s.key,
     name: s.name,
     twoPiece: vec(s.twoPiece),
+    twoPieceElement: s.twoPieceElement as Element | undefined,
     fourPiece: s.fourPiece ? vec(s.fourPiece) : undefined,
   })),
 );

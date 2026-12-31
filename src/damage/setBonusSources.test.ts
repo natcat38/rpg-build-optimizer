@@ -5,6 +5,7 @@
 import genshindb from 'genshin-db';
 import { describe, expect, it } from 'vitest';
 import { genshinAdapter } from '../game/genshin/adapter';
+import { ELEMENTS } from '../game/types';
 import {
   FIELD_WORDING,
   SET_BONUS_CLAIMS,
@@ -13,6 +14,7 @@ import {
 import {
   FOUR_PIECE_BONUSES,
   UNMODELLED_FOUR_PIECE,
+  fourPieceVector,
   type FourPieceBonus,
 } from './setBonuses';
 
@@ -107,6 +109,24 @@ describe('curated 4pc bonuses against the game text', () => {
       expect(curated, text).toBeCloseTo(fromText, 10);
     }
     if (claim.uptime) expect(entry.uptime).toContain(claim.uptime(...read));
+  });
+
+  it('limits a sheet DMG bonus to the element the text names', () => {
+    for (const [key, e] of Object.entries(FOUR_PIECE_BONUSES)) {
+      if (!e.sheet?.elemental_dmg) continue;
+      const { two, four } = gameText.get(key)!;
+      // Crimson Witch's 4pc scales "the 2-Piece Set Bonus", so read both.
+      const named = /(\w+) DMG(?: Bonus)?\b/g;
+      const elements = [...`${two} ${four}`.matchAll(named)]
+        .map((m) => m[1].toLowerCase())
+        .filter((w) => (ELEMENTS as readonly string[]).includes(w));
+      expect(e.sheetElement, key).toBe(elements[0]);
+      if (e.sheetElement)
+        expect(
+          fourPieceVector(key, { element: 'cryo' })?.elemental_dmg,
+          key,
+        ).toBeUndefined();
+    }
   });
 
   it('gates on weapon classes exactly where the text does', () => {

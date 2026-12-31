@@ -12,6 +12,7 @@ import { startVitest } from 'vitest/node';
 const FORMULA = 'src/damage/formula.ts';
 const PROFILES = 'src/damage/profiles.ts';
 const SET_BONUSES = 'src/damage/setBonuses.ts';
+const CONTEXT = 'src/optimizer/context.ts';
 const ADAPTER = 'src/game/genshin/adapter.ts';
 const OUTSIDE_TESTS = [
   'src/damage/reference.test.ts',
@@ -82,6 +83,13 @@ const MUTANTS: Mutant[] = [
     file: SET_BONUSES,
     from: 'hitDmg: { charged: 40, normal: 40, plunge: 40 }',
     to: 'hitDmg: { charged: 80, normal: 40, plunge: 40 }',
+    evidence: 'outside',
+  },
+  {
+    name: 'off-element set bonus counted',
+    file: CONTEXT,
+    from: 'offElement ? {} : s.twoPiece',
+    to: 's.twoPiece',
     evidence: 'outside',
   },
   {

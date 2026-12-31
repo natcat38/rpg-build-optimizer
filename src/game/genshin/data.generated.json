@@ -16876,7 +16876,8 @@
       "name": "Archaic Petra",
       "twoPiece": {
         "elemental_dmg": 15
-      }
+      },
+      "twoPieceElement": "geo"
     },
     {
       "key": "AubadeOfMorningstarAndMoon",
@@ -16897,7 +16898,8 @@
       "name": "Blizzard Strayer",
       "twoPiece": {
         "elemental_dmg": 15
-      }
+      },
+      "twoPieceElement": "cryo"
     },
     {
       "key": "BloodstainedChivalry",
@@ -16925,14 +16927,16 @@
       "name": "Crimson Witch of Flames",
       "twoPiece": {
         "elemental_dmg": 15
-      }
+      },
+      "twoPieceElement": "pyro"
     },
     {
       "key": "DeepwoodMemories",
       "name": "Deepwood Memories",
       "twoPiece": {
         "elemental_dmg": 15
-      }
+      },
+      "twoPieceElement": "dendro"
     },
     {
       "key": "DefendersWill",
@@ -16946,7 +16950,8 @@
       "name": "Desert Pavilion Chronicle",
       "twoPiece": {
         "elemental_dmg": 15
-      }
+      },
+      "twoPieceElement": "anemo"
     },
     {
       "key": "DisenchantmentInDeepShadow",
@@ -16974,7 +16979,8 @@
       "name": "Finale of the Deep Galleries",
       "twoPiece": {
         "elemental_dmg": 15
-      }
+      },
+      "twoPieceElement": "cryo"
     },
     {
       "key": "FlowerOfParadiseLost",
@@ -17019,7 +17025,8 @@
       "name": "Heart of Depth",
       "twoPiece": {
         "elemental_dmg": 15
-      }
+      },
+      "twoPieceElement": "hydro"
     },
     {
       "key": "HeartOfTheFurnace",
@@ -17100,7 +17107,8 @@
       "name": "Nymph's Dream",
       "twoPiece": {
         "elemental_dmg": 15
-      }
+      },
+      "twoPieceElement": "hydro"
     },
     {
       "key": "ObsidianCodex",
@@ -17192,7 +17200,8 @@
       "name": "Thundering Fury",
       "twoPiece": {
         "elemental_dmg": 15
-      }
+      },
+      "twoPieceElement": "electro"
     },
     {
       "key": "Thundersoother",
@@ -17228,7 +17237,8 @@
       "name": "Viridescent Venerer",
       "twoPiece": {
         "elemental_dmg": 15
-      }
+      },
+      "twoPieceElement": "anemo"
     },
     {
       "key": "VourukashasGlow",

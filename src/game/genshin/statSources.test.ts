@@ -4,9 +4,6 @@
  * each fixture). CI's `build:data` diff only proves data.generated.json matches
  * the build script; it cannot tell that the script is wrong.
  *
- * "KNOWN MISMATCH" tests pin a value the app gets wrong today, next to the value
- * it should be. Fixing the runtime code fails them: delete the pin then.
- *
  * NONE FOUND (not invented, not checked):
  * - A published in-game character sheet for any character + weapon with no
  *   artifacts. The totals below are composed from published character and weapon
@@ -535,26 +532,38 @@ describe('2-piece flat bonuses (parsed from text by build-dataset.ts)', () => {
     }
   });
 
-  it('KNOWN MISMATCH: an off-element DMG 2pc still counts (ADR-0011)', () => {
-    const ctx = buildContext({
-      characterKey: 'neuvillette', // Hydro
-      weaponKey: 'prototype_amber',
-      buildLevel: 90,
-      constraints: {},
-      objective: 'avg_damage',
-    });
-    const piece = (slot: Artifact['slot']): Artifact => ({
-      id: slot,
-      setKey: 'CrimsonWitchOfFlames', // 2pc: Pyro DMG Bonus +15%
-      slot,
-      rarity: 5,
-      level: 0,
-      mainStat: 'hp',
-      mainStatValue: 0,
-      subStats: [],
-    });
-    const t = totals(ctx, [piece('flower'), piece('plume')]);
-    // In game Pyro DMG does nothing for Hydro attacks: should be 0.
-    expect(t.elemental_dmg).toBe(15);
+  it('records the element each elemental 2pc names', () => {
+    for (const s of genshinAdapter.sets()) {
+      const named = /(\w+) DMG Bonus/.exec(db.artifacts(s.name).effect2Pc!);
+      expect(s.twoPieceElement, s.name).toBe(named?.[1].toLowerCase());
+    }
   });
+
+  it.each([
+    ['neuvillette', 'prototype_amber', 0], // Hydro: a Pyro bonus does nothing
+    ['hu_tao', 'staff_of_homa', 15], // Pyro
+  ])(
+    'Crimson Witch 2pc gives %s the right DMG bonus',
+    (characterKey, weaponKey, want) => {
+      const ctx = buildContext({
+        characterKey,
+        weaponKey,
+        buildLevel: 90,
+        constraints: {},
+        objective: 'avg_damage',
+      });
+      const piece = (slot: Artifact['slot']): Artifact => ({
+        id: slot,
+        setKey: 'CrimsonWitchOfFlames', // 2pc: Pyro DMG Bonus +15%
+        slot,
+        rarity: 5,
+        level: 0,
+        mainStat: 'hp',
+        mainStatValue: 0,
+        subStats: [],
+      });
+      const t = totals(ctx, [piece('flower'), piece('plume')]);
+      expect(t.elemental_dmg ?? 0).toBe(want);
+    },
+  );
 });
