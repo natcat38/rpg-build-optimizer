@@ -27,13 +27,14 @@ npm run dev
 | `npm run build`         | Production build → `dist/`                               |
 | `npm run build:data`    | Regenerate the frozen `genshin-db` snapshot              |
 | `npm run bench`         | Regenerate `docs/speed-report.md`                        |
+| `npm run damage:check`  | Breaks the damage math on purpose; tests must catch it   |
 | `npm run docs:check`    | ADR numbering, knowledge bundle, dead links, stale names |
 
 `FILE-MAP.md` is hand-maintained — update it in the same commit that adds or moves a top-level source directory.
 
 ### What CI checks
 
-`.github/workflows/ci.yml` runs one job, in order: `typecheck` → `lint` → `docs:check` → `bench:check` → `format:check` → `test` → `build` → `build:data`. That last step is a **dataset-drift gate**: it regenerates the snapshot and then runs `git diff --exit-code src/game/genshin/data.generated.json`, so a `genshin-db` bump or a change to `scripts/build-dataset.ts` fails CI unless the regenerated file is committed with it.
+`.github/workflows/ci.yml` runs one job, in order: `typecheck` → `lint` → `docs:check` → `bench:check` → `format:check` → `test:coverage` → `damage:check` → `build` → `build:data`. That last step is a **dataset-drift gate**: it regenerates the snapshot and then runs `git diff --exit-code src/game/genshin/data.generated.json`, so a `genshin-db` bump or a change to `scripts/build-dataset.ts` fails CI unless the regenerated file is committed with it.
 
 `bench:check` (`scripts/check-bench.ts`) is the matching **speed-report gate**: if `src/optimizer/search.ts`, `src/optimizer/score.ts`, `src/optimizer/benchmark.ts`, `src/optimizer/context.ts`, `src/damage/setBonuses.ts`, or `src/damage/profiles.ts` changed in the diff against the base commit but `docs/speed-report.md` did not, it fails — run `npm run bench` and commit the regenerated report. It reads the base from `BENCH_BASE_SHA` (the PR base SHA in CI, the previous commit on a push to `main`) and skips silently when that is unset or the git history is unavailable, so it is a no-op locally unless you set the var yourself.
 
