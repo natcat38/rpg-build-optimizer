@@ -390,10 +390,10 @@ export const DAMAGE_PROFILES: Record<string, DamageProfile> = {
     erRequirement: 120,
     hits: [
       {
-        name: 'Charged Attack',
+        name: 'Kuugo: Toufukai',
         kind: 'charged',
         scaling: 'atk',
-        multiplier: 224.536,
+        multiplier: 316.4206,
         bonus: 'elemental',
         reaction: 'none',
         weight: 4,
@@ -437,7 +437,7 @@ export const DAMAGE_PROFILES: Record<string, DamageProfile> = {
         name: 'Swift Hunt',
         kind: 'normal',
         scaling: 'atk',
-        multiplier: 49.1696,
+        multiplier: 71.258,
         bonus: 'elemental',
         reaction: 'none',
         weight: 2,

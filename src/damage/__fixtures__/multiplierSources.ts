@@ -198,7 +198,14 @@ export const MULTIPLIER_SOURCES: Record<
   },
 
   wanderer: {
-    'Charged Attack': from('combat1', 'Charged Attack DMG', 'param5'),
+    'Kuugo: Toufukai': {
+      ...from('combat1', 'Charged Attack DMG', 'param5'),
+      enhancedBy: {
+        slot: 'combat2',
+        label: 'Kuugo: Toufukai DMG',
+        param: 'param3',
+      },
+    },
     'Kuugo: Fushoudan': {
       ...from('combat1', '1-Hit DMG', 'param1'),
       enhancedBy: {
@@ -220,7 +227,8 @@ export const MULTIPLIER_SOURCES: Record<
       gameKind: CLORINDE_NORMAL,
     },
     'Swift Hunt': {
-      ...from('combat2', 'Swift Hunt DMG', 'param1'),
+      // The stronger piercing shot, fired while Bond of Life is below 100%.
+      ...from('combat2', 'Swift Hunt DMG', 'param2'),
       gameKind: CLORINDE_NORMAL,
     },
     Burst: {
