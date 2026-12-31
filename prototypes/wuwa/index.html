@@ -1,0 +1,1407 @@
+<!doctype html>
+<!--
+  PROTOTYPE, throwaway. Question: does the WuWa tab tell a casual player which
+  character to improve next, and what one thing to do?
+  Three layouts of the same screen, switched from the bottom bar (or #A #B #C).
+  Nothing is saved: a reload resets it. Not part of the app build.
+  Facts were typed in by hand from the Prydwen pages linked on screen, read
+  2026-12-31. Values marked PLACEHOLDER have no source yet.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>WuWa tab mock-up</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Spline+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Hallmark · app screen (no macrostructure) · tone: utilitarian, friendly
+         · palette and fonts: this repo's docs/design-system.md */
+      :root {
+        color-scheme: dark;
+        --bg: #0f1116;
+        --surface: #1b1e27;
+        --surface-2: #242833;
+        --line: #3a4152;
+        --paper: #e9e7e0;
+        --muted: #a3a9b8;
+        --gold: #f5ba51;
+        --gold-bright: #fccf83;
+        --ink: #17130a;
+        --ink-soft: #463613;
+        --blue: #9dc0ff;
+        --green: #6fd39a;
+        --amber: #f0b432;
+        --Glacio: #8fe0ef;
+        --Spectro: #f2d469;
+        --Fusion: #f0a283;
+        --Aero: #6fdcb9;
+        --Electro: #cfa6f2;
+        --display: 'Space Grotesk', system-ui, sans-serif;
+        --body: 'Spline Sans', system-ui, sans-serif;
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        overflow-x: clip;
+      }
+      body {
+        margin: 0;
+        padding-bottom: 6rem;
+        background: var(--bg);
+        color: var(--paper);
+        font: 400 1rem/1.5 var(--body);
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ul,
+      dl,
+      dd {
+        margin: 0;
+        padding: 0;
+      }
+      ul {
+        list-style: none;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--display);
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+      }
+      h2 {
+        font-size: 1.25rem;
+      }
+      h3 {
+        font-size: 1.125rem;
+      }
+      a {
+        color: var(--blue);
+        text-underline-offset: 3px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 2px;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .small {
+        font-size: 0.875rem;
+      }
+      .wrap {
+        max-width: 72rem;
+        margin-inline: auto;
+        padding-inline: 1rem;
+      }
+
+      /* game tabs */
+      .top {
+        border-bottom: 1px solid var(--line);
+      }
+      .tabs {
+        display: flex;
+        gap: 0.25rem;
+      }
+      .tabs button {
+        min-height: 3.5rem;
+        padding: 0 1rem;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        background: none;
+        color: var(--muted);
+        font: 700 1.0625rem var(--display);
+        white-space: nowrap;
+      }
+      .tabs button:hover {
+        color: var(--paper);
+      }
+      .tabs [aria-selected='true'] {
+        color: var(--gold);
+        border-color: var(--gold);
+      }
+
+      main {
+        display: grid;
+        gap: 2rem;
+        padding-top: 1.5rem;
+      }
+      main > * {
+        min-width: 0;
+      }
+      .stack {
+        display: grid;
+        gap: 1rem;
+        align-content: start;
+      }
+      .stack > * {
+        min-width: 0;
+      }
+      .tight {
+        gap: 0.375rem;
+      }
+
+      /* teams */
+      .teams {
+        display: grid;
+        gap: 0.75rem;
+      }
+      .teams.grid {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+      }
+      .team {
+        display: grid;
+        gap: 0.625rem;
+        width: 100%;
+        padding: 1rem;
+        text-align: left;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+        transition: background 0.15s var(--ease-out);
+      }
+      .team:hover {
+        background: var(--surface-2);
+      }
+      .team[aria-pressed='true'] {
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px var(--gold);
+      }
+      .team strong {
+        font: 700 1.0625rem/1.25 var(--display);
+      }
+      .faces {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.375rem 0.875rem;
+      }
+      .face {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .mono {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 8px;
+        background: var(--el);
+        color: var(--ink);
+        font: 700 1.125rem var(--display);
+      }
+      .mono.big {
+        width: 3rem;
+        height: 3rem;
+        font-size: 1.5rem;
+      }
+      .off .mono {
+        background: none;
+        color: var(--muted);
+        box-shadow: inset 0 0 0 2px var(--line);
+      }
+      .ok {
+        color: var(--green);
+      }
+      .miss {
+        color: var(--amber);
+      }
+
+      /* the answer */
+      .next {
+        padding: clamp(1.25rem, 4vw, 2rem);
+        border-radius: 16px;
+        background: var(--gold);
+        color: var(--ink);
+      }
+      .next:focus {
+        outline: none;
+      }
+      .next h2 {
+        font-size: 1rem;
+      }
+      .next .act {
+        margin: 0.375rem 0 0;
+        font: 700 clamp(1.5rem, 5.2vw, 2.375rem) / 1.15 var(--display);
+        overflow-wrap: anywhere;
+        text-wrap: balance;
+      }
+      .next .hint {
+        margin-top: 0.5rem;
+        color: var(--ink-soft);
+      }
+      .next a {
+        color: var(--ink);
+      }
+      .next :focus-visible {
+        outline-color: var(--ink);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.625rem;
+        margin-top: 1rem;
+      }
+      .btn {
+        min-height: 2.75rem;
+        padding: 0 1.125rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface-2);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        border-color: var(--muted);
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .btn.dark {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--gold-bright);
+      }
+      .btn.clear {
+        background: none;
+        border-color: var(--ink-soft);
+      }
+      .btn.gold {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: var(--ink);
+      }
+      .btn.clear:hover,
+      .btn.dark:hover,
+      .btn.gold:hover {
+        opacity: 0.85;
+      }
+      .why {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--ink-soft);
+        max-width: 62ch;
+      }
+      .why p + p {
+        margin-top: 0.5rem;
+      }
+      .ph {
+        display: inline-block;
+        padding: 0 0.4rem;
+        border: 1px dashed currentColor;
+        border-radius: 4px;
+        font: 500 0.75rem/1.4 var(--body);
+        white-space: nowrap;
+        vertical-align: middle;
+      }
+
+      /* character cards */
+      .chars {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+        align-items: start;
+      }
+      .char {
+        display: grid;
+        gap: 1rem;
+        padding: 1rem;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+      }
+      .who {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .item {
+        padding: 0.75rem 0;
+        border-top: 1px solid var(--line);
+      }
+      .item dt {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-weight: 600;
+      }
+      .st {
+        font-size: 0.875rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .st.done {
+        color: var(--green);
+      }
+      .st.change {
+        color: var(--amber);
+      }
+      .st.none,
+      .st.ask {
+        color: var(--muted);
+      }
+      .st.now {
+        padding: 0 0.5rem;
+        border-radius: 4px;
+        background: var(--gold);
+        color: var(--ink);
+      }
+
+      /* form */
+      .form {
+        display: grid;
+        gap: 1rem;
+      }
+      .f {
+        display: grid;
+        gap: 0.375rem;
+        min-width: 0;
+        border: 0;
+        margin: 0;
+        padding: 0;
+      }
+      .f > label,
+      .f > legend {
+        padding: 0;
+        font-weight: 600;
+      }
+      .f > legend + * {
+        margin-top: 0.375rem;
+      }
+      input[type='text'],
+      select {
+        width: 100%;
+        min-width: 0;
+        min-height: 2.75rem;
+        padding: 0 0.75rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--bg);
+      }
+      .blank {
+        border-color: var(--amber) !important;
+      }
+      .sk {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 5.5rem;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .yn {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+      }
+      .yn label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        padding: 0 0.75rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--bg);
+        cursor: pointer;
+      }
+      .yn label:has(:checked) {
+        border-color: var(--gold);
+        background: var(--surface-2);
+      }
+      .yn input {
+        accent-color: var(--gold);
+      }
+
+      /* layout A */
+      @media (min-width: 60rem) {
+        .A.picked {
+          grid-template-columns: 19rem minmax(0, 1fr);
+        }
+      }
+      /* layout B */
+      .B {
+        max-width: 42rem;
+      }
+      .steps {
+        display: flex;
+        gap: 0.375rem;
+      }
+      .steps i {
+        flex: 1;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--surface-2);
+      }
+      .steps i.on {
+        background: var(--gold);
+      }
+      /* layout C */
+      .pick {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .pick .btn[aria-pressed='true'] {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      .board {
+        display: grid;
+        gap: 1.25rem;
+      }
+      .line {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+      .line .who {
+        grid-column: 1 / -1;
+      }
+      .cell {
+        display: grid;
+        align-content: start;
+        gap: 0.125rem;
+        min-height: 5.5rem;
+        padding: 0.75rem;
+        text-align: left;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        overflow-wrap: anywhere;
+      }
+      .cell:hover {
+        background: var(--surface-2);
+      }
+      .cell[aria-expanded='true'] {
+        border-color: var(--blue);
+      }
+      .cell.now {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: var(--ink);
+      }
+      .cell.now .st,
+      .cell.now .muted {
+        padding: 0;
+        color: var(--ink);
+      }
+      .edit {
+        grid-column: 1 / -1;
+        padding: 1rem;
+        border: 1px solid var(--blue);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+      @media (min-width: 60rem) {
+        .line {
+          grid-template-columns: 11rem 7rem repeat(3, minmax(0, 1fr));
+        }
+        .line .who {
+          grid-column: auto;
+        }
+        .edit {
+          grid-column: 2 / -1;
+          max-width: 34rem;
+        }
+      }
+
+      footer {
+        margin-top: 2.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--line);
+      }
+      footer p + p {
+        margin-top: 0.5rem;
+      }
+
+      /* mock-up switcher, deliberately not part of the design */
+      .switch {
+        position: fixed;
+        z-index: 9;
+        left: 50%;
+        bottom: 0.75rem;
+        translate: -50% 0;
+        display: flex;
+        align-items: center;
+        width: min(24rem, calc(100vw - 1.5rem));
+        border-radius: 999px;
+        background: #f4f4f0;
+        color: #111318;
+        box-shadow: 0 8px 28px #000a;
+      }
+      .switch button {
+        width: 3rem;
+        height: 3rem;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        font-size: 1.25rem;
+      }
+      .switch span {
+        flex: 1;
+        text-align: center;
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="live" class="sr" role="status"></div>
+    <script>
+      const P = 'https://www.prydwen.gg/wuthering-waves/';
+      const TIER = P + 'team-tier-list';
+      const OFFICIAL = 'https://wutheringwaves.kurogames.com/en/main';
+
+      // PLACEHOLDER targets. The guides give a skill ORDER, not a level, and no
+      // minimum character level, so these two numbers have no source yet.
+      const LEVEL_TARGET = 80;
+      const SKILL_TARGET = 10;
+
+      // Named as battle pass weapons in the Prydwen guides.
+      const BATTLE_PASS = [
+        'Feather Edge',
+        'Lumingloss',
+        'Aether Strike',
+        'Augment',
+        'Radiant Dawn',
+      ];
+
+      const BA = 'Basic Attack',
+        RS = 'Resonance Skill',
+        FC = 'Forte Circuit',
+        RL = 'Resonance Liberation',
+        IN = 'Intro Skill';
+      const crit = 'CRIT Rate or CRIT DMG';
+
+      // Weapons in the guide's page order. skills = the guide's top three.
+      // main = [4-cost, 3-cost, other 3-cost, both 1-costs]. v = version the
+      // build section was last reviewed for.
+      const C = {
+        hiyuki: {
+          n: 'Hiyuki',
+          el: 'Glacio',
+          v: '3.8',
+          w: [
+            'Frostburn',
+            'Blazing Brilliance',
+            'Emerald of Genesis',
+            'Emerald Sentence',
+            'Red Spring',
+            'Everbright Polestar',
+            'Feather Edge',
+            'Fables of Wisdom',
+          ],
+          skills: [RL, BA, FC],
+          set: 'Wishes of Quiet Snowfall',
+          main: [crit, 'Glacio DMG', 'Glacio DMG or ATK%', 'ATK%'],
+          sub: 'Energy Regen, then CRIT DMG and CRIT Rate',
+        },
+        lynae: {
+          n: 'Lynae',
+          el: 'Spectro',
+          v: '3.6',
+          w: [
+            'Spectrum Blaster',
+            'Static Mist',
+            'Phasic Homogenizer',
+            'Woodland Aria',
+            'Lux & Umbra',
+            'The Last Dance',
+            'Solar Flame',
+            'Pistols#26',
+          ],
+          skills: [FC, RL, BA],
+          set: 'Pact of Neonlight Leap',
+          main: [crit, 'Spectro DMG', 'Spectro DMG or ATK%', 'ATK%'],
+          sub: 'Energy Regen, then CRIT Rate and CRIT DMG',
+        },
+        mornye: {
+          n: 'Mornye',
+          el: 'Fusion',
+          v: '3.6',
+          mode: 'healing build',
+          w: ['Starfield Calibrator', 'Discord', 'Broadblade#41'],
+          skills: [RL, FC, RS],
+          set: 'Halo of Starry Radiance',
+          main: [
+            'DEF% or Healing Bonus',
+            'Energy Regen',
+            'Energy Regen (or Fusion DMG, only with Starfield Calibrator)',
+            'DEF%',
+          ],
+          sub: 'Energy Regen up to 260%',
+        },
+        qingxiao: {
+          n: 'Qingxiao',
+          el: 'Aero',
+          v: '3.6',
+          w: [
+            'Glint of Clouds',
+            'Red Spring',
+            'Azure Oath',
+            'Everbright Polestar',
+            'Emerald Sentence',
+            'Frostburn',
+            'Emerald of Genesis',
+            'Blazing Brilliance',
+            'Feather Edge',
+            'Lumingloss',
+            'Commando of Conviction',
+          ],
+          skills: [FC, RL, BA],
+          set: "Heart of Evil's Purge",
+          main: [crit, 'Aero DMG', 'ATK% or Aero DMG', 'ATK%'],
+          sub: 'Energy Regen, then CRIT Rate and CRIT DMG',
+        },
+        'luuk-herssen': {
+          n: 'Luuk Herssen',
+          el: 'Spectro',
+          v: '3.6',
+          w: [
+            "Daybreaker's Spine",
+            'Pulsation Bracer',
+            'Blazing Justice',
+            "Moongazer's Sigil",
+            "Verity's Handle",
+            'Tragicomedy',
+            'Abyss Surges',
+            'Celestial Spiral',
+            'Aether Strike',
+            'Stonard',
+            'Hollow Mirage',
+            'Legend of Drunken Hero',
+          ],
+          skills: [RS, RL, BA],
+          set: 'Rite of Gilded Revelation',
+          main: [crit, 'Spectro DMG', 'ATK% or Spectro DMG', 'ATK%'],
+          sub: 'Energy Regen, then CRIT DMG and CRIT Rate',
+        },
+        sanhua: {
+          n: 'Sanhua',
+          el: 'Glacio',
+          v: '3.7',
+          w: [
+            'Emerald Sentence',
+            'Blazing Brilliance',
+            'Azure Oath',
+            'Everbright Polestar',
+            'Unspoken Rue',
+            'Frostburn',
+            'Red Spring',
+            'Glint of Clouds',
+            'Emerald of Genesis',
+            'Feather Edge',
+            'Commando of Conviction',
+          ],
+          skills: [FC, RL, RS],
+          set: 'Moonlit Clouds',
+          main: [crit, 'Glacio DMG', 'Glacio DMG or ATK%', 'ATK%'],
+          sub: 'Energy Regen, then CRIT Rate and CRIT DMG',
+        },
+        verina: {
+          n: 'Verina',
+          el: 'Spectro',
+          v: '3.6',
+          w: ['Variation', 'Rectifier#25', 'Call of the Abyss'],
+          skills: [FC, RL, RS],
+          set: 'Rejuvenating Glow',
+          main: [
+            'CRIT Rate or ATK%',
+            'Energy Regen',
+            'Energy Regen or Spectro DMG',
+            'ATK%',
+          ],
+          sub: 'Energy Regen, then CRIT Rate and CRIT DMG',
+        },
+        hsin: {
+          n: 'Hsin',
+          el: 'Electro',
+          v: '3.8',
+          mode: 'Unison build',
+          w: [
+            'Blooming Jadehaven',
+            'Lethean Elegy',
+            'Stringmaster',
+            'Whispers of Sirens',
+            'Freeze Frame',
+            'Luminous Hymn',
+            'Forged Dwarf Star',
+            'Cosmic Ripples',
+            'Augment',
+            'Fusion Accretion',
+            'Radiant Dawn',
+            'Jinzhou Keeper',
+          ],
+          skills: [FC, RL, IN],
+          set: 'Heart of Sworn Vigil',
+          main: [crit, 'Electro DMG', 'Electro DMG or ATK%', 'ATK%'],
+          sub: 'Energy Regen, then CRIT Rate and CRIT DMG',
+        },
+        suoming: {
+          n: 'Suoming',
+          el: 'Electro',
+          v: '3.8',
+          mode: 'Unison build',
+          w: [
+            'Unspoken Rue',
+            'Red Spring',
+            'Emerald Sentence',
+            'Azure Oath',
+            'Everbright Polestar',
+            'Frostburn',
+            'Blazing Brilliance',
+            'Glint of Clouds',
+            'Emerald of Genesis',
+            'Feather Edge',
+            'Lumingloss',
+            'Commando of Conviction',
+          ],
+          skills: [FC, RL, IN],
+          set: 'Heart of Sworn Vigil',
+          alt: 'Moonlit Clouds',
+          main: [crit, 'Electro DMG', 'Electro DMG or ATK%', 'ATK%'],
+          sub: 'Energy Regen, then CRIT Rate and CRIT DMG',
+        },
+        'the-shorekeeper': {
+          n: 'The Shorekeeper',
+          el: 'Spectro',
+          v: '3.7',
+          w: [
+            'Stellar Symphony',
+            'Variation',
+            'Rectifier#25',
+            'Call of the Abyss',
+          ],
+          skills: [IN, RS, BA],
+          set: 'Rejuvenating Glow',
+          main: [
+            'CRIT DMG or HP%',
+            'Energy Regen',
+            'Energy Regen or Spectro DMG',
+            'HP%',
+          ],
+          sub: 'Energy Regen up to 230%',
+        },
+      };
+
+      // Main damage dealer first. Prydwen lists several options per slot; `alt`
+      // names the ones not used here.
+      const TEAMS = [
+        {
+          id: 'hiyuki',
+          n: 'Hiyuki team',
+          tier: 'top group (T0)',
+          m: ['hiyuki', 'lynae', 'mornye'],
+          alt: 'Lucilla, Suisui, Chisa',
+        },
+        {
+          id: 'qingxiao',
+          n: 'Qingxiao team',
+          tier: 'top group (T0)',
+          m: ['qingxiao', 'lynae', 'mornye'],
+          alt: 'Denia',
+        },
+        {
+          id: 'hsin',
+          n: 'Hsin Unison team',
+          tier: 'top group (T0)',
+          m: ['hsin', 'suoming', 'the-shorekeeper'],
+          alt: 'Lily, Verina',
+        },
+        {
+          id: 'luuk',
+          n: 'Luuk Herssen team',
+          tier: 'second group (T0.5)',
+          m: ['luuk-herssen', 'sanhua', 'verina'],
+          alt: 'Denia, Lynae, Mornye, The Shorekeeper',
+        },
+      ];
+
+      const blank = () => ({
+        level: '',
+        weapon: '',
+        unused: '',
+        skills: ['', '', ''],
+        set: '',
+        main: '',
+      });
+      const OTHER = 'other',
+        NONE = 'none';
+      const a = (level, weapon, unused, skills, set, main) => ({
+        level,
+        weapon,
+        unused,
+        skills,
+        set,
+        main,
+      });
+      // SAMPLE account, made up for the mock-up.
+      const sample = () => ({
+        'luuk-herssen': a(80, OTHER, 'Abyss Surges', [6, 6, 4], 'no', 'yes'),
+        sanhua: a(70, 'Emerald of Genesis', '', [4, 6, 4], 'yes', 'no'),
+        verina: a(80, 'Variation', '', [6, 6, 4], 'yes', 'yes'),
+        lynae: a(60, OTHER, NONE, [3, 3, 3], 'no', 'no'),
+        mornye: a(80, 'Discord', '', [6, 6, 6], 'yes', 'yes'),
+      });
+      const LAYOUTS = {
+        A: 'Everything on one page',
+        B: 'One step at a time',
+        C: 'Checklist you tap',
+      };
+
+      const S = {
+        v: LAYOUTS[location.hash[1]] ? location.hash[1] : 'A',
+        game: 'WuWa',
+        team: null,
+        step: 0,
+        why: false,
+        open: null,
+        undo: null,
+        isSample: true,
+        own: new Set([
+          'hiyuki',
+          'lynae',
+          'mornye',
+          'luuk-herssen',
+          'sanhua',
+          'verina',
+        ]),
+        ans: sample(),
+      };
+      const get = (id) => S.ans[id] ?? blank();
+
+      /* ---------- ranking: scope doc section 4, phase 1 ---------- */
+      // First unmet step for one character. A blank answer is asked for, never
+      // treated as zero.
+      function firstStep(id, x = get(id)) {
+        const c = C[id];
+        const s = (rank, part, kind, more) => ({
+          id,
+          rank,
+          part,
+          kind,
+          ...more,
+        });
+        if (x.level === '') return s(1, 'level', 'ask', { q: 'level' });
+        if (x.level < LEVEL_TARGET) return s(1, 'level', 'do');
+        if (x.weapon === '') return s(2, 'weapon', 'ask', { q: 'weapon' });
+        if (x.weapon === OTHER && x.unused === '')
+          return s(2, 'weapon', 'ask', { q: 'spare weapons' });
+        if (x.weapon === OTHER && x.unused !== NONE)
+          return s(2, 'weapon', 'do', { w: x.unused });
+        for (let i = 0; i < 3; i++) {
+          if (x.skills[i] === '')
+            return s(3, 'skills', 'ask', { q: c.skills[i] + ' level' });
+          if (x.skills[i] < SKILL_TARGET) return s(3, 'skills', 'do', { i });
+        }
+        if (x.set === '') return s(4, 'gear', 'ask', { q: 'echo set' });
+        if (x.set === 'no') return s(4, 'gear', 'do', { fix: 'set' });
+        if (x.main === '') return s(4, 'gear', 'ask', { q: 'main stats' });
+        if (x.main === 'no') return s(4, 'gear', 'do', { fix: 'main' });
+        const bp = c.w.find((w) => BATTLE_PASS.includes(w));
+        if (x.weapon === OTHER && bp)
+          return s(5, 'weapon', 'do', { w: bp, buy: true });
+        return s(6, 'gear', 'small');
+      }
+      // Main damage dealer first, then the rest in team order.
+      function nextFor(members) {
+        const all = members
+          .filter((id) => S.own.has(id))
+          .map((id) => firstStep(id));
+        return all.find((s) => s.rank < 6) ?? all[0];
+      }
+
+      /* ---------- words ---------- */
+      const ph = '<span class="ph">placeholder target</span>';
+      const mains = (c) =>
+        `4-cost echo: ${c.main[0]}<br>3-cost echo: ${c.main[1]}<br>Other 3-cost echo: ${c.main[2]}<br>Both 1-cost echoes: ${c.main[3]}`;
+      const setName = (c) => c.set + (c.alt ? ` (or ${c.alt})` : '');
+      const link = (href, t) =>
+        `<a href="${href}" target="_blank" rel="noreferrer">${t}<span class="sr"> (opens in new tab)</span></a>`;
+      const esc = (t) => t.replace(/&/g, '&amp;');
+
+      function words(s) {
+        const c = C[s.id],
+          x = get(s.id),
+          n = c.n;
+        if (s.kind === 'ask')
+          return {
+            act: `Tell us ${n}'s ${s.q}.`,
+            hint: 'We need this answer before we can pick the next step.',
+            why: `We never guess a missing answer, because a wrong guess gives you wrong advice.`,
+          };
+        if (s.part === 'level')
+          return {
+            act: `Raise ${n} from level ${x.level} to ${LEVEL_TARGET}.`,
+            hint: ph,
+            why: `Level comes first because the build needs it. The exact level to stop at has no source yet.`,
+          };
+        if (s.part === 'weapon' && s.buy)
+          return {
+            act: `Get ${s.w} for ${n}.`,
+            hint: 'It comes from the battle pass, which costs real money. Skipping it is fine.',
+            why: `You own nothing on the guide's list, and this one can be bought. Everything cheaper is already done. We can't say yet how much stronger it would make you.`,
+          };
+        if (s.part === 'weapon')
+          return {
+            act: `Give ${n} ${s.w}.`,
+            hint: 'You already own it, so this is a quick win.',
+            why: `${s.w} is on the guide's weapon list for ${n}. The one equipped now is not.`,
+          };
+        if (s.part === 'skills')
+          return {
+            act: `Raise ${n}'s ${c.skills[s.i]} from ${x.skills[s.i]} to ${SKILL_TARGET}.`,
+            hint: ph,
+            why: `The guide ranks this skill ${['first', 'second', 'third'][s.i]} for ${n}${c.mode ? ` (${c.mode})` : ''}, and it is the first one below target. The guide gives the order but not the level to stop at.`,
+          };
+        if (s.fix === 'set')
+          return {
+            act: `Switch ${n} to the ${setName(c)} echo set.`,
+            hint: 'Echoes are the gear pieces you equip.',
+            why: `The guide lists this set as best for ${n}. Weapon and top skills are already fine.`,
+          };
+        if (s.fix === 'main')
+          return {
+            act: `Fix the main stats on ${n}'s echoes.`,
+            hint: mains(c),
+            why: `The main stat is the big number at the top of each echo. These are the ones the guide picks for ${n}.`,
+          };
+        return {
+          act: `This team is in good shape.`,
+          hint: `Only small gains are left. If you want more, start with ${n}'s smaller echo stats: ${c.sub}.`,
+          why: `Everyone you own on this team passes the weapon, skill and gear checks. Smaller stats come last.`,
+        };
+      }
+
+      function item(id, part) {
+        const c = C[id],
+          x = get(id),
+          now = nextFor(team().m);
+        let st, t;
+        if (part === 'level') {
+          [st, t] =
+            x.level === ''
+              ? ['ask', 'What level?']
+              : x.level < LEVEL_TARGET
+                ? ['change', `${x.level}, raise to ${LEVEL_TARGET} ${ph}`]
+                : ['done', `Level ${x.level}`];
+        } else if (part === 'weapon') {
+          const bp = c.w.find((w) => BATTLE_PASS.includes(w));
+          if (x.weapon === '' || (x.weapon === OTHER && x.unused === ''))
+            [st, t] = ['ask', 'Which weapon?'];
+          else if (x.weapon !== OTHER) [st, t] = ['done', x.weapon];
+          else if (x.unused !== NONE)
+            [st, t] = ['change', `Swap to ${x.unused}`];
+          else
+            [st, t] = bp
+              ? ['change', `Later: ${bp} (battle pass)`]
+              : ['none', 'Keep yours. You own nothing on the list.'];
+        } else if (part === 'skills') {
+          const low = c.skills
+            .map((k, i) => [k, x.skills[i]])
+            .filter(([, l]) => l !== '' && l < SKILL_TARGET);
+          if (low.length)
+            [st, t] = [
+              'change',
+              low
+                .map(([k, l]) => `${k}: ${l} to ${SKILL_TARGET}`)
+                .join('<br>') +
+                '<br>' +
+                ph,
+            ];
+          else
+            [st, t] = x.skills.includes('')
+              ? ['ask', 'Skill levels']
+              : ['done', 'Top three are at target'];
+        } else {
+          const bad = [
+            x.set === 'no' && `Use ${setName(c)}`,
+            x.main === 'no' && mains(c),
+          ].filter(Boolean);
+          if (bad.length) [st, t] = ['change', bad.join('<br>')];
+          else
+            [st, t] =
+              x.set === '' || x.main === ''
+                ? ['ask', 'Echo set and main stats']
+                : ['done', setName(c)];
+        }
+        const isNow = now && now.rank < 6 && now.id === id && now.part === part;
+        const label = isNow
+          ? 'Do this next'
+          : {
+              done: '✓ Done',
+              change: 'Change',
+              none: 'Nothing to do',
+              ask: 'Not filled in',
+            }[st];
+        return {
+          t: esc(t),
+          isNow,
+          tag: `<span class="st ${isNow ? 'now' : st}">${label}</span>`,
+        };
+      }
+
+      /* ---------- pieces ---------- */
+      const team = () => TEAMS.find((t) => t.id === S.team);
+      const mono = (id, big) =>
+        `<span class="mono ${big ? 'big' : ''}" style="--el:var(--${C[id].el})" aria-hidden="true">${C[id].n.replace('The ', '')[0]}</span>`;
+      const missing = (t) => t.m.filter((id) => !S.own.has(id));
+
+      const sorted = () =>
+        [...TEAMS].sort((p, q) => missing(p).length - missing(q).length);
+      const teamCards = (cls = '') =>
+        `<div class="teams ${cls}">${sorted()
+          .map((t) => {
+            const miss = missing(t);
+            return `<button class="team" id="t-${t.id}" data-do="team" data-v="${t.id}" aria-pressed="${S.team === t.id}">
+            <strong>${t.n}</strong>
+            <span class="faces">${t.m.map((id) => `<span class="face ${S.own.has(id) ? '' : 'off muted'}">${mono(id)}${C[id].n}</span>`).join('')}</span>
+            <span class="small ${miss.length ? 'miss' : 'ok'}">${miss.length ? 'You are missing ' + miss.map((id) => C[id].n).join(', ') : 'You have everyone'}</span>
+            <span class="small muted">Prydwen's ${t.tier}. Also fits: ${t.alt}.</span>
+          </button>`;
+          })
+          .join('')}</div>`;
+      const teamHead = `<div class="stack tight"><h2>Teams for the current endgame</h2>
+        <p class="small muted">Expert opinion, version 4.0, updated 22 December 2026, for Tower of Adversity. ${link(TIER, 'Prydwen team tier list')}</p></div>`;
+
+      function nextCard() {
+        const s = nextFor(team().m);
+        if (!s)
+          return `<section class="next"><h2>Do this next</h2><p class="act">You don't have anyone on this team yet.</p><p class="hint">Pick another team, or mark who you have below.</p></section>`;
+        const w = words(s),
+          c = C[s.id];
+        return `<section class="next" id="next" tabindex="-1">
+          <h2>${s.kind === 'small' ? 'Nothing urgent' : 'Do this next'}</h2>
+          <p class="act">${esc(w.act)}</p>
+          ${w.hint ? `<p class="hint">${w.hint}</p>` : ''}
+          <div class="row">
+            ${s.kind === 'do' ? `<button class="btn dark" id="did" data-do="did">I did this</button>` : ''}
+            ${s.kind === 'ask' ? `<button class="btn dark" id="fill" data-do="fill" data-v="${s.id}" data-p="${s.part}">Fill it in</button>` : ''}
+            <button class="btn clear" id="why" data-do="why" aria-expanded="${S.why}">Why?</button>
+            ${S.undo ? `<button class="btn clear" id="undo" data-do="undo">Undo</button>` : ''}
+          </div>
+          ${
+            S.why
+              ? `<div class="why"><p>${esc(w.why)}</p>
+            <p>We look at your main damage dealer first, then the rest of the team. This is a rule of thumb, not a damage calculation.</p>
+            <p>Source: ${link(P + 'characters/' + s.id, `Prydwen's ${c.n} guide`)}, written for version ${c.v}. Expert opinion. Only one guide checked so far.</p></div>`
+              : ''
+          }
+        </section>`;
+      }
+
+      const opt = (v, t, cur) =>
+        `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${t}</option>`;
+      const yn = (id, k, x) =>
+        `<div class="yn">${['yes', 'no'].map((v) => `<label><input type="radio" id="${id}-${k}-${v}" name="${id}-${k}" data-f="${k}" data-id="${id}" value="${v}" ${x[k] === v ? 'checked' : ''}>${v === 'yes' ? 'Yes' : 'No'}</label>`).join('')}</div>`;
+      function form(id, only) {
+        const c = C[id],
+          x = get(id),
+          d = `data-id="${id}"`,
+          b = (v) => (v === '' ? 'class="blank"' : '');
+        const parts = {
+          level: `<div class="f"><label for="${id}-level">Level</label>
+            <input type="text" inputmode="numeric" autocomplete="off" id="${id}-level" data-f="level" ${d} value="${x.level}" placeholder="1 to 90" ${b(x.level)}></div>`,
+          weapon: `<div class="f"><label for="${id}-weapon">Weapon equipped now</label>
+            <select id="${id}-weapon" data-f="weapon" ${d} ${b(x.weapon)}>${opt('', 'Choose one', x.weapon)}${c.w.map((w) => opt(w, esc(w), x.weapon)).join('')}${opt(OTHER, 'Something else', x.weapon)}</select></div>
+            ${
+              x.weapon === OTHER
+                ? `<div class="f"><label for="${id}-unused">Do you own one of these, not in use?</label>
+            <select id="${id}-unused" data-f="unused" ${d} ${b(x.unused)}>${opt('', 'Choose one', x.unused)}${opt(NONE, 'No, none of them', x.unused)}${c.w.map((w) => opt(w, esc(w), x.unused)).join('')}</select></div>`
+                : ''
+            }`,
+          skills: `<fieldset class="f"><legend>Skill levels</legend><p class="small muted">Only the three that matter most${c.mode ? ` for the ${c.mode}` : ''}.</p>
+            ${c.skills
+              .map(
+                (
+                  k,
+                  i,
+                ) => `<div class="sk"><label for="${id}-s${i}">${k}${k === RL ? ' <span class="muted">(ultimate)</span>' : ''}</label>
+            <select id="${id}-s${i}" data-f="skills" data-i="${i}" ${d} ${b(x.skills[i])}>${opt('', '?', x.skills[i])}${Array.from({ length: 10 }, (_, l) => opt(l + 1, l + 1, x.skills[i])).join('')}</select></div>`,
+              )
+              .join('')}</fieldset>`,
+          gear: `<fieldset class="f"><legend>Wearing the ${setName(c)} echo set?</legend>${yn(id, 'set', x)}</fieldset>
+            <fieldset class="f"><legend>Do the main stats match?</legend><p class="small muted">The big number at the top of each echo.<br>${mains(c)}</p>${yn(id, 'main', x)}</fieldset>`,
+        };
+        return `<div class="form">${only ? parts[only] : Object.values(parts).join('')}
+          <p class="small muted">Not sure? Check in the game, or on the ${link(OFFICIAL, 'official WuWa site')}.</p></div>`;
+      }
+      const notOwned = (
+        id,
+      ) => `<p class="muted">You don't have ${C[id].n}, so there is no advice for them.</p>
+        <button class="btn" id="own-${id}" data-do="own" data-v="${id}">I have ${C[id].n}</button>`;
+      const who = (id) => {
+        const c = C[id],
+          x = get(id);
+        return `<div class="who ${S.own.has(id) ? '' : 'off'}">${mono(id, true)}<div><h3>${c.n}</h3><p class="small muted">${id === team().m[0] ? 'Main damage dealer' : 'Teammate'}${S.own.has(id) && x.level !== '' ? `, level ${x.level}` : ''}</p></div></div>`;
+      };
+      function charCard(id) {
+        if (!S.own.has(id))
+          return `<article class="char">${who(id)}${notOwned(id)}</article>`;
+        const open = S.open === id,
+          low = item(id, 'level');
+        const row = (p, name) => {
+          const r = item(id, p);
+          return `<div class="item"><dt>${name} ${r.tag}</dt><dd class="small">${r.t}</dd></div>`;
+        };
+        return `<article class="char" id="c-${id}">${who(id)}
+          ${open ? form(id) : `<dl>${get(id).level === '' || get(id).level < LEVEL_TARGET ? `<div class="item"><dt>Level ${low.tag}</dt><dd class="small">${low.t}</dd></div>` : ''}${row('weapon', 'Weapon')}${row('skills', 'Skills')}${row('gear', 'Gear')}</dl>`}
+          <button class="btn" id="open-${id}" data-do="open" data-v="${id}" aria-expanded="${open}">${open ? 'Done editing' : 'Change answers'}</button></article>`;
+      }
+      const sampleNote =
+        () => `<div class="stack tight"><p class="small muted">${S.isSample ? 'These answers are a made-up sample account, not yours.' : 'You started from empty answers.'}</p>
+        <div><button class="btn" id="sample" data-do="sample">${S.isSample ? 'Clear the sample and use mine' : 'Bring the sample back'}</button></div></div>`;
+
+      /* ---------- three layouts ---------- */
+      function layoutA() {
+        const t = team();
+        return `<main class="wrap A ${t ? 'picked' : ''}"><section class="stack">${teamHead}${teamCards(t ? '' : 'grid')}</section>
+          ${t ? `<section class="stack">${nextCard()}<h2>${t.n}</h2><div class="chars">${t.m.map(charCard).join('')}</div>${sampleNote()}</section>` : ''}</main>`;
+      }
+      function layoutB() {
+        const t = team();
+        if (!t || S.step === 0)
+          return `<main class="wrap B"><h1>Which team do you want to improve?</h1>${teamCards()}<div>${teamHead}</div></main>`;
+        const bar = `<div class="steps" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= S.step ? 'on' : ''}"></i>`).join('')}</div>`;
+        const back = `<button class="btn" id="back" data-do="step" data-v="${S.step - 1}">Back</button>`;
+        if (S.step <= 3) {
+          const id = t.m[S.step - 1];
+          return `<main class="wrap B">${bar}<section class="stack">${who(id)}${S.own.has(id) ? form(id) : notOwned(id)}
+            <div class="row">${back}<button class="btn gold" id="fwd" data-do="step" data-v="${S.step + 1}">${S.step === 3 ? 'Show my next step' : 'Next: ' + C[t.m[S.step]].n}</button></div>
+            ${sampleNote()}</section></main>`;
+        }
+        return `<main class="wrap B">${bar}${nextCard()}
+          <section class="stack"><h2>The whole team</h2>${t.m.map(charCard).join('')}<div class="row"><button class="btn" id="again" data-do="step" data-v="0">Pick another team</button></div></section></main>`;
+      }
+      function layoutC() {
+        const t = team();
+        const cell = (id, p, name) => {
+          const r = item(id, p),
+            key = id + ':' + p;
+          return `<button class="cell ${r.isNow ? 'now' : ''}" id="cell-${id}-${p}" data-do="open" data-v="${key}" aria-expanded="${S.open === key}"><strong>${name}</strong>${r.tag}<span class="small muted">${r.t}</span></button>`;
+        };
+        return `<main class="wrap C">${t ? nextCard() : ''}<section class="stack">${teamHead}
+          ${
+            t
+              ? `<div class="pick">${sorted()
+                  .map(
+                    (q) =>
+                      `<button class="btn" id="t-${q.id}" data-do="team" data-v="${q.id}" aria-pressed="${S.team === q.id}">${q.n}</button>`,
+                  )
+                  .join('')}</div>`
+              : teamCards('grid')
+          }</section>
+          ${
+            t
+              ? `<section class="stack"><h2>Tap a box to change your answer</h2><div class="board">${t.m
+                  .map((id) => {
+                    const [oid, part] = (S.open ?? '').split(':');
+                    return `<div class="line">${who(id)}${S.own.has(id) ? cell(id, 'level', 'Level') + cell(id, 'weapon', 'Weapon') + cell(id, 'skills', 'Skills') + cell(id, 'gear', 'Gear') + (oid === id && part ? `<div class="edit">${form(id, part)}</div>` : '') : `<div class="edit">${notOwned(id)}</div>`}</div>`;
+                  })
+                  .join('')}</div>${sampleNote()}</section>`
+              : ''
+          }</main>`;
+      }
+
+      /* ---------- render and events ---------- */
+      const app = document.getElementById('app');
+      let said = '';
+      function render(focusId) {
+        const el = document.activeElement,
+          id = focusId ?? el?.id,
+          caret = el?.selectionStart;
+        app.innerHTML = `<header class="top"><div class="wrap tabs" role="tablist" aria-label="Game">${['WuWa', 'HSR', 'Genshin'].map((g) => `<button role="tab" id="g-${g}" data-do="game" data-v="${g}" aria-selected="${S.game === g}">${g}</button>`).join('')}</div></header>
+          ${S.game === 'WuWa' ? { A: layoutA, B: layoutB, C: layoutC }[S.v]() : `<main class="wrap"><div class="stack tight"><h1>${S.game} is coming soon</h1><p class="muted">It will work the same way as the WuWa tab.</p></div></main>`}
+          <footer class="wrap small muted"><p>Mock-up. Teams, weapons, skill order, echo sets and main stats were typed in from ${link(P + 'characters', 'Prydwen')} on 31 December 2026. Account answers are a sample. The level ${LEVEL_TARGET} and skill level ${SKILL_TARGET} targets are placeholders.</p><p>Not made or endorsed by Kuro Games or Prydwen.</p></footer>
+          <nav class="switch" aria-label="Mock-up layout"><button id="prev" data-do="v" data-v="-1" aria-label="Previous layout">←</button><span>Layout ${S.v} of C<br>${LAYOUTS[S.v]}</span><button id="nxt" data-do="v" data-v="1" aria-label="Next layout">→</button></nav>`;
+        const to = id && document.getElementById(id);
+        if (to) {
+          to.focus({ preventScroll: !focusId });
+          if (to.type === 'text' && caret != null)
+            to.setSelectionRange(caret, caret);
+        }
+        const s = S.game === 'WuWa' && team() && nextFor(team().m);
+        const say = s
+          ? (s.kind === 'small' ? '' : 'Do this next: ') + words(s).act
+          : '';
+        if (say !== said)
+          document.getElementById('live').textContent = said = say;
+      }
+      const top0 = () => scrollTo({ top: 0 });
+      const edit = (id) => (S.ans[id] ??= blank());
+
+      const DO = {
+        game: (v) => {
+          S.game = v;
+          render();
+        },
+        v: (v) => {
+          const k = Object.keys(LAYOUTS);
+          S.v = k[(k.indexOf(S.v) + +v + 3) % 3];
+          S.open = null;
+          S.step = S.team ? 4 : 0;
+          location.hash = S.v;
+          render();
+          top0();
+        },
+        team: (v) => {
+          S.team = v;
+          S.open = null;
+          S.undo = null;
+          S.why = false;
+          S.step = 1;
+          render(S.v === 'B' ? undefined : 'next');
+          if (S.v === 'B') top0();
+        },
+        step: (v) => {
+          S.step = +v;
+          S.open = null;
+          render();
+          top0();
+        },
+        why: () => {
+          S.why = !S.why;
+          render();
+        },
+        open: (v) => {
+          S.open = S.open === v ? null : v;
+          render();
+        },
+        own: (v) => {
+          S.own.add(v);
+          S.open = S.v === 'A' ? v : null;
+          render();
+        },
+        fill: (v, p) => {
+          if (S.v === 'C') S.open = v + ':' + p;
+          else S.open = v;
+          render();
+          const f = app.querySelector(
+            `[data-id="${v}"].blank, [data-id="${v}"][type=radio]:not(:checked)`,
+          );
+          f?.scrollIntoView({ block: 'center' });
+          f?.focus({ preventScroll: true });
+        },
+        sample: () => {
+          S.isSample = !S.isSample;
+          S.ans = S.isSample ? sample() : {};
+          S.undo = null;
+          render();
+        },
+        undo: () => {
+          S.ans = S.undo;
+          S.undo = null;
+          render('next');
+        },
+        did: () => {
+          const s = nextFor(team().m);
+          S.undo = structuredClone(S.ans);
+          const x = edit(s.id);
+          if (s.part === 'level') x.level = LEVEL_TARGET;
+          else if (s.part === 'weapon') x.weapon = s.w;
+          else if (s.part === 'skills') x.skills[s.i] = SKILL_TARGET;
+          else x[s.fix] = 'yes';
+          render(document.getElementById('did') ? undefined : 'next');
+          if (!document.getElementById('did'))
+            document.getElementById('next').focus({ preventScroll: true });
+        },
+      };
+      app.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-do]');
+        if (b) DO[b.dataset.do](b.dataset.v, b.dataset.p);
+      });
+      app.addEventListener('input', (e) => {
+        const { f, id, i } = e.target.dataset;
+        if (!f) return;
+        const x = edit(id),
+          v = e.target.value;
+        S.undo = null;
+        if (f === 'level') {
+          const n = parseInt(v.replace(/\D/g, ''), 10);
+          x.level = n ? Math.min(90, n) : '';
+        } else if (f === 'skills') x.skills[i] = v === '' ? '' : +v;
+        else x[f] = v;
+        render();
+      });
+      addEventListener('hashchange', () => {
+        const v = location.hash[1];
+        if (LAYOUTS[v] && v !== S.v) {
+          S.v = v;
+          S.open = null;
+          render();
+        }
+      });
+      addEventListener('keydown', (e) => {
+        if (
+          /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) ||
+          e.altKey ||
+          e.ctrlKey ||
+          e.metaKey
+        )
+          return;
+        if (e.key === 'ArrowLeft') DO.v(-1);
+        if (e.key === 'ArrowRight') DO.v(1);
+      });
+
+      // Self-check of the ranking order. Look for red lines in the console.
+      {
+        const full = () => a(90, 'Frostburn', '', [10, 10, 10], 'yes', 'yes');
+        const r = (patch) => {
+          const s = firstStep('hiyuki', { ...full(), ...patch });
+          return s.rank + s.kind;
+        };
+        const same = (got, want) =>
+          console.assert(got === want, `ranking: got ${got}, want ${want}`);
+        same(r({ level: 40, weapon: OTHER, unused: 'Red Spring' }), '1do');
+        same(r({ level: '' }), '1ask');
+        same(
+          r({ weapon: OTHER, unused: 'Red Spring', skills: [1, 1, 1] }),
+          '2do',
+        );
+        same(
+          r({ weapon: OTHER, unused: NONE, skills: [10, 9, 10], set: 'no' }),
+          '3do',
+        );
+        same(r({ weapon: OTHER, unused: NONE, set: 'no' }), '4do');
+        same(r({ weapon: OTHER, unused: NONE }), '5do');
+        same(r({}), '6small');
+        same(nextFor(['luuk-herssen', 'sanhua', 'verina']).id, 'luuk-herssen');
+      }
+      render();
+    </script>
+  </body>
+</html>

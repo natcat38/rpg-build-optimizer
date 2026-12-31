@@ -1,7 +1,7 @@
 # Roadmap — RPG Build Optimizer
 
 **Current stage: Plan**
-**Next up:** tech scope for [Next Upgrade](docs/scope/Next_Upgrade_Product_Scope.md), starting with a clickable WuWa prototype.
+**Next up:** tech scope for [Next Upgrade](docs/scope/Next_Upgrade_Product_Scope.md), after the owner reviews the clickable WuWa mock-up (`prototypes/wuwa/index.html`, throwaway).
 
 Lifecycle: Define → Plan → Build → Verify → Review → Ship.
 Agents: read this file at session start, state the current stage and next unchecked item before any other work, and update this file (checkboxes + Current stage + Next up) before ending. Product and design decisions belong to the user — elicit them with questions, never decide for them.
