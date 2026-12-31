@@ -133,7 +133,12 @@ async function testsFail(tests: string[], mutant?: Mutant): Promise<boolean> {
     );
   if (mutant && !applied)
     throw new Error(`mutant "${mutant.name}" was never applied`);
-  return modules.some((m) => !m.ok());
+  // A file that cannot load is red too, but proves nothing about the numbers.
+  if (modules.some((m) => m.errors().length > 0))
+    throw new Error(
+      `a test file failed to load (${mutant?.name ?? 'baseline'})`,
+    );
+  return modules.some((m) => [...m.children.allTests('failed')].length > 0);
 }
 
 const problems: string[] = [];

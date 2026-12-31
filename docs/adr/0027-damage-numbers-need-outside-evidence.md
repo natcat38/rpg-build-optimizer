@@ -38,6 +38,8 @@ outside this repo.
   1.5x, EM-scaling hits, and average crit. Four of the 21 deliberate errors are caught only by our
   own arithmetic.
 - Zhongli's burst computes 1% to 2.6% below the published readings. The cause is unknown.
+- Matching a source does not prove the right line was picked. Review found two more wrong hits
+  whose fixture cited the wrong variant of the talent.
 - This proves the numbers for one hit. Hit counts per rotation remain a judgement
   ([0016](0016-damage-engine-objective.md)).
 - An off-element 2-piece DMG bonus still counts, as [0011](0011-elemental-dmg-as-single-fungible-stat.md)
