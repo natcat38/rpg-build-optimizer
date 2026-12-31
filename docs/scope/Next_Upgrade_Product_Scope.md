@@ -50,8 +50,8 @@ Instead, she fills in a short form for the characters on the chosen team, with a
 
 The owner cannot be expected to spot a bad recommendation, so the app has to.
 
-1. **Every fact has a source, a date and a version.** No source, not shown.
-2. **Two sources for each build.** The official guide and one independent guide are compared. If they disagree, the app shows `Guides disagree` with both, and does not pick silently.
+1. **Every fact has a source, a date and a version.** No source, not shown. The one exception is pacing the app chooses itself, such as skill stops, which is labelled as our own rule of thumb.
+2. **Two sources for each build.** Two independent guides are compared, with a link to the official page. If they disagree, the app shows `Guides disagree` with both, and does not pick silently.
 3. **Evidence is labelled:** `Used by players` with the sample size, or `Expert opinion`.
 4. **Automatic checks block bad data.** Characters, weapons and sets must exist. The weapon must fit the character. Set pieces must add up. Skill targets cannot exceed the cap. Teams must have the right number of different characters.
 5. **Old data expires.** When a season or version ends, its teams are marked out of date and stop being recommended.
@@ -125,8 +125,9 @@ Settled by the owner on 2026-12-31:
 Settled after the owner tried the WuWa mock-up (2026-12-31):
 
 - The screen is a checklist: one row per character, and tapping a box changes that answer
-- A character's top three skills are raised together in stops, not one at a time. The stops (6, 8, 10 in the mock-up) still need a source
+- A character's top three skills are raised together in stops, not one at a time. The stops are 6, 8 and 10. 10 is the game's cap, 6 and 8 are our own pacing and say so
 - A wrong gear set and its main stats are one step. Main stats are a step of their own only when the set is already right
+- Prydwen and Mobalytics are the two guides, on trial for the first team: Hsin, Suoming and The Shorekeeper
 - The ranking order stays as written, including paid steps for the main damage dealer before teammates
 
 Defaults chosen for her, open to change:

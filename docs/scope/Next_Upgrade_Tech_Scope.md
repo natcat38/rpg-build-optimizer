@@ -1,6 +1,6 @@
 # Next Upgrade: Tech Scope (WuWa, phases 0 and 1)
 
-Status: **draft, waiting for the owner's answers in section 3.**
+Status: **draft. The owner answered section 3 on 2026-12-31; the slices still need her approval.**
 Product scope: [Next_Upgrade_Product_Scope.md](Next_Upgrade_Product_Scope.md). Design reference: `prototypes/wuwa/index.html`, thrown away after Slice 5.
 
 Covers the WuWa tab only. HSR, Genshin's new layout and phase 2 damage numbers each get their own tech scope once WuWa has shipped, so they can reuse what it teaches.
@@ -64,12 +64,12 @@ A blank answer stops that character at that point with "Tell us ...". It is neve
 
 Each build keeps both guides' answers, side by side. Nothing is merged by hand.
 
-| Part                | They agree when                         | If not                                                                                                                                                                    |
-| ------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Weapon              | They name the same best weapon          | Lists are not equally long, so a missing weapon is not a disagreement. Wearing one from either list counts as fine. If several are owned, suggest one on both lists first |
-| Top three skills    | The skill is in both top threes         | Rank uses only the shared skills. The box shows `Guides disagree` with both lists                                                                                         |
-| Gear set            | They share at least one recommended set | No gear step is given. The box shows `Guides disagree` with both                                                                                                          |
-| Main stat, per cost | They share at least one stat            | That cost shows `Guides disagree`. The other costs still count                                                                                                            |
+| Part                | They agree when                         | If not                                                                                                                                                                                              |
+| ------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Weapon              | They name the same best weapon          | Lists are not equally long, so a missing weapon is not a disagreement. Wearing one from either list counts as fine. If several are owned, suggest one on both lists first                           |
+| Top skills          | Every top skill is in both guides       | Rank uses only the shared skills, so it may raise one or two instead of three. A guide that names fewer than three is not a disagreement. Otherwise the box shows `Guides disagree` with both lists |
+| Gear set            | They share at least one recommended set | No gear step is given. The box shows `Guides disagree` with both                                                                                                                                    |
+| Main stat, per cost | They share at least one stat            | That cost shows `Guides disagree`. The other costs still count                                                                                                                                      |
 
 A character with fewer than two guides gets `No build data for this character yet.` and is left out of the ranking.
 
@@ -89,7 +89,7 @@ interface Source {
 interface GuideBuild {
   source: Source;
   weapons: string[]; // weapon keys, best first
-  topSkills: SkillKey[]; // three, best first
+  topSkills: SkillKey[]; // one to three, best first
   sets: string[]; // any of these is right
   mainStats: { cost4: Stat[]; cost3a: Stat[]; cost3b: Stat[]; cost1: Stat[] };
   subStats: Stat[];
@@ -116,21 +116,23 @@ interface Team {
 
 Weapons carry `type` and, where it applies, `buyable: 'battle-pass' | 'craft'` with its own `Source`.
 
-## 3. Decisions needed before Slice 2
+## 3. Decisions (owner, 2026-12-31)
 
-**Q1. Which second guide?** The product scope pairs the official guide with an independent one. But Kuro's terms, cited in that same document, bar copying their content without consent, and typing it in by hand may still count.
+**Q1. Second guide: try Mobalytics beside Prydwen.** The official page is linked, never copied. Compared for the Phase 0 team by an agent in a browser, before it had read the terms below:
 
-- Recommended: use two independent guides, Prydwen and [Mobalytics](https://mobalytics.gg/wuthering-waves/characters/luuk-herssen-build-guide), and only link to the official page.
-- Checked for Luuk Herssen on 2026-12-31: both name the same best weapon, the same gear set, the same top three skills in the same order, and matching main stats. Mobalytics lists only two weapons where Prydwen lists twelve, and says its full guide is still coming.
-- To check in Slice 2: that Mobalytics covers the whole team, and what both sites say about reuse. The product scope found no reuse terms on Prydwen. Only facts are stored (names, order), never their text or scores.
-- Avoid top-up shop blogs. A search on 2026-12-31 found them contradicting Prydwen on the same character's skill order.
+| Character        | Best weapon | Gear set and main stats | Top skills both guides share                   |
+| ---------------- | ----------- | ----------------------- | ---------------------------------------------- |
+| Hsin (Unison)    | Same        | Match                   | All three: Forte, Liberation, Intro            |
+| Suoming (Unison) | Same        | Match                   | Two: Forte and Intro. They differ on the third |
+| The Shorekeeper  | Same        | Match                   | One: Intro. Mobalytics ranks only that one     |
 
-**Q2. Where do the skill stops and level target come from?** No guide with these numbers turned up in a first search. [Game8](https://game8.co/games/Wuthering-Waves/archives/455396) does give the game's own limits: skills stop at level 10, and a character's rank caps them. Skill level 5 needs rank 4, level 7 needs rank 5 and level 9 needs rank 6.
+⚠️ [Mobalytics' terms](https://mobalytics.gg/terms/) allow personal, non-commercial use and bar reading the site with software, agents or crawlers other than ordinary web browsers. So **a person reads Mobalytics pages, not an agent**. No terms page was found on Prydwen. If this is too much work past Phase 0, pick another second guide before Slice 6.
 
-- Recommended: the level target is the character level that opens rank 6, because skill level 10 is out of reach before it. That is a game fact with a source to find, and may well turn out to be the mock-up's 80. The stops 6 and 8 are our own pacing, and "Why?" says so: `These stops are our own rule of thumb, not from a guide.`
-- This needs one line added to data rule 1 in the product scope: pacing choices made by the app are allowed if labelled as the app's own.
+**Q2. Skill stops: yes.** 6 and 8 are the app's own pacing and are labelled so. 10 is the [game's cap](https://game8.co/games/Wuthering-Waves/archives/455396).
 
-**Q3. Which team is Phase 0?** One the owner can field and would really upgrade, since the test is whether the advice fits her account.
+- Level target: 80 is likely right. Skill level 9 needs a character's rank 6. [Prydwen](https://www.prydwen.gg/wuthering-waves/guides/resonator-progression) says each rank adds 10 levels up to 90, so the sixth and last rank should open at 80. That is worked out, not stated. Slice 2 needs a source or an in-game check that says it directly.
+
+**Q3. Phase 0 team: Hsin, Suoming, The Shorekeeper.** Prydwen's Hsin Unison team, top group (T0), Tower of Adversity.
 
 # Phase 0: One team, end to end
 
@@ -177,20 +179,20 @@ Characters, weapons and sets used by the Phase 0 team only, with the shapes from
 
 ### 2.2 Tests that block bad data
 
-| Check                                                                | Product scope rule |
-| -------------------------------------------------------------------- | ------------------ |
-| Every fact has an https source and both dates; teams also a version  | 1                  |
-| Every build has two guides from different websites                   | 2                  |
-| Every key points at something that exists                            | 4                  |
-| Weapon type matches the character's weapon type                      | 4                  |
-| Three different top skills. Stops rise and never pass 10             | 4                  |
-| Three slots, and a line-up of three different characters can be made | 4                  |
-| Each team option's build belongs to that character                   | 4                  |
-| `reviewBy` is later than the team source's `checkedOn`               | 5                  |
+| Check                                                                                | Product scope rule |
+| ------------------------------------------------------------------------------------ | ------------------ |
+| Every fact has an https source and both dates; teams also a version                  | 1                  |
+| Every build has two guides from different websites                                   | 2                  |
+| Every key points at something that exists                                            | 4                  |
+| Weapon type matches the character's weapon type                                      | 4                  |
+| One to three different top skills, at least one shared. Stops rise and never pass 10 | 4                  |
+| Three slots, and a line-up of three different characters can be made                 | 4                  |
+| Each team option's build belongs to that character                                   | 4                  |
+| `reviewBy` is later than the team source's `checkedOn`                               | 5                  |
 
 ### 2.3 Catch typing mistakes
 
-These tests prove the data is well formed, not that it is true. Before merge, a second reader (a fresh agent given only the links, not our file) writes down the same facts, and the two are compared. The result goes in the pull request.
+These tests prove the data is well formed, not that it is true. Before merge, the facts are read a second time and compared with our file. A fresh agent does this for Prydwen, given only the links. For Mobalytics the owner compares one short list per character with the page. The result goes in the pull request.
 
 ## Slice 3: Ranking
 

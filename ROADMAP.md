@@ -1,7 +1,7 @@
 # Roadmap — RPG Build Optimizer
 
 **Current stage: Plan**
-**Next up:** the owner answers the three questions in section 3 of the [WuWa tech scope](docs/scope/Next_Upgrade_Tech_Scope.md) and approves its slices.
+**Next up:** the owner approves the slices in the [WuWa tech scope](docs/scope/Next_Upgrade_Tech_Scope.md), then Slice 1 (game tabs). HSR gets its own session and tech scope after Slice 5.
 
 Lifecycle: Define → Plan → Build → Verify → Review → Ship.
 Agents: read this file at session start, state the current stage and next unchecked item before any other work, and update this file (checkboxes + Current stage + Next up) before ending. Product and design decisions belong to the user — elicit them with questions, never decide for them.
