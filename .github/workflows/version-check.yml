@@ -1,0 +1,42 @@
+# Opens an issue when a game has a newer version than the data in this repo.
+# It never changes the data: a refresh follows docs/runbooks/patch-refresh.md.
+name: Game version check
+
+on:
+  schedule:
+    - cron: '0 2 * * 1' # Mondays 02:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Compare live versions with our data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          npm run --silent versions:check > report.txt
+          status=$?
+          cat report.txt
+          if [ "$status" -eq 0 ]; then exit 0; fi
+          # 1 means a source could not be read: fail, so it is never missed.
+          if [ "$status" -ne 2 ]; then exit "$status"; fi
+
+          title="Game data is behind the live version"
+          if [ -n "$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')" ]; then
+            echo "An open issue already tracks this."
+            exit 0
+          fi
+          { echo '```'; cat report.txt; echo '```'; echo; echo 'Follow `docs/runbooks/patch-refresh.md`.'; } > body.md
+          gh issue create --title "$title" --body-file body.md

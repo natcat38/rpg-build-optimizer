@@ -9,6 +9,9 @@ tables underneath it are not.
 > modelled as data (deferred; the shipped decision is
 > [ADR-0018](../adr/0018-mode-aware-team-recommendation.md)).
 
+`npm run versions:check` compares the live version of each game with our data. It runs weekly and
+opens an issue when we are behind.
+
 ## Checklist
 
 1. **Bump the patch string first.** Set `patch:` in `scripts/build-dataset.ts`. It

@@ -60,6 +60,18 @@ and fails if the tests miss any. Why it exists, and which tests hold the outside
 - **Added a factor to `src/damage/formula.ts`?** Add a deliberate error for it in
   `scripts/check-damage-mutants.ts`.
 
+### Checking the app against Genshin itself
+
+1. Export your account to a GOOD file and pick a level 90 character with a level 90 weapon.
+2. Put that character alone in the party. Find an ordinary enemy that is not the character's element, and note its level.
+3. Run `npm run damage:predict -- <export.json> nahida 90`, with your character and the enemy's level.
+4. Compare the stat page first. If it differs, a stat is wrong, or the export is old.
+5. Hit once with a Normal Attack and compare the number. It should be within 1.
+
+If the stat page differs, run it again with the ATK and DMG bonus the game shows after the enemy
+level. That tests the formula alone. What the results mean:
+[Damage Verification Plan](../scope/Damage_Verification_Plan.md).
+
 ### Adding a reading from the game
 
 A reading settles a number that no source covers. For any game:
