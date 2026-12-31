@@ -11,9 +11,13 @@ import { startVitest } from 'vitest/node';
 
 const FORMULA = 'src/damage/formula.ts';
 const PROFILES = 'src/damage/profiles.ts';
+const SET_BONUSES = 'src/damage/setBonuses.ts';
+const ADAPTER = 'src/game/genshin/adapter.ts';
 const OUTSIDE_TESTS = [
   'src/damage/reference.test.ts',
   'src/damage/multiplierSources.test.ts',
+  'src/damage/setBonusSources.test.ts',
+  'src/game/genshin/statSources.test.ts',
 ];
 const INTERNAL_TESTS = ['src/damage/formula.test.ts'];
 
@@ -38,7 +42,7 @@ const MUTANTS: Mutant[] = [
   formula('enemy DEF constant', '(enemyLevel + 100)', '(enemyLevel + 120)'),
   formula('RES below 0%', '1 - res / 2', '1 - res'),
   formula('RES 0-75%', 'return 1 - res;', 'return 1 - res / 2;'),
-  formula('RES above 75%', '4 * res + 1', '4 * res'),
+  formula('RES above 75%', '4 * res + 1', '4 * res', 'internal'),
   formula('amplifying EM numerator', '2.78 * em', '2.6 * em'),
   formula('amplifying EM denominator', '1400 + em', '1500 + em'),
   formula('strong amplify factor', "'vaporize-2x': 2,", "'vaporize-2x': 1.9,"),
@@ -47,10 +51,16 @@ const MUTANTS: Mutant[] = [
     "'vaporize-1.5x': 1.5,",
     "'vaporize-1.5x': 1.4,",
   ),
+  formula(
+    'weak melt factor',
+    "'melt-1.5x': 1.5,",
+    "'melt-1.5x': 1.4,",
+    'internal',
+  ),
   formula('aggravate factor', 'aggravate: 1.15', 'aggravate: 1.25'),
   formula('spread factor', 'spread: 1.25', 'spread: 1.15'),
-  formula('additive EM numerator', '5 * em', '4 * em'),
-  formula('additive EM denominator', '1200 + em', '1300 + em'),
+  formula('additive EM numerator', '5 * em', '4 * em', 'internal'),
+  formula('additive EM denominator', '1200 + em', '1300 + em', 'internal'),
   formula('level 90 reaction base', '90: 1446.8535', '90: 1400'),
   formula('DMG bonus ignored', 'baseDmg * (1 + bonus)', 'baseDmg'),
   {
@@ -65,6 +75,20 @@ const MUTANTS: Mutant[] = [
     file: PROFILES,
     from: "scaling: 'hp',\n        multiplier: 13.4458",
     to: "scaling: 'atk',\n        multiplier: 13.4458",
+    evidence: 'outside',
+  },
+  {
+    name: 'set bonus counted twice',
+    file: SET_BONUSES,
+    from: 'hitDmg: { charged: 40, normal: 40, plunge: 40 }',
+    to: 'hitDmg: { charged: 80, normal: 40, plunge: 40 }',
+    evidence: 'outside',
+  },
+  {
+    name: 'base CRIT Rate missing',
+    file: ADAPTER,
+    from: '(out.crit_rate ?? 0) + 5',
+    to: '(out.crit_rate ?? 0) + 0',
     evidence: 'outside',
   },
 ];
