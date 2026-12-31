@@ -55,7 +55,7 @@ Every architectural decision and its rationale lives in [`docs/adr/`](./docs/adr
 - **Static app, one optional function** — imports, the optimiser, roster scoring, and share links all run in the browser; builds encode into self-contained URLs via the native `CompressionStream` API. The only server code is the optional AI-explain endpoint, which is off on the public demo ([ADR-0025](docs/adr/0025-static-app-plus-one-serverless-function.md)).
 - **Off the main thread** — the search runs in a Web Worker with live progress, cancellation, and run-superseding, so the UI never freezes mid-search.
 - **CI as a quality gate** — typecheck, lint, format, tests with coverage, and a bundle-size budget run on every PR to a branch-protected `main`. Lighthouse is a report-only run against production on every push to `main` and weekly (`.github/workflows/lighthouse.yml`).
-- **Decisions are documented** — 27 ADRs record what was built, what was rejected, and why — including complexity that was deliberately removed ([ADR-0012](docs/adr/0012-collapse-gameadapter-seam-to-concrete-adapter.md)).
+- **Decisions are documented** — 28 ADRs record what was built, what was rejected, and why — including complexity that was deliberately removed ([ADR-0012](docs/adr/0012-collapse-gameadapter-seam-to-concrete-adapter.md)).
 
 ## Tech stack
 

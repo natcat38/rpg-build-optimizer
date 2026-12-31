@@ -51,7 +51,7 @@ they never discard a branch the oracle would have kept.
 
 ## Checking the damage math
 
-`npm run damage:check` puts 21 deliberate errors into the damage code in memory, one at a time,
+`npm run damage:check` puts deliberate errors into the damage code in memory, one at a time,
 and fails if the tests miss any. Why it exists, and which tests hold the outside evidence:
 [ADR-0027](../adr/0027-damage-numbers-need-outside-evidence.md).
 

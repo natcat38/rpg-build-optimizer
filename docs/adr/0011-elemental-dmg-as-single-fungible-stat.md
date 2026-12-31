@@ -1,6 +1,6 @@
 # 0011. Elemental DMG modelled as one fungible stat key
 
-- Status: Amended by [0014](0014-element-aware-goblet-scoring.md)
+- Status: Amended by [0014](0014-element-aware-goblet-scoring.md) and [0028](0028-element-aware-set-bonuses.md)
 - Date: 2026-06-21
 
 ## Context
