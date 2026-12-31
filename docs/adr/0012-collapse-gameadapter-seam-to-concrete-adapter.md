@@ -1,6 +1,6 @@
 # 0012. Collapse the GameAdapter seam to a concrete adapter
 
-- Status: Accepted
+- Status: Amended by [0029](0029-each-game-is-its-own-module.md)
 - Date: 2026-06-26
 - Supersedes: [ADR-0008](0008-gameadapter-seam-for-multi-game.md)
 

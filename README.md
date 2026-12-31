@@ -70,7 +70,6 @@ An optional Claude-powered plain-English explanation of the optimised build, ser
 - **Full rotation damage simulation** (energy, cooldowns, buff uptime) — the damage objective ranks a character's own artifacts via a closed-form target function, not a rotation sim; that's gcsim's job ([ADR-0016](docs/adr/0016-damage-engine-objective.md)).
 - **Public leaderboards or accounts** — the app stores nothing server-side and has no accounts; a build gallery would require introducing a real backend ([ADR-0025](docs/adr/0025-static-app-plus-one-serverless-function.md)).
 - **i18n** — all copy is curated, hand-written English content (labels, meta targets, comp archetypes); translating it is out of scope for a single-maintainer portfolio project.
-- **Multi-game support** — the speculative `GameAdapter` seam for a second game was removed as unearned complexity; `genshinAdapter` is now a concrete, Genshin-specific object ([ADR-0012](docs/adr/0012-collapse-gameadapter-seam-to-concrete-adapter.md)).
 
 ## Data & license
 

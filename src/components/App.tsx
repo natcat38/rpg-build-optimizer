@@ -62,8 +62,8 @@ function PanelFallback() {
   return <p className="text-sm text-muted">Loading…</p>;
 }
 
-// Display-only vocabulary for the one game this app supports. Re-introduce a
-// per-game registry only if a second game is actually built (ADR-0012).
+// Display-only vocabulary. App is the Genshin tab; other games are their own
+// modules (ADR-0029).
 const GAME_TAGLINE =
   'Find the mathematically optimal artifact build for any character.';
 const GAME_SOURCE = 'genshin-db';

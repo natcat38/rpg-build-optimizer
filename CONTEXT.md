@@ -67,6 +67,22 @@ A client-side web app that, given the artifacts a player owns, finds the best 5-
 - **Investment advice** — the ranked pull-and-craft recommendations derived from the near-miss **comp archetypes** the recommender reports (`src/invest/advise.ts`): which characters to pull for and which weapons to craft, ranked by the **Team score** points (specifically, its `bestPossibleScore` output) each would unlock. Acquisition advice, not levelling advice.
 - **Teammates table (legacy, removed)** — `TEAMMATES` in `src/meta/teammates.ts` was a flat, unweighted per-character list of suggested partners with a one-line rationale, predating **comp archetypes**. It has been deleted (issue #90): `OptimizePanel`'s "Works well with" panel is now derived from `comps.ts` via `teammatesFor(characterKey)`, which picks the character's best-fit archetype slot and lists the ideal pick of every other slot as a teammate. `comps.ts` is now the single source of truth for "who teams with whom" — see [ADR-0017](docs/adr/0017-curated-comp-database.md)'s Status note.
 
+### Wuthering Waves (WuWa)
+
+These apply to the WuWa tab only. **Main stat**, **build** and **weapon** mean something
+different there than in the Genshin terms above. Each game is its own module
+([ADR-0029](docs/adr/0029-each-game-is-its-own-module.md)).
+
+- **Resonator** — a playable character. The UI says "character".
+- **Echo** — a gear piece, worn five at a time. The UI says "gear" for all five together.
+- **Echo set** — a family of echoes with a shared bonus.
+- **Cost** — the 4, 3 or 1 printed on an echo. It decides which main stats the echo can have.
+- **Main stat (WuWa)** — the large stat at the top of an echo.
+- **Forte** — a character's skill tree. The **Forte Circuit** is one of its five skills.
+- **Build (WuWa)** — what two guides recommend for one character in one role: weapons, top skills, echo set and main stats. A character can have several.
+- **Step** — the single next action the ranking gives, such as "Raise Hsin's top three skills to 8".
+- **Skill stop** — a level (6, 8, 10) the shared top skills are raised to together. 6 and 8 are the app's own pacing, not from a guide.
+
 ### Five things called "score"
 
 CONTEXT.md's own vocabulary and the code both use "score"/"grade" for five

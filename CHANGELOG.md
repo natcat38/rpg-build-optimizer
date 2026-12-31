@@ -10,6 +10,7 @@ Changes on `main` since the `v1.0.0` tag (#71–#119).
 
 ### Features
 
+- Game tabs for WuWa, HSR and Genshin. Genshin works as before; the other two say they are coming soon ([ADR-0029](docs/adr/0029-each-game-is-its-own-module.md)).
 - Plan now grades the currently-equipped build alongside the optimizer's best, so a
   player can see how much headroom their existing loadout has left (#89).
 

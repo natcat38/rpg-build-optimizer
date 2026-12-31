@@ -1,6 +1,6 @@
 # Next Upgrade: Tech Scope (WuWa, phases 0 and 1)
 
-Status: **draft. The owner answered section 3 on 2026-12-31; the slices still need her approval.**
+Status: **approved by the owner** (2027-01-01). Slice 1 is built.
 Product scope: [Next_Upgrade_Product_Scope.md](Next_Upgrade_Product_Scope.md). Design reference: `prototypes/wuwa/index.html`, thrown away after Slice 5.
 
 Covers the WuWa tab only. HSR, Genshin's new layout and phase 2 damage numbers each get their own tech scope once WuWa has shipped, so they can reuse what it teaches.
@@ -142,7 +142,7 @@ Weapons carry `type` and, where it applies, `buyable: 'battle-pass' | 'craft'` w
 
 ### 1.1 Shell
 
-`GameShell` shows the tabs and lazy-loads each game. `App` stays as it is and becomes the Genshin tab.
+`GameShell` shows the tabs. Lazy-load each game from Slice 5, when there are two to split. `App` stays as it is and becomes the Genshin tab.
 
 ```tsx
 const WuwaView = lazy(() => import('../wuwa/WuwaView')); // NEW
