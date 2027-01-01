@@ -181,8 +181,29 @@ Different main stats: Jingran wears two 4-cost (CRIT DMG or HP%) and three 1-cos
 | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Lamp of Nether Road, Trailblazing Star, Sound of True Name, Dream of the Lost: 20% CRIT Rate. Crown of Valor: 20% CRIT DMG | Prydwen's set notes on the pages above                                         |
 | Aemeath: 60% CRIT DMG, Between the Stars at full stacks                                                                    | [Kit text](https://www.wuwabuild.com/resonators/aemeath/kit)                   |
-| Lynae: 15% CRIT Rate, Adaptive Optics with three colours                                                                   | [Kit text](https://www.wuwabuild.com/resonators/lynae/kit)                     |
-| Luuk Herssen: 20% CRIT Rate, Pulses Under the Snow at ten stacks                                                           | [Kit text](https://www.wuwabuild.com/resonators/luuk-herssen/kit)              |
 | Phrolova: 25% CRIT DMG, Octet at five stacks                                                                               | [Kit text](https://www.wuwabuild.com/resonators/phrolova/kit)                  |
 | Suoming as main damage: 100% CRIT DMG, Seal Master. Unison ends it early, so not counted there                             | [Kit text](https://www.wuwabuild.com/resonators/suoming/kit)                   |
 | Qiuyuan, for the team: 2% CRIT DMG per 1% CRIT Rate over 50, up to 30%                                                     | [Kit text](https://www.wuwabuild.com/resonators/qiuyuan/kit), Sundering Strike |
+
+## Compared with a simulation
+
+On 2027-01-01 our estimates were compared with [Phrololab](https://phrololab.com), which plays each
+team's whole rotation ([source](https://github.com/Riley31415/wuwa_calc)). `simulation.test.ts`
+holds its numbers for 14 line-ups and repeats the comparison on every test run. The limits were set
+before comparing: 1 percentage point for a crit substat, 5 for the gap between two weapons.
+
+| Checked                                | Agrees | Shown                                                            |
+| -------------------------------------- | ------ | ---------------------------------------------------------------- |
+| Crit substats, 25 builds               | 18     | Percentage for those 18. The best substat is the same for all 25 |
+| Gaps between 5-star weapons, 25 builds | 14     | Percentage for those 14, between compared weapons only           |
+
+- **Why crit misses:** Tune Rupture, Fusion Burst and Glacio Chafe damage ignores crit stats. We count all damage as able to crit, so Aemeath, Anna, Lynae, Hiyuki and Denia's Fusion Burst build read too high. Yangyang: Xuanling's own bonus covers only some attacks.
+- **Why weapons miss:** not known. Prydwen and Phrololab use different rotations, substats and echoes. Hsin has the widest gap: Blooming Jadehaven over Cosmic Ripples is 44% on Prydwen and 60% on Phrololab.
+- **Order:** two weapon pairs swap places, both close: Emerald of Genesis and Red Spring on Rover (Electro), and Freeze Frame and Lethean Elegy on Lucilla (Echo).
+- **Not compared:** 4-star weapons, Qiuyuan's Echo build and Phrolova's own team, which Phrololab runs with Sigrika.
+- **Limit of this check:** both lean on the same game files, so agreement is not proof. That needs a reading from the game ([plan](../scope/Damage_Verification_Plan.md)).
+
+**wuwabuild.com is not a safe source on its own.** Its kit text gave Luuk Herssen 20% CRIT Rate and
+Lynae 15%. Prydwen's text for Luuk and Phrololab's code for both describe different effects, so both
+bonuses were removed. Every other crit bonus taken from that site matches Phrololab's code, and
+Prydwen's text for The Shorekeeper and Qiuyuan.

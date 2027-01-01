@@ -1,4 +1,5 @@
 import { Disclosure } from '../components/ui/Disclosure';
+import { SourceLink } from '../components/ui/SourceLink';
 import { advise } from './gains';
 import type { Member } from './rank';
 import { about, echoLines, nameOf } from './words';
@@ -50,9 +51,11 @@ export function GainsList({ members }: { members: Member[] }) {
                       {advice.weapons
                         .slice(-3)
                         .reverse()
-                        .map(({ weapon, percent }) => (
+                        .map(({ weapon, percent, checked }) => (
                           <li key={weapon}>
-                            {weapon}: {about(percent)} more damage
+                            {checked
+                              ? `${weapon}: ${about(percent)} more damage`
+                              : weapon}
                           </li>
                         ))}
                     </ul>
@@ -73,21 +76,30 @@ export function GainsList({ members }: { members: Member[] }) {
         <div className="max-w-prose space-y-2 text-sm text-paper/85">
           <p>
             These are estimates of each character's own damage, not the team's.
-            Nobody has checked them against a real fight yet.
+            We compared them with{' '}
+            <SourceLink
+              href="https://phrololab.com"
+              className="rounded-sm underline underline-offset-2 focus-ring hover:text-paper"
+            >
+              Phrololab
+            </SourceLink>
+            , which simulates whole team rotations, and show a percentage only
+            where the two agree closely. Without one, trust the order only.
+            Nobody has checked them in the game yet.
           </p>
           <p>
             Echo numbers use your crit stats, your echo set, the character's own
             bonuses, and crit buffs from The Shorekeeper and Qiuyuan, all active
-            at once. Yangyang: Xuanling's own bonus only counts on main attacks,
-            so CRIT Rate is worth a little less there than we say. Resonance
-            Chain bonuses are not counted. A substat is counted at the middle of
-            its range: 8.4% CRIT Rate or 16.8% CRIT DMG. ATK% and skill damage
-            help too, but we have no number for them yet.
+            at once. Resonance Chain bonuses are not counted. A substat is
+            counted at the middle of its range: 8.4% CRIT Rate or 16.8% CRIT
+            DMG. ATK% and skill damage help too, but we have no number for them
+            yet.
           </p>
           <p>
             Weapon numbers compare Prydwen's damage scores, worked out in an
             example team. They assume a 5-star weapon at rank 1 and a 4-star at
-            rank 5, so a lower-rank 4-star gains more than shown.
+            rank 5. A 4-star never gets a percentage, because its rank changes
+            the answer too much.
           </p>
         </div>
       </Disclosure>
