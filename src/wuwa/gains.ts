@@ -1,0 +1,160 @@
+/**
+ * What one more upgrade is worth for a character who is already built.
+ *
+ * Everything here compares a character with themselves, so skill multipliers,
+ * enemy defence and resistance cancel out. What is left is the average crit
+ * multiplier, 1 + rate x (damage - 1), which every source we checked agrees on
+ * (docs/research/2026-12-31-wuwa-damage-verification.md). Weapons are not
+ * calculated here: their scores are Prydwen's.
+ *
+ * ponytail: crit only. ATK% and skill damage substats need the character's full
+ * stat sheet, so they get no number until that is asked for.
+ */
+import type { Member } from './rank';
+
+type Crit = 'CRIT Rate' | 'CRIT DMG';
+
+/** The middle of each substat's range: 6.3 to 10.5, and 12.6 to 21. */
+export const ROLL: Record<Crit, number> = {
+  'CRIT Rate': 8.4,
+  'CRIT DMG': 16.8,
+};
+/** The main stat of a level 25, five-star, 4-cost echo. */
+export const MAIN_4: Record<Crit, number> = { 'CRIT Rate': 22, 'CRIT DMG': 44 };
+/** The smallest Energy Regen substat: less spare than this can't be traded. */
+const ENERGY_ROLL = 6.8;
+/** Crit Rate an echo set adds in a fight, which the stats page doesn't show. */
+const SET_RATE: Record<string, number> = { 'Heart of Sworn Vigil': 15 };
+
+/** Crit a teammate gives, from their own Energy Regen. */
+const TEAM_CRIT: Record<string, (energy: number) => [number, number]> = {
+  'the-shorekeeper': (e) => [Math.min(12.5, e * 0.05), Math.min(25, e * 0.1)],
+};
+
+export interface Gain {
+  stat: Crit;
+  /** Percent more damage for this character alone. */
+  percent: number;
+}
+
+export interface Upgrade {
+  weapon: string;
+  percent: number;
+}
+
+export type Advice =
+  | { kind: 'ask' }
+  | { kind: 'support'; energy: number; target: number }
+  | {
+      kind: 'damage';
+      /** Crit in a fight, with the set and teammates. */
+      rate: number;
+      dmg: number;
+      /** One more middle-sized substat, best first. Zero means wasted. */
+      subs: Gain[];
+      /** Changing the 4-cost main stat, when we know the one worn now. */
+      main4?: Gain;
+      /** Energy Regen above what the guide asks for, when it's enough to trade. */
+      spareEnergy?: number;
+      /** Better weapons, nearest first. */
+      weapons: Upgrade[];
+      /** A teammate gives crit, but we don't know how much yet. */
+      buffUnknown: boolean;
+    };
+
+/** The set worn now, or undefined when two would pass and we weren't told. */
+export function wornSet({ agreed, gear }: Member): string | undefined {
+  if (!gear.set) return undefined;
+  return agreed.sets.length === 1 ? agreed.sets[0] : gear.wearing;
+}
+
+const average = (rate: number, dmg: number) =>
+  1 + (Math.min(Math.max(rate, 0), 100) / 100) * (dmg / 100 - 1);
+
+/** Undefined when the build has no numbers, or the character isn't owned. */
+export function advise(m: Member, team: Member[]): Advice | undefined {
+  const { numbers } = m.build;
+  const { critRate, critDmg, energyRegen, weapon } = m.answers;
+  if (!numbers || !m.owned) return undefined;
+  if (energyRegen === undefined) return { kind: 'ask' };
+  const { energy: target, weaponScores } = numbers;
+  if (!weaponScores) return { kind: 'support', energy: energyRegen, target };
+  // Guessing between two sets would move the answer by 15% Crit Rate.
+  if (
+    critRate === undefined ||
+    critDmg === undefined ||
+    (m.gear.set && !wornSet(m))
+  )
+    return { kind: 'ask' };
+
+  let rate = critRate + (SET_RATE[wornSet(m) ?? ''] ?? 0);
+  let dmg = critDmg;
+  let buffUnknown = false;
+  for (const mate of team) {
+    const buff = TEAM_CRIT[mate.characterKey];
+    if (!buff || !mate.owned || mate === m) continue;
+    if (mate.answers.energyRegen === undefined) buffUnknown = true;
+    else {
+      const [r, d] = buff(mate.answers.energyRegen);
+      rate += r;
+      dmg += d;
+    }
+  }
+
+  const now = average(rate, dmg);
+  const gain = (addRate: number, addDmg: number) =>
+    (average(rate + addRate, dmg + addDmg) / now - 1) * 100;
+  const subs: Gain[] = [
+    { stat: 'CRIT Rate' as const, percent: gain(ROLL['CRIT Rate'], 0) },
+    { stat: 'CRIT DMG' as const, percent: gain(0, ROLL['CRIT DMG']) },
+  ].sort((a, b) => b.percent - a.percent);
+
+  const { cost4 } = m.gear;
+  const main4: Gain | undefined =
+    cost4 === 'CRIT Rate'
+      ? {
+          stat: 'CRIT DMG',
+          percent: gain(-MAIN_4['CRIT Rate'], MAIN_4['CRIT DMG']),
+        }
+      : cost4 === 'CRIT DMG'
+        ? {
+            stat: 'CRIT Rate',
+            percent: gain(MAIN_4['CRIT Rate'], -MAIN_4['CRIT DMG']),
+          }
+        : undefined;
+
+  const spare = energyRegen - target;
+  const score = weapon === undefined ? undefined : weaponScores[weapon];
+  return {
+    kind: 'damage',
+    rate,
+    dmg,
+    subs,
+    main4,
+    spareEnergy: spare >= ENERGY_ROLL ? spare : undefined,
+    weapons:
+      score === undefined
+        ? []
+        : Object.entries(weaponScores)
+            .filter(([, s]) => s > score)
+            .sort((a, b) => a[1] - b[1])
+            .map(([w, s]) => ({ weapon: w, percent: (s / score - 1) * 100 })),
+    buffUnknown,
+  };
+}
+
+/** The echo to look for once every other step is done: main damage dealer
+ *  first, like the rest of the ranking. */
+export function nextEcho(
+  team: Member[],
+): { member: Member; gain: Gain; best?: Upgrade } | undefined {
+  for (const member of team) {
+    const a = advise(member, team);
+    if (a?.kind === 'damage' && a.subs[0].percent > 0)
+      return {
+        member,
+        gain: a.subs[0],
+        best: a.weapons[a.weapons.length - 1],
+      };
+  }
+}

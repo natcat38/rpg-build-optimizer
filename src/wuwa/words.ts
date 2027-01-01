@@ -1,6 +1,7 @@
 /** Every sentence the WuWa tab says about a step. Plain words, no logic that
  *  changes the ranking. */
 import { CHARACTERS } from './data';
+import { advise, type Advice, type Gain, type Upgrade } from './gains';
 import {
   LEVEL_TARGET,
   MAIN_LEVEL_TARGET,
@@ -25,6 +26,7 @@ export const PART_NAME: Record<Part, string> = {
   weapon: 'Weapon',
   skills: 'Skills',
   gear: 'Gear',
+  stats: 'Stats',
 };
 
 const COUNT = ['', 'top skill', 'top two skills', 'top three skills'];
@@ -162,7 +164,7 @@ export function describe(m: Member, step: Step): Words {
       return {
         action: 'This team is in good shape.',
         hint: [
-          `Only small gains are left. If you want more, look for these smaller stats on ${name}'s echoes: ${agreed.subStats.join(', ')}.`,
+          `Only small gains are left. Fill in ${name}'s Stats box to see which echo stat gives the most. In general: ${agreed.subStats.join(', ')}.`,
         ],
         why: 'Everyone you have on this team passes the level, weapon, skill and gear checks. Smaller stats come last.',
       };
@@ -171,14 +173,71 @@ export function describe(m: Member, step: Step): Words {
 
 export type Status = 'done' | 'change' | 'ask' | 'none';
 
+export const about = (percent: number) => `about ${Math.round(percent)}%`;
+
+/** The step when every check passes and we know the stats. */
+export function describeEcho(m: Member, gain: Gain, best?: Upgrade): Words {
+  const name = nameOf(m);
+  return {
+    action: `Find an echo with more ${gain.stat} for ${name}.`,
+    hint: [
+      `One more ${gain.stat} substat is worth ${about(gain.percent)} more damage for ${name}.`,
+      'Keep the same set and main stat, or you can lose more than you gain.',
+      ...(best
+        ? [
+            `The bigger jump is a weapon: ${best.weapon}, ${about(best.percent)} more, if you ever get it.`,
+          ]
+        : []),
+    ],
+    why: `Everyone passes the level, weapon, skill and gear checks, so what is left is the smaller stats on echoes. We worked this out from ${name}'s own crit stats, the echo set and the team. It is an estimate.`,
+  };
+}
+
+/** Plain lines for the "what each upgrade is worth" list. */
+export function echoLines(a: Extract<Advice, { kind: 'damage' }>): string[] {
+  const lines = a.subs.map(({ stat, percent }) =>
+    percent < 0.5
+      ? `${stat} substat: wasted. You already reach ${Math.round(a.rate)}% CRIT Rate in a fight, and 100% is the most that counts.`
+      : `${stat} substat: ${about(percent)} more damage each.`,
+  );
+  if (a.main4)
+    lines.push(
+      a.main4.percent >= 0.5
+        ? `4-cost echo: a ${a.main4.stat} main stat would be ${about(a.main4.percent)} better, if its substats are as good as yours.`
+        : `4-cost echo: keep your main stat. ${a.main4.stat} would not be better.`,
+    );
+  if (a.spareEnergy !== undefined)
+    lines.push(
+      `Energy Regen: ${Math.round(a.spareEnergy)}% more than you need. When you replace an echo, pick one without it.`,
+    );
+  return lines;
+}
+
 /** What one checklist box says. */
 export function boxOf(
   m: Member,
   part: Part,
+  team: Member[] = [m],
 ): { status: Status; lines: string[] } {
   const { answers: a, agreed, gear } = m;
   const box = (status: Status, ...lines: string[]) => ({ status, lines });
   switch (part) {
+    case 'stats': {
+      const advice = advise(m, team);
+      if (!advice) return box('none', 'No estimate for this build yet');
+      if (advice.kind === 'ask') return box('ask', 'Crit and Energy Regen');
+      const energy = `Energy Regen ${a.energyRegen}%`;
+      if (advice.kind === 'support')
+        return advice.energy < advice.target
+          ? box('change', `${energy}, raise to ${advice.target}%`)
+          : box('done', energy);
+      return box(
+        'done',
+        `CRIT Rate ${a.critRate}%`,
+        `CRIT DMG ${a.critDmg}%`,
+        energy,
+      );
+    }
     case 'level':
       if (a.level === undefined) return box('ask', 'What level?');
       if (a.level < LEVEL_TARGET)

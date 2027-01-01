@@ -7,7 +7,9 @@ import { useWuwaAccount } from '../state/wuwaAccount';
 const click = (name: string | RegExp) =>
   userEvent.click(screen.getByRole('button', { name }));
 const step = () =>
-  within(screen.getByRole('region', { name: /Do This Next|Nothing Urgent/ }));
+  within(
+    screen.getByRole('region', { name: /Do This Next|What Helps Most Now/ }),
+  );
 const choose = (label: string, option: string) =>
   userEvent.selectOptions(screen.getByLabelText(label), option);
 
@@ -79,6 +81,37 @@ describe('WuWa tab', () => {
     expect(screen.getByRole('button', { name: 'I Have Hsin' })).toBeVisible();
     await click('Undo');
     expect(useWuwaAccount.getState().characters.hsin.level).toBe(70);
+  });
+
+  it('turns typed stats into echo and weapon advice', async () => {
+    const top = { forte: 10, liberation: 10, intro: 10 };
+    useWuwaAccount.setState({
+      lastTeam: 'hsin-unison',
+      characters: { hsin: { level: 90, weapon: 'Augment', skills: top } },
+      gear: { 'hsin-unison': { set: true, mainStats: true } },
+    });
+    render(<WuwaView />);
+    expect(step().getByText('This team is in good shape.')).toBeVisible();
+    await click(/^Hsin\s*Stats/);
+    await userEvent.type(screen.getByLabelText('CRIT Rate %'), '60.5');
+    await userEvent.type(screen.getByLabelText('CRIT DMG %'), '9999');
+    expect(screen.getByText('Between 100 and 600.')).toBeVisible();
+    await userEvent.clear(screen.getByLabelText('CRIT DMG %'));
+    await userEvent.type(screen.getByLabelText('CRIT DMG %'), '270.5');
+    await userEvent.type(screen.getByLabelText('Energy Regen %'), '130');
+    await choose('Main stat on the 4-cost echo', 'CRIT DMG');
+    expect(useWuwaAccount.getState().characters.hsin.critRate).toBe(60.5);
+    expect(
+      step().getByText('Find an echo with more CRIT Rate for Hsin.'),
+    ).toBeVisible();
+    const worth = within(
+      screen.getByRole('region', { name: 'What Each Upgrade Is Worth' }),
+    );
+    expect(worth.getByText(/keep your main stat/)).toBeVisible();
+    expect(worth.getByText(/15% more than you need/)).toBeVisible();
+    expect(
+      worth.getByText('Blooming Jadehaven: about 45% more damage'),
+    ).toBeVisible();
   });
 
   it('ignores a level the game does not have', async () => {

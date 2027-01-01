@@ -78,6 +78,7 @@ different there than in the Genshin terms above. Each game is its own module
 - **Echo set** — a family of echoes with a shared bonus.
 - **Cost** — the 4, 3 or 1 printed on an echo. It decides which main stats the echo can have.
 - **Main stat (WuWa)** — the large stat at the top of an echo.
+- **Advice (WuWa)** — what one more substat, main stat or weapon is worth to one character, estimated from their own crit stats (`src/wuwa/gains.ts`).
 - **Forte** — a character's skill tree. The **Forte Circuit** is one of its five skills.
 - **Build (WuWa)** — what two guides recommend for one character in one role: weapons, top skills, echo set and main stats. A character can have several.
 - **Step** — the single next action the ranking gives, such as "Raise Hsin's top three skills to 8".

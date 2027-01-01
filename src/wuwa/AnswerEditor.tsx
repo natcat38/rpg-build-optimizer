@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { SourceLink } from '../components/ui/SourceLink';
+import { STAT_LIMITS } from './data';
 import type { Member, Part } from './rank';
 import type { Answers, GearAnswers, SkillKey } from './types';
 import { mainStatLines, nameOf, setNames, SKILL_NAME } from './words';
@@ -39,6 +40,51 @@ function YesNo({
         ))}
       </div>
     </fieldset>
+  );
+}
+
+/** Keeps its own text, so a half-typed "62." isn't rewritten. Anything outside
+ *  the limits counts as blank. */
+function Percent({
+  label,
+  value,
+  limits: [min, max],
+  onChange,
+}: {
+  label: string;
+  value?: number;
+  limits: [number, number];
+  onChange: (v: number | undefined) => void;
+}) {
+  const id = useId();
+  const [text, setText] = useState(value?.toString() ?? '');
+  const bad = text !== '' && value === undefined;
+  return (
+    <div>
+      <label htmlFor={id} className="text-sm font-semibold text-paper">
+        {label}
+      </label>
+      <input
+        id={id}
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        className="mt-1 field"
+        value={text}
+        data-blank={value === undefined || undefined}
+        aria-describedby={`${id}-help`}
+        onChange={(e) => {
+          const next = e.target.value.trim().replace('%', '');
+          if (!/^\d*\.?\d*$/.test(next)) return;
+          setText(next);
+          const n = Number(next);
+          onChange(next !== '' && n >= min && n <= max ? n : undefined);
+        }}
+      />
+      <p id={`${id}-help`} className="text-xs text-muted">
+        {bad && `Between ${min} and ${max}.`}
+      </p>
+    </div>
   );
 }
 
@@ -246,6 +292,57 @@ export function AnswerEditor({
             )}
           </>
         ))}
+
+      {part === 'stats' && (
+        <>
+          <p className="text-sm text-muted">
+            Copy these from {name}'s stats page in the game, outside a fight.
+          </p>
+          {build.numbers?.weaponScores && (
+            <>
+              <Percent
+                label="CRIT Rate %"
+                value={a.critRate}
+                limits={STAT_LIMITS.critRate}
+                onChange={(critRate) => onAnswers({ ...a, critRate })}
+              />
+              <Percent
+                label="CRIT DMG %"
+                value={a.critDmg}
+                limits={STAT_LIMITS.critDmg}
+                onChange={(critDmg) => onAnswers({ ...a, critDmg })}
+              />
+            </>
+          )}
+          <Percent
+            label="Energy Regen %"
+            value={a.energyRegen}
+            limits={STAT_LIMITS.energyRegen}
+            onChange={(energyRegen) => onAnswers({ ...a, energyRegen })}
+          />
+          {build.numbers?.weaponScores && (
+            <Choice
+              label="Main stat on the 4-cost echo"
+              value={gear.cost4}
+              options={[
+                ['CRIT Rate', 'CRIT Rate'],
+                ['CRIT DMG', 'CRIT DMG'],
+              ]}
+              onChange={(v) =>
+                onGear({ ...gear, cost4: v as GearAnswers['cost4'] })
+              }
+            />
+          )}
+          {gear.set && agreed.sets.length > 1 && (
+            <Choice
+              label="Which echo set?"
+              value={gear.wearing}
+              options={agreed.sets.map((s): [string, string] => [s, s])}
+              onChange={(wearing) => onGear({ ...gear, wearing })}
+            />
+          )}
+        </>
+      )}
 
       <p className="text-xs text-muted">
         Not sure? Check in the game, or on the{' '}

@@ -14,7 +14,7 @@ export const MAIN_LEVEL_TARGET = 90;
 /** 10 is the game's cap; 6 and 8 are our own pacing. */
 export const SKILL_STOPS = [6, 8, 10];
 
-export type Part = 'level' | 'weapon' | 'skills' | 'gear';
+export type Part = 'level' | 'weapon' | 'skills' | 'gear' | 'stats';
 
 export type Step =
   | { kind: 'ask'; part: 'level' | 'weapon' | 'spareWeapon' | 'set' | 'mains' }

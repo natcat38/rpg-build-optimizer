@@ -41,6 +41,14 @@ describe.each(builds)('build %s', (id, build) => {
     }
     expect(agree(build).skills.length).toBeGreaterThan(0);
   });
+
+  it('scores only listed weapons, the best one at 100', () => {
+    const scores = build.numbers?.weaponScores;
+    if (!scores) return;
+    const { weapons } = agree(build);
+    for (const w of Object.keys(scores)) expect(weapons).toContain(w);
+    expect(Math.max(...Object.values(scores))).toBe(100);
+  });
 });
 
 describe.each(TEAMS)('team $id', (team) => {

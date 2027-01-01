@@ -78,7 +78,48 @@ export const SETS = [
   'Rejuvenating Glow',
 ];
 
+/** Loose limits for a typed stat: they catch typos, not unusual builds. */
+export const STAT_LIMITS = {
+  critRate: [0, 150],
+  critDmg: [100, 600],
+  energyRegen: [50, 400],
+} satisfies Record<string, [number, number]>;
+
 const CRIT: Stat[] = ['CRIT Rate', 'CRIT DMG'];
+
+/**
+ * Energy Regen and weapon scores are Prydwen's, read on 2027-01-01 from the
+ * same character pages. The scores are its own damage calculation for the
+ * Unison team, at the weapon rank a player usually has (5-star 1, 4-star 5).
+ */
+const HSIN_WEAPONS = {
+  'Blooming Jadehaven': 100,
+  'Lethean Elegy': 83.74,
+  Stringmaster: 79.03,
+  'Whispers of Sirens': 77.83,
+  'Freeze Frame': 76.34,
+  'Luminous Hymn': 73.73,
+  'Forged Dwarf Star': 73.73,
+  'Cosmic Ripples': 69.57,
+  Augment: 69.2,
+  'Fusion Accretion': 62.71,
+  'Radiant Dawn': 62,
+  'Jinzhou Keeper': 60.45,
+};
+const SUOMING_WEAPONS = {
+  'Unspoken Rue': 100,
+  'Red Spring': 88.1,
+  'Emerald Sentence': 81.7,
+  'Azure Oath': 81.4,
+  'Everbright Polestar': 81.4,
+  Frostburn: 81.2,
+  'Blazing Brilliance': 81,
+  'Glint of Clouds': 80.6,
+  'Emerald of Genesis': 78.2,
+  'Feather Edge': 72.3,
+  Lumingloss: 69.4,
+  'Commando of Conviction': 68,
+};
 
 /** Both guides give Hsin and Suoming the same main stats. */
 const ELECTRO_DAMAGE: MainStats = {
@@ -93,6 +134,7 @@ export const BUILDS: Record<string, Build> = {
     id: 'hsin-unison',
     characterKey: 'hsin',
     label: 'Unison build',
+    numbers: { energy: 115, weaponScores: HSIN_WEAPONS },
     guides: [
       {
         source: prydwen('hsin', '3.8'),
@@ -141,6 +183,7 @@ export const BUILDS: Record<string, Build> = {
     id: 'suoming-unison',
     characterKey: 'suoming',
     label: 'Unison build',
+    numbers: { energy: 115, weaponScores: SUOMING_WEAPONS },
     guides: [
       {
         source: prydwen('suoming', '3.8'),
@@ -187,6 +230,8 @@ export const BUILDS: Record<string, Build> = {
   'the-shorekeeper': {
     id: 'the-shorekeeper',
     characterKey: 'the-shorekeeper',
+    // Mobalytics: 250 gives the full team buff.
+    numbers: { energy: 250 },
     guides: [
       {
         source: prydwen('the-shorekeeper', '3.7'),

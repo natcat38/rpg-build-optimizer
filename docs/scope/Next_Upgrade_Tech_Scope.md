@@ -1,6 +1,6 @@
 # Next Upgrade: Tech Scope (WuWa, phases 0 and 1)
 
-Status: **approved by the owner** (2027-01-01). Slices 1 to 5 are built; the owner tries the screen before Phase 1.
+Status: **approved by the owner** (2027-01-01). Slices 1 to 5b are built.
 Product scope: [Next_Upgrade_Product_Scope.md](Next_Upgrade_Product_Scope.md). The mock-up it came from was deleted in Slice 5.
 
 Covers the WuWa tab only. HSR, Genshin's new layout and phase 2 damage numbers each get their own tech scope once WuWa has shipped, so they can reuse what it teaches.
@@ -19,7 +19,14 @@ Sizes: S is one or two files, M is a few files with tests, L is mostly data entr
 | 4     | Nothing visible: answers that are saved  | `src/state/wuwaAccount.ts`                                | S    | 2     |
 | 5     | Use the whole screen for that team       | `src/wuwa/WuwaView.tsx` and parts                         | M    | 1 - 4 |
 
-**Stop here.** The owner fills in her real account and says whether the advice makes sense. Phase 1 starts only after that.
+**Done on 2027-01-01.** The owner's account passed every check, so the tab had nothing to say. That added Slice 5b.
+
+| Slice | What the owner can do after it                         | Main files                                      | Size | Needs |
+| ----- | ------------------------------------------------------ | ----------------------------------------------- | ---- | ----- |
+| 5b    | See which substat or weapon helps most, from her stats | `src/wuwa/gains.ts`, `src/wuwa/GainsList.tsx`   | M    | 5     |
+| 5c    | See which single echo to replace                       | needs each echo's substats: card image or typed | M    | 5b    |
+
+Slice 5b compares a character with themselves, so skill multipliers, enemy defence and resistance cancel out. What is left is average crit: `1 + rate x (damage - 1)`. It adds the echo set's Crit Rate and The Shorekeeper's buff, both at full uptime. Weapon scores are Prydwen's own calculation for this team. Not covered yet: ATK% and skill damage substats, which need the full stat page, and any check against a real in-game reading.
 
 **Phase 1: WuWa ready for every current team**
 

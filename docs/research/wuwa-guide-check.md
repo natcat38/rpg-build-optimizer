@@ -9,6 +9,21 @@ before its data merges.
   software and agents from reading the site, so the owner does the second check. Done on
   2027-01-01 from the owner's screenshots of all three pages: everything matches.
 
+## Numbers behind the damage estimate
+
+Read on 2027-01-01.
+
+| Number                                                    | Source                                                                                                                                                                                   |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Weapon scores, Hsin and Suoming                           | Prydwen character pages, first column (Unison). [wuwabuild](https://www.wuwabuild.com/resonators/hsin/build) repeats them, so it is not a second source                                  |
+| Energy Regen 115% (top of Prydwen's range for both), 250% | Prydwen; Mobalytics for The Shorekeeper                                                                                                                                                  |
+| Substat range: CRIT Rate 6.3 to 10.5, CRIT DMG 12.6 to 21 | [wuwa-tools](https://github.com/ahmdilhaam/wuwa-tools/blob/HEAD/src/lib/data/substats.ts) and [buffget](https://buffget.com/news/wuthering-waves-sub-stats-guide-12-crit-and-min-maxing) |
+| 4-cost main stat: CRIT Rate 22, CRIT DMG 44               | [Game8](https://game8.co/games/Wuthering-Waves/archives/456278) and [wuwa_calc](https://github.com/Riley31415/wuwa_calc/blob/HEAD/src/echoes/mainstats.ts)                               |
+| Heart of Sworn Vigil: 15% CRIT Rate                       | Set text on the official guide site                                                                                                                                                      |
+| The Shorekeeper: up to 12.5% CRIT Rate and 25% CRIT DMG   | [Kit text](https://www.wuwabuild.com/resonators/shorekeeper/kit): 0.01% per 0.2% and per 0.1% Energy Regen                                                                               |
+
+## Guides
+
 For a new character, open the page, look at its skills, weapons and echoes sections, and tick what
 matches.
 

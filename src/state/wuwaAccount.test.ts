@@ -31,18 +31,31 @@ describe('saved WuWa answers', () => {
           weapon: 'Red Spring', // a sword
           spareWeapon: 'none',
           skills: { forte: 11, intro: 7, dance: 3 },
+          critRate: 60.5,
+          critDmg: 9000,
+          energyRegen: '130',
         },
         nobody: { level: 80 },
         suoming: null,
       },
-      gear: { 'hsin-unison': { set: 'yes', mainStats: true }, gone: {} },
+      gear: {
+        'hsin-unison': {
+          set: 'yes',
+          mainStats: true,
+          wearing: 'Junk',
+          cost4: 'CRIT DMG',
+        },
+        gone: {},
+      },
       lastTeam: 'gone',
     });
     expect(back.characters).toEqual({
-      hsin: { spareWeapon: 'none', skills: { intro: 7 } },
+      hsin: { spareWeapon: 'none', skills: { intro: 7 }, critRate: 60.5 },
       suoming: { skills: {} },
     });
-    expect(back.gear).toEqual({ 'hsin-unison': { mainStats: true } });
+    expect(back.gear).toEqual({
+      'hsin-unison': { mainStats: true, cost4: 'CRIT DMG' },
+    });
     expect(back.lastTeam).toBeUndefined();
   });
 

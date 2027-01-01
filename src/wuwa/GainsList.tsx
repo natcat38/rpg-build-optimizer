@@ -1,0 +1,93 @@
+import { Disclosure } from '../components/ui/Disclosure';
+import { advise } from './gains';
+import type { Member } from './rank';
+import { about, echoLines, nameOf } from './words';
+
+/** What each upgrade is worth, per character. Hidden until someone's stats are
+ *  filled in. */
+export function GainsList({ members }: { members: Member[] }) {
+  const rows = members.flatMap((m) => {
+    const advice = advise(m, members);
+    return advice && advice.kind !== 'ask' ? [{ m, advice }] : [];
+  });
+  if (!rows.length) return null;
+  return (
+    <section aria-labelledby="wuwa-gains">
+      <h2
+        id="wuwa-gains"
+        className="mb-3 font-display text-xl font-bold text-paper"
+      >
+        What Each Upgrade Is Worth
+      </h2>
+      <ul className="grid gap-4 lg:grid-cols-3">
+        {rows.map(({ m, advice }) => (
+          <li key={m.characterKey} className="card p-4">
+            <h3 className="font-display text-lg font-bold text-paper">
+              {nameOf(m)}
+            </h3>
+            {advice.kind === 'support' ? (
+              <p className="mt-2 text-sm text-paper/85">
+                {advice.energy < advice.target
+                  ? `Look for Energy Regen: ${advice.energy}% now, and the full team buff needs ${advice.target}%.`
+                  : `Stop farming. ${advice.energy}% Energy Regen is past the ${advice.target}% the full team buff needs.`}
+              </p>
+            ) : (
+              <>
+                <h4 className="mt-2 text-sm font-semibold text-paper">
+                  Echoes
+                </h4>
+                <ul className="list-disc space-y-1 pl-5 text-sm text-paper/85">
+                  {echoLines(advice).map((l) => (
+                    <li key={l}>{l}</li>
+                  ))}
+                </ul>
+                {advice.weapons.length > 0 && (
+                  <>
+                    <h4 className="mt-3 text-sm font-semibold text-paper">
+                      Weapons better than {m.answers.weapon}
+                    </h4>
+                    <ul className="list-disc space-y-1 pl-5 text-sm text-paper/85">
+                      {advice.weapons
+                        .slice(-3)
+                        .reverse()
+                        .map(({ weapon, percent }) => (
+                          <li key={weapon}>
+                            {weapon}: {about(percent)} more damage
+                          </li>
+                        ))}
+                    </ul>
+                  </>
+                )}
+                {advice.buffUnknown && (
+                  <p className="mt-2 text-sm text-muted">
+                    Fill in your support's Energy Regen too. Their crit buff is
+                    not counted yet, and it can change this.
+                  </p>
+                )}
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      <Disclosure label="How we worked this out" size="md" className="mt-2">
+        <div className="max-w-prose space-y-2 text-sm text-paper/85">
+          <p>
+            These are estimates of each character's own damage, not the team's.
+            Nobody has checked them against a real fight yet.
+          </p>
+          <p>
+            Echo numbers use your crit stats, your echo set and The
+            Shorekeeper's crit buff, all active at once. A substat is counted at
+            the middle of its range: 8.4% CRIT Rate or 16.8% CRIT DMG. ATK% and
+            skill damage help too, but we have no number for them yet.
+          </p>
+          <p>
+            Weapon numbers compare Prydwen's damage scores for this team. They
+            assume a 5-star weapon at rank 1 and a 4-star at rank 5, so a
+            lower-rank 4-star gains more than shown.
+          </p>
+        </div>
+      </Disclosure>
+    </section>
+  );
+}

@@ -5,7 +5,7 @@ import type { Tone } from '../components/ui/tone';
 import type { Member, Part } from './rank';
 import { boxOf, nameOf, PART_NAME, type Status } from './words';
 
-const PARTS: Part[] = ['level', 'weapon', 'skills', 'gear'];
+const PARTS: Part[] = ['level', 'weapon', 'skills', 'gear', 'stats'];
 const LABEL: Record<Status, [Tone, string]> = {
   done: ['jade', '✓ Done'],
   change: ['warning', 'Change'],
@@ -13,7 +13,7 @@ const LABEL: Record<Status, [Tone, string]> = {
   none: ['muted', 'Nothing to do'],
 };
 
-/** One row per character: level, weapon, skills, gear. Tapping a box opens its
+/** One row per character: level, weapon, skills, gear, stats. Tapping a box opens its
  *  questions underneath. */
 export function Checklist({
   members,
@@ -46,9 +46,9 @@ export function Checklist({
               {m.build.label && `, ${m.build.label}`}
             </p>
             {m.owned ? (
-              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
                 {PARTS.map((part) => {
-                  const { status, lines } = boxOf(m, part);
+                  const { status, lines } = boxOf(m, part, members);
                   const isNow = now?.characterKey === key && now.part === part;
                   const [tone, label] = isNow
                     ? (['accent', 'Do this next'] as const)

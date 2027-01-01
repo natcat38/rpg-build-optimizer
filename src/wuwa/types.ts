@@ -54,6 +54,13 @@ export interface Build {
   /** Only when a character can be built more than one way. */
   label?: string;
   guides: [GuideBuild, GuideBuild];
+  /** Needed for the damage estimate. Without it, the build gets none. */
+  numbers?: {
+    /** Energy Regen to aim for. More than this is spare. */
+    energy: number;
+    /** Weapon -> damage, the best one being 100. Missing for a support. */
+    weaponScores?: Record<string, number>;
+  };
 }
 
 export interface Character {
@@ -89,10 +96,18 @@ export interface Answers {
   /** A weapon name, or 'none'. Only asked when `weapon` is 'other'. */
   spareWeapon?: string;
   skills: Partial<Record<SkillKey, number>>;
+  /** Percentages as the game's stats page shows them, out of a fight. */
+  critRate?: number;
+  critDmg?: number;
+  energyRegen?: number;
 }
 
 /** Saved per build, because two builds can need different gear. */
 export interface GearAnswers {
   set?: boolean;
   mainStats?: boolean;
+  /** Which set, asked only when two would pass. */
+  wearing?: string;
+  /** The 4-cost echo's main stat now. */
+  cost4?: 'CRIT Rate' | 'CRIT DMG';
 }

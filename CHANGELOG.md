@@ -10,7 +10,7 @@ Changes on `main` since the `v1.0.0` tag (#71–#119).
 
 ### Features
 
-- Wuthering Waves tab: pick a team, answer a short form, and get the one thing to do next, with the reason and links to both guides. It covers the Hsin Unison team for now and opens first. HSR says it is coming soon ([ADR-0029](docs/adr/0029-each-game-is-its-own-module.md)).
+- Wuthering Waves tab: pick a team, answer a short form, and get the one thing to do next, with the reason and links to both guides. It covers the Hsin Unison team for now and opens first. Once a team passes every check, your crit stats show which substat, main stat or weapon helps most. HSR says it is coming soon ([ADR-0029](docs/adr/0029-each-game-is-its-own-module.md)).
 - Plan now grades the currently-equipped build alongside the optimizer's best, so a
   player can see how much headroom their existing loadout has left (#89).
 

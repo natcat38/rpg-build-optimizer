@@ -2,7 +2,7 @@ import type { RefObject } from 'react';
 import { Disclosure } from '../components/ui/Disclosure';
 import { SourceLink } from '../components/ui/SourceLink';
 import type { Member, Step } from './rank';
-import { describe, nameOf, sourceAge } from './words';
+import { nameOf, sourceAge, type Words } from './words';
 
 const LINK =
   'rounded-sm text-flux-bright underline underline-offset-2 focus-ring';
@@ -11,18 +11,19 @@ const LINK =
  *  team. */
 export function NextStepCard({
   next,
+  words,
   cardRef,
   onDone,
   onFill,
   onUndo,
 }: {
   next: { member: Member; step: Step } | undefined;
+  words: Words | undefined;
   cardRef: RefObject<HTMLElement | null>;
   onDone: () => void;
   onFill: () => void;
   onUndo?: () => void;
 }) {
-  const words = next && describe(next.member, next.step);
   const kind = next?.step.kind;
   return (
     <section
@@ -32,7 +33,7 @@ export function NextStepCard({
       className="scroll-mt-4 rounded-2xl border border-accent/50 bg-accent/10 p-5 focus-ring sm:p-6"
     >
       <h2 id="wuwa-next" className="text-sm font-semibold text-accent-bright">
-        {kind === 'small' ? 'Nothing Urgent' : 'Do This Next'}
+        {kind === 'small' ? 'What Helps Most Now' : 'Do This Next'}
       </h2>
       <p className="mt-1 font-display text-2xl font-bold text-pretty text-paper sm:text-3xl">
         {words?.action ?? 'Tell us who you have on this team.'}
@@ -66,7 +67,7 @@ export function NextStepCard({
             <p>{words.why}</p>
             <p>
               We look at your main damage dealer first, then the rest of the
-              team. This is a rule of thumb, not a damage calculation.
+              team. That order is a rule of thumb, not a damage calculation.
             </p>
             <p>
               Guides for {nameOf(next.member)}:{' '}

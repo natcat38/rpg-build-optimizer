@@ -7,6 +7,8 @@ import { useWuwaAccount } from '../state/wuwaAccount';
 import { AnswerEditor } from './AnswerEditor';
 import { Checklist } from './Checklist';
 import { TEAMS } from './data';
+import { nextEcho } from './gains';
+import { GainsList } from './GainsList';
 import { NextStepCard } from './NextStepCard';
 import {
   applyStep,
@@ -17,7 +19,7 @@ import {
   type Part,
 } from './rank';
 import { TeamPicker } from './TeamPicker';
-import { describe, partOf } from './words';
+import { describe, describeEcho, partOf } from './words';
 
 export default function WuwaView() {
   const account = useWuwaAccount();
@@ -29,7 +31,13 @@ export default function WuwaView() {
 
   const team = TEAMS.find((t) => t.id === account.lastTeam);
   const members = team ? lineup(team, account) : [];
-  const next = nextStep(members);
+  const step = nextStep(members);
+  // Everything big is done: name the echo stat instead, once we know the stats.
+  const echo = step?.step.kind === 'small' ? nextEcho(members) : undefined;
+  const next = echo && step ? { ...step, member: echo.member } : step;
+  const words = echo
+    ? describeEcho(echo.member, echo.gain, echo.best)
+    : next && describe(next.member, next.step);
   const nextPart = next && partOf(next.step);
   const editing = members.find((m) => m.characterKey === open?.characterKey);
 
@@ -73,11 +81,12 @@ export default function WuwaView() {
         </header>
         {/* Always mounted, so a changed step is read out. */}
         <p role="status" className="sr-only">
-          {next && describe(next.member, next.step).action}
+          {words?.action}
         </p>
         {team && (
           <NextStepCard
             next={next}
+            words={words}
             cardRef={card}
             onDone={() => next && done(next)}
             onFill={() =>
@@ -101,6 +110,7 @@ export default function WuwaView() {
             setOpen(undefined);
           }}
         />
+        {team && <GainsList members={members} />}
         {team && (
           <section aria-labelledby="wuwa-list">
             <h2

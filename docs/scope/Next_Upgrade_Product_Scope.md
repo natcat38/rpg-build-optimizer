@@ -89,6 +89,18 @@ Take the first unmet step for each character, then rank the team's main damage d
 
 This is a rule of thumb, not a damage calculation, and the page says so. **Phase 1 cannot say how much stronger a battle pass weapon is than more farming.** Phase 2 answers that.
 
+### Advice from real stats (added 2027-01-01)
+
+The owner tried the tab on a well-built team. Every box said `Done`, so it had nothing left to say. Once a character passes every check, the tab now uses their real crit stats to say:
+
+- which substat to look for next, and about how much damage one more gives
+- whether the 4-cost main stat should change, given the weapon and set worn now
+- when a stat is wasted or there is spare Energy Regen to trade
+- how much better each listed weapon is than the one equipped
+- for a support, whether the team buff is already at its maximum
+
+These are estimates of one character's own damage and say so. They do not promise an endgame clear: rotation and enemies matter too.
+
 ### Missing data
 
 | Case                                 | Shown                                                   |
@@ -130,6 +142,12 @@ Settled after the owner tried the WuWa mock-up (2026-12-31):
 - Everyone goes to level 80. Only the main damage dealer goes on to 90, last of all
 - Prydwen and Mobalytics are the two guides, on trial for the first team: Hsin, Suoming and The Shorekeeper
 - The ranking order stays as written, including paid steps for the main damage dealer before teammates
+
+Settled after the owner tried the built tab (2027-01-01):
+
+- Damage estimates for the first team come before more teams. This brings part of phase 2 forward
+- An agent may read the owner's own character data from the official site in her browser when she asks. It picks out her stats and does not save the page. The app itself still does not read the site
+- Build advice must fit the weapon and stats she has, not only the ideal build
 
 Defaults chosen for her, open to change:
 

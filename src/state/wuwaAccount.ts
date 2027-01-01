@@ -1,7 +1,14 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { safeStorage } from './safeStorage';
-import { BUILDS, CHARACTERS, TEAMS, WEAPONS } from '../wuwa/data';
+import {
+  BUILDS,
+  CHARACTERS,
+  SETS,
+  STAT_LIMITS,
+  TEAMS,
+  WEAPONS,
+} from '../wuwa/data';
 import type { Answers, GearAnswers, SkillKey } from '../wuwa/types';
 
 interface Saved {
@@ -21,6 +28,7 @@ interface WuwaAccount extends Saved {
   restore: (saved: Pick<Saved, 'characters' | 'gear'>) => void;
 }
 
+const CRIT = ['CRIT Rate', 'CRIT DMG'] as const;
 const SKILLS: SkillKey[] = ['basic', 'skill', 'forte', 'liberation', 'intro'];
 
 const object = (v: unknown): Record<string, unknown> =>
@@ -30,6 +38,9 @@ const whole = (v: unknown, max: number) =>
   Number.isInteger(v) && (v as number) >= 1 && (v as number) <= max
     ? (v as number)
     : undefined;
+/** Loose limits: they catch junk, not unusual builds. */
+const percent = (v: unknown, min: number, max: number) =>
+  typeof v === 'number' && v >= min && v <= max ? v : undefined;
 const bool = (v: unknown) => (typeof v === 'boolean' ? v : undefined);
 
 /** Saved data is untrusted: an answer that no longer fits goes back to blank,
@@ -53,6 +64,9 @@ function readAnswers(key: string, v: unknown): Answers {
         return level ? [[k, level]] : [];
       }),
     ),
+    critRate: percent(a.critRate, ...STAT_LIMITS.critRate),
+    critDmg: percent(a.critDmg, ...STAT_LIMITS.critDmg),
+    energyRegen: percent(a.energyRegen, ...STAT_LIMITS.energyRegen),
   };
 }
 
@@ -97,7 +111,15 @@ export const useWuwaAccount = create<WuwaAccount>()(
               .filter(([id]) => has(BUILDS, id))
               .map(([id, v]) => {
                 const g = object(v);
-                return [id, { set: bool(g.set), mainStats: bool(g.mainStats) }];
+                return [
+                  id,
+                  {
+                    set: bool(g.set),
+                    mainStats: bool(g.mainStats),
+                    wearing: SETS.find((s) => s === g.wearing),
+                    cost4: CRIT.find((s) => s === g.cost4),
+                  },
+                ];
               }),
           ),
           lastTeam: TEAMS.find((t) => t.id === p.lastTeam)?.id,
