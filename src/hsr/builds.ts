@@ -44,6 +44,16 @@ const eneba = (slug: string, updatedOn: string): Source => ({
   updatedOn,
 });
 
+/** Read a day after the others. */
+const hsrBuildNew = (slug: string): Source => ({
+  ...hsrBuild(slug, '2027-01-01'),
+  checkedOn: '2027-01-02',
+});
+const icyVeinsNew = (slug: string, updatedOn: string): Source => ({
+  ...icyVeins(slug, updatedOn),
+  checkedOn: '2027-01-02',
+});
+
 const build = (
   id: string,
   guides: [GuideBuild, GuideBuild],
@@ -2053,6 +2063,114 @@ export const LIST: Build[] = [
       },
       speed: { min: 134, text: '134 to 160' },
       subStats: ['Speed', 'Effect Hit Rate', 'CRIT Rate', 'CRIT DMG', 'ATK%'],
+    },
+  ]),
+  /* ---------- Ellen team, new in 4.8 ---------- */
+  build('ellen', [
+    {
+      source: hsrBuildNew('ellen'),
+      lightCones: [
+        'No Shifts on Rainy Days',
+        'On the Fall of an Aeon',
+        'Brighter Than the Sun',
+        'Thus Burns the Dawn',
+        'I Am As You Behold',
+      ],
+      topSkills: ['basic', 'skill', 'ultimate'],
+      relicSets: [
+        'The Edacious Heretic',
+        'Genius of Brilliant Stars',
+        'Eagle of Twilight Line',
+      ],
+      ornamentSets: ['Rutilant Arena', 'The Wondrous BananAmusement Park'],
+      mainStats: {
+        body: ['CRIT Rate'],
+        feet: ['ATK%', 'Speed'],
+        sphere: ['Ice DMG', 'ATK%'],
+        rope: ['ATK%', 'Energy Regen'],
+      },
+      speed: { text: 'little Speed needed, because Astra Yao speeds her up' },
+      subStats: ['CRIT Rate', 'CRIT DMG', 'ATK%', 'Speed'],
+    },
+    {
+      source: icyVeinsNew('ellen', '2026-12-23'),
+      lightCones: [
+        'No Shifts on Rainy Days',
+        'Thus Burns the Dawn',
+        'On the Fall of an Aeon',
+        'I Am As You Behold',
+        'A Secret Vow',
+        'Brighter Than the Sun',
+      ],
+      topSkills: ['basic', 'talent', 'ultimate'],
+      relicSets: ['The Edacious Heretic'],
+      ornamentSets: [
+        'Rutilant Arena',
+        'City of Converging Stars',
+        'Cosmic Life Sciences Institute',
+      ],
+      mainStats: {
+        body: ['CRIT Rate'],
+        feet: ['ATK%'],
+        sphere: ['Ice DMG'],
+        rope: ['Energy Regen', 'ATK%'],
+      },
+      speed: {},
+      subStats: ['CRIT Rate', 'CRIT DMG', 'Speed', 'ATK%'],
+    },
+  ]),
+  build('astra-yao', [
+    {
+      source: hsrBuildNew('astra-yao'),
+      lightCones: [
+        'Shine Bright Like Her',
+        'Flowing Nightglow',
+        'Dance! Dance! Dance!',
+        'Meshing Cogs',
+        'Epoch Etched in Golden Blood',
+      ],
+      topSkills: ['skill', 'ultimate', 'talent'],
+      relicSets: [
+        'The Edacious Heretic',
+        'Genius of Brilliant Stars',
+        'Eagle of Twilight Line',
+      ],
+      ornamentSets: ['Sprightly Vonwacq', 'Lushaka, the Sunken Seas'],
+      mainStats: {
+        body: ['ATK%'],
+        feet: ['Speed'],
+        sphere: ['ATK%'],
+        rope: ['Energy Regen'],
+      },
+      speed: {},
+      subStats: ['Speed', 'CRIT Rate', 'ATK%', 'CRIT DMG'],
+    },
+    {
+      source: icyVeinsNew('astra-yao', '2026-12-22'),
+      lightCones: [
+        'Shine Bright Like Her',
+        'Dance! Dance! Dance!',
+        'Flowing Nightglow',
+        'Meshing Cogs',
+        'The Forever Victual',
+        'Carve the Moon, Weave the Clouds',
+        'If Time Were a Flower',
+      ],
+      topSkills: ['skill', 'ultimate', 'talent'],
+      relicSets: ['The Edacious Heretic'],
+      ornamentSets: [
+        'Sprightly Vonwacq',
+        'Lushaka, the Sunken Seas',
+        'Rutilant Arena',
+      ],
+      mainStats: {
+        body: ['ATK%'],
+        feet: ['Speed'],
+        sphere: ['ATK%'],
+        rope: ['Energy Regen'],
+      },
+      speed: { min: 160 },
+      subStats: ['Speed', 'CRIT Rate', 'ATK%', 'CRIT DMG'],
     },
   ]),
 ];

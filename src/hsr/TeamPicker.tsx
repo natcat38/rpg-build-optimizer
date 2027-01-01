@@ -9,11 +9,15 @@ import { and, longDate, nameOf } from './words';
 
 const MODE_KEYS = Object.keys(MODES) as ModeKey[];
 
-/** Most used first. */
-const teamsIn = (mode: ModeKey) =>
-  TEAMS.filter((t) => t.usage[mode]).sort(
+const NEW_TEAMS = TEAMS.filter((t) => t.source);
+
+/** Most used first, then the ones too new to be counted. */
+const teamsIn = (mode: ModeKey) => [
+  ...TEAMS.filter((t) => t.usage[mode]).sort(
     (a, b) => b.usage[mode]! - a.usage[mode]!,
-  );
+  ),
+  ...NEW_TEAMS,
+];
 
 function TeamList({
   account,
@@ -25,7 +29,7 @@ function TeamList({
   onPick: (id: string) => void;
 }) {
   const [modeKey, setModeKey] = useState<ModeKey>(
-    MODE_KEYS.find((k) => !selected || selected.usage[k])!,
+    MODE_KEYS.find((k) => selected?.usage[k]) ?? MODE_KEYS[0],
   );
   const mode = MODES[modeKey];
   return (
@@ -89,7 +93,9 @@ function TeamList({
                   {members.map(nameOf).join(', ')}
                 </span>
                 <span className="mt-1 block text-sm text-muted">
-                  Used by {team.usage[modeKey]}% of players
+                  {team.usage[modeKey]
+                    ? `Used by ${team.usage[modeKey]}% of players`
+                    : `New, so no player count yet. From ${team.source!.name}`}
                 </span>
                 {missing.length < members.length && (
                   <span className="mt-1 block text-sm text-paper/85">

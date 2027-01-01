@@ -15,7 +15,12 @@ v1.0.0 completed one full cycle (see `CHANGELOG.md`). The boxes below are for th
 - [x] 2 · Plan — [WuWa tech scope](docs/scope/Next_Upgrade_Tech_Scope.md) approved 2027-01-01
       Exit: numbered vertical slices exist and the user approves. Skills: superpowers:writing-plans, to-issues, hallmark (design direction).
 - [ ] 3 · Build — WuWa slices 1 to 8: 1 to 5b, 6 and 7 merged (#181), 5d built. HSR slices 1 to 9 and the mode plans built
-      Exit: all slices to the cut line done, CI green. Skills: tdd, ponytail.
+  - [ ] WuWa Tower of Adversity plan: the third WuWa mode, still missing. Its rotation ends 2027-01-04, so build it from Game8's next one
+  - [x] HSR Ellen and Astra Yao
+  - [ ] HSR characters the current guides name and we lack: Imbibitor Lunae, Phainon, Mydei, Cerydra, Luocha, Aventurine Waveflair, Trailblazer (Remembrance), Tingyun, Asta, Jiaoqiu, Pela, Gallagher, Natasha, Yukong, Hanya. Then the other 44
+  - [ ] WuWa second choices: Mortefi, Lupa, Sanhua, Buling, Verina, Lily, Cantarella, Roccia, Rebecca. Then everyone else
+  - [ ] Genshin: Imaginarium Theater and Stygian Onslaught plans, and new characters, after the owner's fresh export (separate session)
+        Exit: all slices to the cut line done, CI green. Skills: tdd, ponytail.
 - [ ] 4 · Verify — the real thing works end to end
       Exit: no known broken flows. Skills: run, webapp-testing, diagnose.
 - [ ] 5 · Review — findings addressed or waived

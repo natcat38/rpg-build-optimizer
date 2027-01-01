@@ -145,6 +145,16 @@ describe('HSR tab', () => {
     );
   });
 
+  it('lists a team too new for player counts, also once it is picked', async () => {
+    render(<HsrView />);
+    await click(/^Ellen with Hyacine.*New, so no player count yet/);
+    expect(useHsrAccount.getState().lastTeam).toBe('ellen-hyacine');
+    await userEvent.click(screen.getByText('Change Team'));
+    expect(
+      screen.getByRole('button', { name: /^Ellen with Hyacine/ }),
+    ).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('plans a mode, says what is missing, and opens the team', async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-02T12:00') });
     useHsrAccount.setState({

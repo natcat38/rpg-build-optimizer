@@ -11,7 +11,8 @@ same way before its data merges.
   them up in the same pages. First 12: 194 names and dates, no mismatch. Other 23 and the 25 teams:
   990 names, dates, main stats, skill orders, light cone Paths, line-ups and usage rates. Two were
   flagged and neither is wrong: a mislabelled heading (Ashveil, below), and a ">=" the script misread.
-- **Checked by eye only:** Eneba's stats and skills, the small stats, and where light cones come from.
+- **Ellen and Astra Yao** were added on 2027-01-02, from HSR Build and Icy Veins, read in a browser.
+- **Checked by eye only:** Ellen and Astra Yao, Eneba's stats and skills, the small stats, and where light cones come from.
 - **Not checked:** the pages themselves against the live game.
 
 HSR Build says its builds are Prydwen's guide, reworded. Its pages and Icy Veins are two opinions.
@@ -97,4 +98,6 @@ was the site's own, and only builds where that is also one of our teams were rea
 | Trailblazer (Elation)                          | Diviner of Distant Reach, which does not stack with Yao Guang's                                  | Counts, with a note to prefer Eagle of Twilight Line               |
 | Ashveil                                        | Icy Veins heads two entries "Duran", and the first describes City of Converging Stars            | Typed in as City of Converging Stars                               |
 | Rin Tohsaka, Gilgamesh                         | Icy Veins says "City of Myriad Forms" and describes City of Converging Stars                     | Treated as one set                                                 |
+| Astra Yao                                      | 100% CRIT Rate (Icy Veins), 50% because a trace adds the rest (HSR Build)                        | Target 100, marked as during a fight                               |
+| Ellen                                          | Talent or Skill in the top three skills                                                          | Only Basic ATK and Ultimate count, which both name                 |
 | Evanescia                                      | Icy Veins also lists See You at the World's End!                                                 | Left out: it needs Aha on the team                                 |
