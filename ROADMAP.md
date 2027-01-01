@@ -20,7 +20,9 @@ v1.0.0 completed one full cycle (see `CHANGELOG.md`). The boxes below are for th
   - [x] HSR characters the mode guides name: Imbibitor Lunae, Phainon, Mydei, Cerydra, Luocha, Aventurine Waveflair, Trailblazer (Remembrance), Asta, Jiaoqiu, Gallagher, Natasha, Yukong, Hanya
   - [ ] HSR Tingyun and Pela: no second guide we may use yet (Icy Veins has none)
   - [x] HSR leads and partners for more teams: The Herta, Anaxa, Aglaea, Cipher, Robin, Aventurine, Feixiao, Topaz & Numby
-  - [ ] The other 36 HSR characters. Read one page at a time in Chrome, build facts only, with credit (owner's decision, 2027-01-02)
+  - [x] HSR damage dealers and partners: Jade, Jing Yuan, Boothill, Rappa, Dr. Ratio, Herta, Seele, Silver Wolf, Fu Xuan, Argenti, March 7th (The Hunt), Moze
+  - [ ] HSR Jingliu, Blade, Yunli and Serval: Icy Veins has no build guide for them, so no second guide yet
+  - [ ] The other 20 HSR characters. Read one page at a time in Chrome, build facts only, with credit (owner's decision, 2027-01-02)
   - [x] WuWa second choices: Mortefi, Lupa, Sanhua, Buling, Verina, Lily, Cantarella, Roccia, Rebecca
   - [ ] The other WuWa characters. Read one page at a time in Chrome, build facts only, with credit (owner's decision, 2027-01-02)
   - [ ] Genshin: Imaginarium Theater and Stygian Onslaught plans, and new characters, after the owner's fresh export (separate session)

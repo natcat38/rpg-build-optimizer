@@ -21,7 +21,9 @@ same way before its data merges.
   2027-01-02, from HSR Build and Icy Veins, read one page at a time in Chrome. The HSR Build light
   cones, sets and scores were compared with the page text by the agent, without a script. The Icy Veins
   pages for Aglaea, Cipher, Aventurine and Feixiao are from June 2025, and Anaxa's from October 2025.
-- **Left out:** Tingyun and Pela. Icy Veins has no build guide for them, and Game8's terms bar passing
+- **12 damage dealers and partners** (Jade, Jing Yuan, Boothill, Rappa, Dr. Ratio, Herta, Seele, Silver Wolf, Fu Xuan, Argenti, March 7th (The Hunt), Moze) were added
+  the same day, in the same way.
+- **Left out:** Tingyun, Pela, Jingliu, Blade, Yunli and Serval. Icy Veins has no build guide for them, and Game8's terms bar passing
   on its content.
 - **Checked by eye only:** the other guide and the stats of those 13, Ellen and Astra Yao, Eneba's stats and skills, the small stats, and where light cones come from.
 - **Not checked:** the pages themselves against the live game.
@@ -128,3 +130,12 @@ was the site's own, and only builds where that is also one of our teams were rea
 | Robin                                          | Two ATK sets (Icy Veins) or a full Musketeer of Wild Wheat (HSR Build)                                                                  | Asks for a full set and says the mix also counts                                  |
 | Robin                                          | Neither guide gives a stat table                                                                                                        | No target, the stats to look for shown in words                                   |
 | Feixiao                                        | Icy Veins also lists Wavestrider Captain, and scores Swordplay 98 to 101                                                                | Set left out: it needs Sunday or the like. No Icy Veins score for that light cone |
+| Jade                                           | Poet of Mourning Collapse first (HSR Build), The Ashblazing Grand Duke first (Icy Veins)                                                | Both first choices count as right                                                 |
+| Boothill                                       | Any body main stat (HSR Build), HP% or DEF% (Icy Veins)                                                                                 | HP% or DEF%, which fits both                                                      |
+| Boothill                                       | Talia first (HSR Build), Forge of the Kalpagni Lantern first with The Dahlia (Icy Veins)                                                | Both count, with a note on when to wear which                                     |
+| Silver Wolf                                    | Icy Veins names Effect Hit Rate for the rope, which a rope cannot have                                                                  | Any rope counts, with a note that HSR Build picks Energy Regen                    |
+| Silver Wolf                                    | Icy Veins puts Effect Hit Rate first without a number, HSR Build says 50% to 67%                                                        | Target 50%, and no more after 67%                                                 |
+| Fu Xuan                                        | Speed 121 and 134 (HSR Build), 134+ (Icy Veins)                                                                                         | Target 121                                                                        |
+| March 7th (The Hunt)                           | HSR Build also lists two light cones, a relic set and an ornament for Break Effect                                                      | Left out (our reading): both guides build her for CRIT                            |
+| Herta, Moze                                    | HSR Build's order does not follow its own damage scores                                                                                 | No scores shown                                                                   |
+| Moze                                           | Icy Veins gives two scores per light cone, for the team and for him alone                                                               | No scores shown                                                                   |
