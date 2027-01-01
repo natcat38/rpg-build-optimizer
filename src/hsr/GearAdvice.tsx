@@ -62,11 +62,9 @@ export function GearAdvice({ members }: { members: Member[] }) {
             missing has to come from relics.
           </p>
           <p>
-            Damage from relics is an estimate. It only looks at CRIT Rate and
-            CRIT DMG on the character page, for that character alone. Bonuses
-            gained during a fight are not counted, and some characters gain a
-            lot of CRIT Rate there. A small stat is counted at its average size:
-            2.9% CRIT Rate or 5.8% CRIT DMG.
+            We don't say how much damage a relic stat adds. Our estimate didn't
+            match a simulation, because teammates raise crit a lot during a
+            fight. So we follow the guide's targets, in its order.
           </p>
           <p>
             Light cone numbers come from HSR Build and Icy Veins, each worked

@@ -32,10 +32,46 @@ Typed into `src/hsr/targets.ts` from the same pages, read 2027-01-01.
   worked out in the guide's own test team.
 - **Check:** a throwaway script looked up all 254 numbers in the saved pages, each score against its
   own light cone. All 254 match, one of them by eye.
-- **Relic stat sizes** (average small stat 2.916% CRIT Rate or 5.832% CRIT DMG; main stats 32.4%,
-  64.8%, Effect Hit Rate 43.2%, Break Effect 64.8%):
+- **Main stat sizes** (Effect Hit Rate 43.2%, Break Effect 64.8%):
   [fribbels' HSR optimizer](https://github.com/fribbels/hsr-optimizer), source files read 2027-01-01.
 - **Not checked:** the advice against real fights.
+
+## Compared with a simulation
+
+On 2027-01-01 our relic percentages were compared with the
+[fribbels optimizer](https://fribbels.github.io/hsr-optimizer#benchmarks), which adds up a fixed
+fight for the whole team. **None of the ten builds passed, so the app shows no percentage for relics.**
+
+We used average crit from the character page. The limits were set before comparing: 0.5 points for
+one small stat, 3 points for changing the crit body piece. Each build had its best light cone, one
+copy, at 120 Speed (Castorice 95), and was read at the site's 100% and 200% relic quality. The team
+was the site's own, and only builds where that is also one of our teams were read.
+
+| Build              | Page crit    | In the fight  | Better small stat: ours | Simulation |
+| ------------------ | ------------ | ------------- | ----------------------- | ---------- |
+| Archer             | 80.2 / 141.1 | 80.2 / 436.1  | CRIT DMG                | CRIT Rate  |
+| Himeko Nova        | 93.2 / 136.9 | 93.2 / 248.9  | CRIT DMG                | CRIT Rate  |
+| Saber              | 80.7 / 164.2 | 100.7 / 390.2 | CRIT Rate               | CRIT DMG   |
+| Cyrene             | 50.5 / 166.8 | 100.5 / 305.4 | CRIT Rate               | CRIT DMG   |
+| Evanescia          | 71.6 / 221.6 | 101.6 / 293.6 | CRIT Rate               | CRIT DMG   |
+| Silver Wolf LV.999 | 62.1 / 197.3 | 100.1 / 317.3 | CRIT Rate               | CRIT DMG   |
+| Evernight          | 65.3 / 164.3 | 100.3 / 377.9 | CRIT Rate               | CRIT DMG   |
+| Aha                | 88.2 / 291.2 | 100.2 / 359.2 | CRIT Rate               | CRIT DMG   |
+| Yao Guang          | 89.3 / 142.8 | 99.3 / 292.8  | CRIT DMG                | CRIT DMG   |
+| Castorice          | 98.6 / 130.6 | 98.6 / 243.6  | CRIT DMG                | CRIT DMG   |
+
+- **Why:** the team, light cone and relic sets add crit during a fight, and the page does not show it.
+- **Body piece:** for Archer, CRIT DMG in place of CRIT Rate was 2% worse by our sum and 12% worse
+  in the simulation.
+- **What the app does now:** it follows the guide's targets, in the guide's order. Once they are met
+  it stops asking for CRIT Rate, unless the guide gives a higher top.
+- **Where the guide still differs:** Silver Wolf LV.999, Evernight and Aha reach 100% in the fight
+  with less than the guide's target. Another team or light cone can add less, so the target stays.
+  For Castorice at 78.4 / 159.2 the guide puts CRIT DMG first and the simulation CRIT Rate.
+- **How the small stat was worked out:** average crit again, from the simulation's own stats in the
+  fight. Only the body piece compares simulated damage directly.
+- **Not compared:** the other ten builds with crit targets, and the light cone scores. The site says
+  its damage must not be used to compare light cones.
 
 ## Where we had to choose
 

@@ -18,6 +18,7 @@ Changes on `main` since the `v1.0.0` tag (#71–#119).
 
 ### Fixed
 
+- HSR relic advice no longer shows damage percentages or suggests a crit body piece from them. Compared with a team simulation, the estimate failed for all ten builds tried and often named the wrong small stat, because teammates raise crit during a fight. Advice now follows the guide's stat targets in order.
 - WuWa estimates are compared with a team simulation on every test run, and show a percentage only where the two agree. Crit bonuses for Luuk Herssen and Lynae that came from one unreliable site are gone; Luuk's best substat was wrong because of it.
 - A set's elemental DMG bonus no longer counts for a character of another element, so Crimson Witch stops boosting Hydro characters ([ADR-0028](docs/adr/0028-element-aware-set-bonuses.md)).
 - Damage numbers checked against outside sources, which changes some recommended builds. Every character now has the base 5% CRIT Rate and 50% CRIT DMG (102 were missing CRIT Rate, 99 CRIT DMG). Thirteen talent hits across Yelan, Xiao, Wanderer, Clorinde, Keqing, Tartaglia and Wriothesley had the wrong multiplier or attack type. Desert Pavilion Chronicle's Charged Attack bonus was doubled. 4★ artifact main stats were too low (saved gear is corrected when the app loads), Adventurer's 2-piece gave 1 HP instead of 1,000, and 1★/2★ weapons added nothing at levels 80 and 90. `npm run damage:check` now runs in CI ([ADR-0027](docs/adr/0027-damage-numbers-need-outside-evidence.md)).
