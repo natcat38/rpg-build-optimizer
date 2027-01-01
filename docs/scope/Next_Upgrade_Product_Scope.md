@@ -51,7 +51,7 @@ Instead, she fills in a short form for the characters on the chosen team, with a
 The owner cannot be expected to spot a bad recommendation, so the app has to.
 
 1. **Every fact has a source, a date and a version.** No source, not shown. The one exception is pacing the app chooses itself, such as skill stops, which is labelled as our own rule of thumb.
-2. **Two sources for each build.** Two independent guides are compared, with a link to the official page. If they disagree, the app shows `Guides disagree` with both, and does not pick silently.
+2. **Two sources where we can get them.** A character with one guide is marked `One guide`. With two, the independent guides are compared, with a link to the official page. If they disagree, the app shows `Guides disagree` with both, and does not pick silently.
 3. **Evidence is labelled:** `Used by players` with the sample size, or `Expert opinion`.
 4. **Automatic checks block bad data.** Characters, weapons and sets must exist. The weapon must fit the character. Set pieces must add up. Skill targets cannot exceed the cap. Teams must have the right number of different characters.
 5. **Old data expires.** When a season or version ends, its teams are marked out of date and stop being recommended.
@@ -141,6 +141,7 @@ Settled after the owner tried the WuWa mock-up (2026-12-31):
 - A wrong gear set and its main stats are one step. Main stats are a step of their own only when the set is already right
 - Everyone goes to level 80. Only the main damage dealer goes on to 90, last of all
 - Prydwen and Mobalytics are the two guides, on trial for the first team: Hsin, Suoming and The Shorekeeper
+- Characters added after that use Prydwen alone, marked `One guide` (2027-01-01)
 - The ranking order stays as written, including paid steps for the main damage dealer before teammates
 
 Settled after the owner tried the built tab (2027-01-01):

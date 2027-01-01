@@ -1,10 +1,10 @@
-/** Compares a build's two guides and keeps only what they agree on. */
+/** Compares a build's guides and keeps only what they agree on. */
 import type { Build, MainStats, SkillKey, Stat } from './types';
 
 export interface Agreed {
   /** Every weapon either guide lists, the ones on both lists first. */
   weapons: string[];
-  /** Skills both guides put in their top three. */
+  /** Skills every guide puts in their top three. */
   skills: SkillKey[];
   /** True when a guide's top skill is missing from an equally long list. */
   skillsDiffer: boolean;
@@ -17,7 +17,8 @@ export interface Agreed {
 
 const shared = <T>(a: T[], b: T[]) => a.filter((x) => b.includes(x));
 
-export function agree({ guides: [a, b] }: Build): Agreed {
+/** With one guide there is nothing to compare: it agrees with itself. */
+export function agree({ guides: [a, b = a] }: Build): Agreed {
   const weapons = shared(a.weapons, b.weapons);
   const skills = shared(a.topSkills, b.topSkills);
   const main = (slot: keyof MainStats) =>

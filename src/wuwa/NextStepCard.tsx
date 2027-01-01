@@ -25,6 +25,7 @@ export function NextStepCard({
   onUndo?: () => void;
 }) {
   const kind = next?.step.kind;
+  const guides = next?.member.build.guides.filter((g) => g !== undefined) ?? [];
   return (
     <section
       ref={cardRef}
@@ -70,8 +71,9 @@ export function NextStepCard({
               team. That order is a rule of thumb, not a damage calculation.
             </p>
             <p>
-              Guides for {nameOf(next.member)}:{' '}
-              {next.member.build.guides.map(({ source }, i) => (
+              {guides.length > 1 ? 'Guides' : 'The only guide we have'} for{' '}
+              {nameOf(next.member)}:{' '}
+              {guides.map(({ source }, i) => (
                 <span key={source.url}>
                   {i > 0 && ' and '}
                   <SourceLink href={source.url} className={LINK}>

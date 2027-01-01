@@ -9,13 +9,22 @@ export type Stat =
   | 'HP%'
   | 'Energy Regen'
   | 'Healing Bonus'
+  | 'DEF%'
+  | 'ATK'
+  | 'HP'
+  | 'DEF'
+  | 'Aero DMG'
   | 'Electro DMG'
+  | 'Fusion DMG'
+  | 'Glacio DMG'
+  | 'Havoc DMG'
   | 'Spectro DMG'
   | 'Basic Attack DMG'
+  | 'Heavy Attack DMG'
   | 'Resonance Skill DMG'
   | 'Resonance Liberation DMG';
 
-export type WeaponType = 'rectifier' | 'sword';
+export type WeaponType = 'broadblade' | 'rectifier' | 'sword';
 
 export interface Source {
   name: string;
@@ -48,18 +57,28 @@ export interface GuideBuild {
   subStats: Stat[];
 }
 
+/** CRIT Rate and CRIT DMG added in a fight, as percentages. */
+export type CritBonus = [rate: number, dmg: number];
+
 export interface Build {
   id: string;
   characterKey: string;
   /** Only when a character can be built more than one way. */
   label?: string;
-  guides: [GuideBuild, GuideBuild];
+  /** One or two. With one, the app says so. */
+  guides: [GuideBuild, GuideBuild?];
+  /** Why this set, when the character's usual one is wrong for this team. */
+  setNote?: string;
   /** Needed for the damage estimate. Without it, the build gets none. */
   numbers?: {
     /** Energy Regen to aim for. More than this is spare. */
     energy: number;
     /** Weapon -> damage, the best one being 100. Missing for a support. */
     weaponScores?: Record<string, number>;
+    /** What a set gives this character. The game's stats page leaves it out. */
+    setCrit?: Record<string, CritBonus>;
+    /** The same, from the character's own kit, without Resonance Chain. */
+    ownCrit?: CritBonus;
   };
 }
 

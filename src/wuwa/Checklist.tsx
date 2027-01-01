@@ -44,6 +44,8 @@ export function Checklist({
             <p className="text-sm text-muted">
               {m.main ? 'Main damage dealer' : 'Teammate'}
               {m.build.label && `, ${m.build.label}`}
+              {!m.build.guides[1] &&
+                `. One guide: ${m.build.guides[0].source.name}`}
             </p>
             {m.owned ? (
               <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">

@@ -79,7 +79,7 @@ Each build keeps both guides' answers, side by side. Nothing is merged by hand.
 | Gear set            | They share at least one recommended set | No gear step is given. The box shows `Guides disagree` with both                                                                                                                                    |
 | Main stat, per cost | They share at least one stat            | That cost shows `Guides disagree`. The other costs still count                                                                                                                                      |
 
-A character with fewer than two guides gets `No build data for this character yet.` and is left out of the ranking.
+A character with one guide is used as it is and marked `One guide: Prydwen`. A character with none gets `No build data for this character yet.` and is left out of the ranking.
 
 ### 2.3 Data shapes
 
@@ -107,7 +107,7 @@ interface Build {
   id: string; // 'mornye-healing'
   characterKey: string;
   label?: string; // 'healing build', only when a character has several
-  guides: [GuideBuild, GuideBuild]; // always two
+  guides: [GuideBuild, GuideBuild?]; // one is marked on screen
 }
 
 interface Team {
@@ -137,6 +137,8 @@ Weapons carry `type` and, where it applies, `buyable: 'battle-pass' | 'craft'` w
 ⚠️ [Mobalytics' terms](https://mobalytics.gg/terms/) allow personal, non-commercial use and bar reading the site with software, agents or crawlers other than ordinary web browsers. So **a person reads Mobalytics pages, not an agent**. No terms page was found on Prydwen. If this is too much work past Phase 0, pick another second guide before Slice 6.
 
 **Q2. Skill stops: yes.** 6 and 8 are the app's own pacing and are labelled so. 10 is the [game's cap](https://game8.co/games/Wuthering-Waves/archives/455396).
+
+**Update, 2027-01-01.** New characters use Prydwen alone. Mobalytics needs a person to read it, and the owner should not have to. The other sites we checked copy Prydwen, block software, or rank skills for another role. The first three characters keep both guides.
 
 - Level target (owner, 2027-01-01): 80 for everyone, then 90 for the main damage dealer only, once nobody on the team has another step. 80 is our own rule of thumb and is labelled so.
 
@@ -283,7 +285,11 @@ Leave out: the sample account and the `placeholder target` labels. A first visit
 **Files:** `src/wuwa/data/` · **Size:** L
 
 - Teams from Prydwen's top two groups (T0 and T0.5), for Tower of Adversity and Whimpering Wastes. Teams the owner can field go first.
-- Work in batches of three or four characters, one pull request each, with the second-reader check from 2.3 every time.
+- Work in batches, with the second read from 2.3 every time.
+- [x] Batch 1 (2027-01-01): the Hiyuki, Yangyang: Xuanling and Qingxiao teams, eight characters.
+- [ ] Batch 2: Jingran (with Iuno), and the T0.5 teams: Aemeath (two), Hsin Flare, Luuk Herssen, Sigrika, Suoming.
+- [ ] Batch 3: other options per slot, and the Whimpering Wastes list.
+- A build can carry `setNote`, when a character's usual set is wrong for this team. Denia and Chisa have one.
 
 ## Slice 7: Expiry and characters with two builds
 

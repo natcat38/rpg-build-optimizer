@@ -28,8 +28,8 @@ export function GainsList({ members }: { members: Member[] }) {
             {advice.kind === 'support' ? (
               <p className="mt-2 text-sm text-paper/85">
                 {advice.energy < advice.target
-                  ? `Look for Energy Regen: ${advice.energy}% now, and the full team buff needs ${advice.target}%.`
-                  : `Stop farming. ${advice.energy}% Energy Regen is past the ${advice.target}% the full team buff needs.`}
+                  ? `Look for Energy Regen: ${advice.energy}% now, and the guide asks for ${advice.target}%.`
+                  : `Energy Regen is done: ${advice.energy}%, and the guide asks for ${advice.target}%. No need to farm more of it.`}
               </p>
             ) : (
               <>
@@ -76,15 +76,18 @@ export function GainsList({ members }: { members: Member[] }) {
             Nobody has checked them against a real fight yet.
           </p>
           <p>
-            Echo numbers use your crit stats, your echo set and The
-            Shorekeeper's crit buff, all active at once. A substat is counted at
-            the middle of its range: 8.4% CRIT Rate or 16.8% CRIT DMG. ATK% and
-            skill damage help too, but we have no number for them yet.
+            Echo numbers use your crit stats, your echo set, the character's own
+            bonuses and The Shorekeeper's crit buff, all active at once.
+            Yangyang: Xuanling's own bonus only counts on main attacks, so CRIT
+            Rate is worth a little less there than we say. Resonance Chain
+            bonuses are not counted. A substat is counted at the middle of its
+            range: 8.4% CRIT Rate or 16.8% CRIT DMG. ATK% and skill damage help
+            too, but we have no number for them yet.
           </p>
           <p>
-            Weapon numbers compare Prydwen's damage scores for this team. They
-            assume a 5-star weapon at rank 1 and a 4-star at rank 5, so a
-            lower-rank 4-star gains more than shown.
+            Weapon numbers compare Prydwen's damage scores, worked out in an
+            example team. They assume a 5-star weapon at rank 1 and a 4-star at
+            rank 5, so a lower-rank 4-star gains more than shown.
           </p>
         </div>
       </Disclosure>

@@ -156,6 +156,7 @@ export function AnswerEditor({
 
   const { answers: a, agreed, gear, build } = member;
   const name = nameOf(member);
+  const guides = build.guides.filter((g) => g !== undefined);
   const weapons = agreed.weapons.map((w): [string, string] => [w, w]);
   const setSkill = (k: SkillKey, v?: string) => {
     const skills = { ...a.skills };
@@ -223,7 +224,8 @@ export function AnswerEditor({
       {part === 'skills' && (
         <>
           <p className="text-sm text-muted">
-            Only what both guides put in the top three
+            Only what {build.guides[1] ? 'both guides put' : 'the guide puts'}{' '}
+            in the top three
             {build.label ? ` for the ${build.label}` : ''}.
           </p>
           {agreed.skills.map((k) => (
@@ -239,7 +241,7 @@ export function AnswerEditor({
             <div className="text-sm text-muted">
               <p>Guides disagree on the rest:</p>
               <ul>
-                {build.guides.map((g) => (
+                {guides.map((g) => (
                   <li key={g.source.url}>
                     {g.source.name}:{' '}
                     {g.topSkills.map((k) => SKILL_NAME[k]).join(', ')}
@@ -256,7 +258,7 @@ export function AnswerEditor({
           <div className="text-sm text-muted">
             <p>Guides disagree, so we give no gear advice here:</p>
             <ul>
-              {build.guides.map((g) => (
+              {guides.map((g) => (
                 <li key={g.source.url}>
                   {g.source.name}: {g.sets.join(' or ')}
                 </li>
@@ -333,7 +335,7 @@ export function AnswerEditor({
               }
             />
           )}
-          {gear.set && agreed.sets.length > 1 && (
+          {build.numbers?.setCrit && gear.set && agreed.sets.length > 1 && (
             <Choice
               label="Which echo set?"
               value={gear.wearing}

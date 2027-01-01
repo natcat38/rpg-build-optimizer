@@ -34,7 +34,7 @@ A GOOD-file upload unlocks the four account-level features — Roster, Teams, Pl
 - **One plan** — optimised builds for all eight members over your shared inventory, plus one farming list.
 - **Investment advice** — which characters to pull for and which weapons to craft, ranked by the team-score points each would unlock.
 
-**Wuthering Waves** has its own tab: pick a team, answer a short form, and get one thing to do next, taken from two published guides. It covers one team so far.
+**Wuthering Waves** has its own tab: pick a team, answer a short form, and get one thing to do next, taken from published guides. It covers four teams so far.
 
 ## Quick start
 

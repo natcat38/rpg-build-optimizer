@@ -11,6 +11,7 @@
  * stat sheet, so they get no number until that is asked for.
  */
 import type { Member } from './rank';
+import type { CritBonus } from './types';
 
 type Crit = 'CRIT Rate' | 'CRIT DMG';
 
@@ -23,11 +24,9 @@ export const ROLL: Record<Crit, number> = {
 export const MAIN_4: Record<Crit, number> = { 'CRIT Rate': 22, 'CRIT DMG': 44 };
 /** The smallest Energy Regen substat: less spare than this can't be traded. */
 const ENERGY_ROLL = 6.8;
-/** Crit Rate an echo set adds in a fight, which the stats page doesn't show. */
-const SET_RATE: Record<string, number> = { 'Heart of Sworn Vigil': 15 };
 
 /** Crit a teammate gives, from their own Energy Regen. */
-const TEAM_CRIT: Record<string, (energy: number) => [number, number]> = {
+const TEAM_CRIT: Record<string, (energy: number) => CritBonus> = {
   'the-shorekeeper': (e) => [Math.min(12.5, e * 0.05), Math.min(25, e * 0.1)],
 };
 
@@ -56,6 +55,8 @@ export type Advice =
       main4?: Gain;
       /** Energy Regen above what the guide asks for, when it's enough to trade. */
       spareEnergy?: number;
+      /** What the guide asks for, when the character is below it. */
+      energyTarget?: number;
       /** Better weapons, nearest first. */
       weapons: Upgrade[];
       /** A teammate gives crit, but we don't know how much yet. */
@@ -76,19 +77,23 @@ export function advise(m: Member, team: Member[]): Advice | undefined {
   const { numbers } = m.build;
   const { critRate, critDmg, energyRegen, weapon } = m.answers;
   if (!numbers || !m.owned) return undefined;
-  if (energyRegen === undefined) return { kind: 'ask' };
-  const { energy: target, weaponScores } = numbers;
-  if (!weaponScores) return { kind: 'support', energy: energyRegen, target };
-  // Guessing between two sets would move the answer by 15% Crit Rate.
+  const { energy: target, weaponScores, setCrit, ownCrit } = numbers;
+  // Everyone starts at 100%, so a target of 100 is always met.
+  if (energyRegen === undefined && (!weaponScores || target > 100))
+    return { kind: 'ask' };
+  if (!weaponScores) return { kind: 'support', energy: energyRegen!, target };
+  // Guessing between two sets could move the answer a lot.
   if (
     critRate === undefined ||
     critDmg === undefined ||
-    (m.gear.set && !wornSet(m))
+    (setCrit && m.gear.set && !wornSet(m))
   )
     return { kind: 'ask' };
 
-  let rate = critRate + (SET_RATE[wornSet(m) ?? ''] ?? 0);
-  let dmg = critDmg;
+  const [setRate, setDmg] = setCrit?.[wornSet(m) ?? ''] ?? [0, 0];
+  const [ownRate, ownDmg] = ownCrit ?? [0, 0];
+  let rate = critRate + setRate + ownRate;
+  let dmg = critDmg + setDmg + ownDmg;
   let buffUnknown = false;
   for (const mate of team) {
     const buff = TEAM_CRIT[mate.characterKey];
@@ -123,7 +128,7 @@ export function advise(m: Member, team: Member[]): Advice | undefined {
           }
         : undefined;
 
-  const spare = energyRegen - target;
+  const spare = (energyRegen ?? target) - target;
   const score = weapon === undefined ? undefined : weaponScores[weapon];
   return {
     kind: 'damage',
@@ -132,6 +137,7 @@ export function advise(m: Member, team: Member[]): Advice | undefined {
     subs,
     main4,
     spareEnergy: spare >= ENERGY_ROLL ? spare : undefined,
+    energyTarget: spare < 0 ? target : undefined,
     weapons:
       score === undefined
         ? []

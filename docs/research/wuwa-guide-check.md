@@ -13,14 +13,19 @@ before its data merges.
 
 Read on 2027-01-01.
 
-| Number                                                    | Source                                                                                                                                                                                   |
-| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Weapon scores, Hsin and Suoming                           | Prydwen character pages, first column (Unison). [wuwabuild](https://www.wuwabuild.com/resonators/hsin/build) repeats them, so it is not a second source                                  |
-| Energy Regen 115% (top of Prydwen's range for both), 250% | Prydwen; Mobalytics for The Shorekeeper                                                                                                                                                  |
-| Substat range: CRIT Rate 6.3 to 10.5, CRIT DMG 12.6 to 21 | [wuwa-tools](https://github.com/ahmdilhaam/wuwa-tools/blob/HEAD/src/lib/data/substats.ts) and [buffget](https://buffget.com/news/wuthering-waves-sub-stats-guide-12-crit-and-min-maxing) |
-| 4-cost main stat: CRIT Rate 22, CRIT DMG 44               | [Game8](https://game8.co/games/Wuthering-Waves/archives/456278) and [wuwa_calc](https://github.com/Riley31415/wuwa_calc/blob/HEAD/src/echoes/mainstats.ts)                               |
-| Heart of Sworn Vigil: 15% CRIT Rate                       | Set text on the official guide site                                                                                                                                                      |
-| The Shorekeeper: up to 12.5% CRIT Rate and 25% CRIT DMG   | [Kit text](https://www.wuwabuild.com/resonators/shorekeeper/kit): 0.01% per 0.2% and per 0.1% Energy Regen                                                                               |
+| Number                                                                          | Source                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Weapon scores, Hsin and Suoming                                                 | Prydwen character pages, first column (Unison). [wuwabuild](https://www.wuwabuild.com/resonators/hsin/build) repeats them, so it is not a second source                                  |
+| Energy Regen 115% (top of Prydwen's range for both), 250%                       | Prydwen; Mobalytics for The Shorekeeper                                                                                                                                                  |
+| Substat range: CRIT Rate 6.3 to 10.5, CRIT DMG 12.6 to 21                       | [wuwa-tools](https://github.com/ahmdilhaam/wuwa-tools/blob/HEAD/src/lib/data/substats.ts) and [buffget](https://buffget.com/news/wuthering-waves-sub-stats-guide-12-crit-and-min-maxing) |
+| 4-cost main stat: CRIT Rate 22, CRIT DMG 44                                     | [Game8](https://game8.co/games/Wuthering-Waves/archives/456278) and [wuwa_calc](https://github.com/Riley31415/wuwa_calc/blob/HEAD/src/echoes/mainstats.ts)                               |
+| Heart of Sworn Vigil: 15% CRIT Rate                                             | Set text on the official guide site                                                                                                                                                      |
+| Wishes of Quiet Snowfall: 25% CRIT Rate, only after Resonance Liberation damage | Set text on the official guide site. Counted for Hiyuki, not Lucilla                                                                                                                     |
+| Song of Feathered Trace: 20% CRIT Rate, only after Havoc Bane                   | Set text on the official guide site                                                                                                                                                      |
+| Heart of Evil's Purge: 20% CRIT DMG, only after Tune Strain                     | Set text on the official guide site                                                                                                                                                      |
+| Hiyuki: 40% CRIT DMG                                                            | [Kit text](https://www.wuwabuild.com/resonators/hiyuki/kit), Fine Snow at 1 stack                                                                                                        |
+| Yangyang: Xuanling: 160% and up to 150% CRIT DMG, main attacks only             | [Kit text](https://www.wuwabuild.com/resonators/yangyang-xuanling/kit). We count it all, so CRIT Rate reads a little high                                                                |
+| The Shorekeeper: up to 12.5% CRIT Rate and 25% CRIT DMG                         | [Kit text](https://www.wuwabuild.com/resonators/shorekeeper/kit): 0.01% per 0.2% and per 0.1% Energy Regen                                                                               |
 
 ## Guides
 
@@ -56,3 +61,88 @@ matches.
 - [x] Echo set: Rejuvenating Glow. Halo of Starry Radiance is only for Jingran teams, so we leave it out
 - [x] Main stats: CRIT DMG, HP% or Healing Bonus (4-cost), Energy Regen (3-cost, one may be Spectro DMG), HP% (1-cost)
 - [x] Top skill: Intro. The rest are not ranked
+
+## One guide: Prydwen only
+
+Read twice by an agent in a browser on 2027-01-01. The second read matches the first, and our file
+was typed from them. Nobody has compared these with a second guide.
+
+### Hiyuki
+
+[Prydwen page](https://www.prydwen.gg/wuthering-waves/characters/hiyuki)
+
+- [x] Weapons: 8, Frostburn best
+- [x] Echo set: Wishes of Quiet Snowfall
+- [x] Main stats: CRIT Rate or CRIT DMG (4-cost), Glacio DMG (3-cost, one may be ATK%), ATK% (1-cost)
+- [x] Top three skills: Resonance Liberation, Basic Attack, Forte Circuit
+- [x] Energy Regen: 120%
+
+### Lucilla (Glacio Chafe)
+
+[Prydwen page](https://www.prydwen.gg/wuthering-waves/characters/lucilla)
+
+- [x] Weapons: 11, Freeze Frame best, first column
+- [x] Echo set: Wishes of Quiet Snowfall or Moonlit Clouds, both at 100%
+- [x] Main stats: CRIT Rate or CRIT DMG (4-cost), Glacio DMG (3-cost, one may be ATK%), ATK% (1-cost)
+- [x] Top three skills: Resonance Liberation, Resonance Skill, Forte Circuit
+- [x] Energy Regen: 100%
+
+### Suisui
+
+[Prydwen page](https://www.prydwen.gg/wuthering-waves/characters/suisui)
+
+- [x] Weapons: Firstlight's Herald, Stellar Symphony, Variation, Call of the Abyss
+- [x] Echo set: Song of Feathered Trace, then Rejuvenating Glow
+- [x] Main stats: CRIT DMG (4-cost), Energy Regen (3-cost, one may be HP%), HP% (1-cost)
+- [x] Top three skills: Intro, Forte Circuit, Resonance Skill
+- [x] Energy Regen: 260%
+
+### Yangyang: Xuanling
+
+[Prydwen page](https://www.prydwen.gg/wuthering-waves/characters/yangyang-xuanling)
+
+- [x] Weapons: 9, Azure Oath best
+- [x] Echo set: Song of Feathered Trace
+- [x] Main stats: CRIT Rate or CRIT DMG (4-cost), Havoc DMG (3-cost, one may be ATK%), ATK% (1-cost)
+- [x] Top three skills: Forte Circuit, Resonance Liberation, Basic Attack
+- [x] Energy Regen: 107% to 119%, we use 119%
+
+### Chisa (second slot)
+
+[Prydwen page](https://www.prydwen.gg/wuthering-waves/characters/chisa)
+
+- [x] Weapons: 9, Kumokiri best, scored in an Aemeath and Denia team
+- [x] Echo set: Moonlit Clouds in this team. Rejuvenating Glow is for the third slot
+- [x] Main stats: CRIT Rate or CRIT DMG (4-cost), Havoc DMG (3-cost, one may be ATK%), ATK% (1-cost)
+- [x] Top three skills: Forte Circuit, Resonance Liberation, Basic Attack
+- [x] Energy Regen: 125%
+
+### Qingxiao
+
+[Prydwen page](https://www.prydwen.gg/wuthering-waves/characters/qingxiao)
+
+- [x] Weapons: 11, Glint of Clouds best
+- [x] Echo set: Heart of Evil's Purge
+- [x] Main stats: CRIT Rate or CRIT DMG (4-cost), Aero DMG (3-cost, one may be ATK%), ATK% (1-cost)
+- [x] Top three skills: Forte Circuit, Resonance Liberation, Basic Attack
+- [x] Energy Regen: 110% to 115%, we use 115%
+
+### Denia (Tune Strain)
+
+[Prydwen page](https://www.prydwen.gg/wuthering-waves/characters/denia)
+
+- [x] Weapons: 12, Forged Dwarf Star best, second column
+- [x] Echo set: Reel of Spliced Memories. Chromatic Foam is for Fusion Burst teams
+- [x] Main stats: CRIT Rate or CRIT DMG (4-cost), Fusion DMG (3-cost, one may be ATK%), ATK% (1-cost)
+- [x] Top three skills: Resonance Liberation, Forte Circuit, Resonance Skill
+- [x] Energy Regen: 108% to 122% in Fusion Burst teams, we use 122%. No number is given for Tune Strain
+
+### Mornye
+
+[Prydwen page](https://www.prydwen.gg/wuthering-waves/characters/mornye)
+
+- [x] Weapons: Starfield Calibrator, Discord, Broadblade#41
+- [x] Echo set: Halo of Starry Radiance, then Rejuvenating Glow
+- [x] Main stats: DEF% or Healing Bonus (4-cost), Energy Regen (3-cost, one may be Fusion DMG), DEF% (1-cost)
+- [x] Top two skills: Resonance Liberation, Forte Circuit. The third depends on the role
+- [x] Energy Regen: 240%

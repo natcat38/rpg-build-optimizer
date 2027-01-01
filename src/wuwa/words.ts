@@ -35,6 +35,15 @@ const or = (items: string[]) => items.join(' or ') || 'Guides disagree';
 
 export const nameOf = (m: Member) => CHARACTERS[m.characterKey].name;
 export const setNames = (m: Member) => or(m.agreed.sets);
+/** Who says so: "Both guides rank", or "Prydwen ranks" when there is one. */
+const guides = (
+  {
+    build: {
+      guides: [a, b],
+    },
+  }: Member,
+  verb: string,
+) => (b ? `Both guides ${verb}` : `${a.source.name} ${verb}s`);
 
 export function mainStatLines({ cost4, cost3a, cost3b, cost1 }: MainStats) {
   return [
@@ -141,7 +150,7 @@ export function describe(m: Member, step: Step): Words {
         hint: step.low.map(
           (k) => `${SKILL_NAME[k]}: ${answers.skills[k]} to ${step.to}`,
         ),
-        why: `Both guides rank ${
+        why: `${guides(m, 'rank')} ${
           agreed.skills.length > 1 ? 'these skills' : 'this skill'
         } highest for ${name}${m.build.label ? ` (${m.build.label})` : ''}. We go up in stops, ${SKILL_STOPS.join(', then ')}. 10 is the highest the game allows. Stopping at 6 and 8 on the way is our own rule of thumb.`,
       };
@@ -152,13 +161,13 @@ export function describe(m: Member, step: Step): Words {
           'Echoes are the gear pieces you equip. Look for these main stats:',
           ...mainStatLines(agreed.mainStats),
         ],
-        why: `Both guides recommend this for ${name}. You need new echoes anyway, so get the right main stats at the same time. The main stat is the big number at the top of each echo.`,
+        why: `${guides(m, 'recommend')} this for ${name}.${m.build.setNote ? ` ${m.build.setNote}` : ''} You need new echoes anyway, so get the right main stats at the same time. The main stat is the big number at the top of each echo.`,
       };
     case 'mains':
       return {
         action: `Fix the main stats on ${name}'s echoes.`,
         hint: mainStatLines(agreed.mainStats),
-        why: `The main stat is the big number at the top of each echo. These are the ones both guides pick for ${name}.`,
+        why: `The main stat is the big number at the top of each echo. ${guides(m, 'pick')} these for ${name}.`,
       };
     case 'small':
       return {
@@ -210,6 +219,10 @@ export function echoLines(a: Extract<Advice, { kind: 'damage' }>): string[] {
     lines.push(
       `Energy Regen: ${Math.round(a.spareEnergy)}% more than you need. When you replace an echo, pick one without it.`,
     );
+  if (a.energyTarget !== undefined)
+    lines.push(
+      `Energy Regen: the guide goes up to ${a.energyTarget}%, and you are under it. Don't swap any away.`,
+    );
   return lines;
 }
 
@@ -235,7 +248,7 @@ export function boxOf(
         'done',
         `CRIT Rate ${a.critRate}%`,
         `CRIT DMG ${a.critDmg}%`,
-        energy,
+        ...(a.energyRegen === undefined ? [] : [energy]),
       );
     }
     case 'level':

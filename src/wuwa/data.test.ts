@@ -14,17 +14,19 @@ function checkSource(s: Source) {
 }
 
 describe.each(builds)('build %s', (id, build) => {
-  it('belongs to a real character and has two guides from two websites', () => {
+  const guides = build.guides.filter((g) => g !== undefined);
+
+  it('belongs to a real character and has one guide, or two from two websites', () => {
     expect(build.id).toBe(id);
     expect(CHARACTERS).toHaveProperty(build.characterKey);
-    build.guides.forEach((g) => checkSource(g.source));
-    const [a, b] = build.guides.map((g) => new URL(g.source.url).hostname);
-    expect(a).not.toBe(b);
+    guides.forEach((g) => checkSource(g.source));
+    const sites = guides.map((g) => new URL(g.source.url).hostname);
+    expect(new Set(sites).size).toBe(guides.length);
   });
 
   it('names only weapons the character can hold, and sets that exist', () => {
     const type = CHARACTERS[build.characterKey].weaponType;
-    for (const g of build.guides) {
+    for (const g of guides) {
       expect(new Set(g.weapons).size).toBe(g.weapons.length);
       for (const w of g.weapons) expect(WEAPONS[w]?.type, w).toBe(type);
       for (const s of g.sets) expect(SETS).toContain(s);
@@ -34,7 +36,7 @@ describe.each(builds)('build %s', (id, build) => {
   });
 
   it('has one to three different top skills, at least one shared', () => {
-    for (const { topSkills } of build.guides) {
+    for (const { topSkills } of guides) {
       expect(topSkills.length).toBeGreaterThanOrEqual(1);
       expect(topSkills.length).toBeLessThanOrEqual(3);
       expect(new Set(topSkills).size).toBe(topSkills.length);
@@ -48,6 +50,11 @@ describe.each(builds)('build %s', (id, build) => {
     const { weapons } = agree(build);
     for (const w of Object.keys(scores)) expect(weapons).toContain(w);
     expect(Math.max(...Object.values(scores))).toBe(100);
+  });
+
+  it('counts set crit only for a set it recommends', () => {
+    for (const s of Object.keys(build.numbers?.setCrit ?? {}))
+      expect(agree(build).sets).toContain(s);
   });
 });
 

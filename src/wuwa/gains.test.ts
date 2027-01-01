@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { TEAMS } from './data';
 import { advise, nextEcho, type Advice } from './gains';
 import { lineup, type Account } from './rank';
+import { describe as describeStep } from './words';
 
 /** Made-up stats for a well-built team. */
 const account = (): Account => ({
@@ -106,5 +107,51 @@ describe('what the next upgrade is worth', () => {
       member: { characterKey: 'hsin' },
       gain: { stat: 'CRIT Rate' },
     });
+  });
+
+  const other = (id: string, a: Account) =>
+    lineup(
+      TEAMS.find((t) => t.id === id)!,
+      a,
+    );
+
+  it("adds a character's own crit, and a set bonus only to who can use it", () => {
+    const stats = { skills: {}, critRate: 50, critDmg: 200, energyRegen: 120 };
+    const members = other('hiyuki', {
+      characters: { hiyuki: stats, lucilla: stats },
+      gear: { hiyuki: { set: true }, 'lucilla-chafe': { set: true } },
+    });
+    // Fine Snow gives 40 CRIT DMG and the set gives 25 CRIT Rate.
+    expect(advise(members[0], members)).toMatchObject({ rate: 75, dmg: 240 });
+    // Lucilla deals no Resonance Liberation damage, so gets no crit from it.
+    expect(advise(members[1], members)).toMatchObject({ rate: 50, dmg: 200 });
+  });
+
+  it('explains a set that only fits this team, and names the one guide', () => {
+    const [, denia] = other('qingxiao', {
+      characters: { denia: { skills: {} } },
+      gear: {},
+    });
+    const { action, why } = describeStep(denia, { kind: 'set' });
+    expect(action).toContain('Reel of Spliced Memories');
+    expect(why).toMatch(
+      /^Prydwen recommends this for Denia\. .*Qingxiao deals Aero/,
+    );
+  });
+
+  it('only asks for Energy Regen when the target is above the base 100%', () => {
+    const stats = { skills: {}, critRate: 50, critDmg: 200 };
+    const members = other('hiyuki', {
+      characters: {
+        hiyuki: { ...stats, energyRegen: 110 },
+        lucilla: stats,
+        suisui: stats,
+      },
+      gear: {},
+    });
+    const [hiyuki, lucilla, suisui] = members.map((m) => advise(m, members));
+    expect(hiyuki).toMatchObject({ energyTarget: 120 });
+    expect(lucilla).toMatchObject({ kind: 'damage', energyTarget: undefined });
+    expect(suisui).toEqual({ kind: 'ask' });
   });
 });
