@@ -488,8 +488,6 @@ const LIST: Build[] = [
     mains: 'Spectro DMG',
     subs: [...USUAL, 'ATK', 'Basic Attack DMG'],
     energy: 130,
-    // Adaptive Optics, with all three colours.
-    ownCrit: [15, 0],
   }),
   solo('rover-electro', {
     of: 'rover-electro',
@@ -561,8 +559,6 @@ const LIST: Build[] = [
     mains: 'Spectro DMG',
     subs: [...USUAL, 'Basic Attack DMG', 'ATK'],
     energy: 125,
-    // Pulses Under the Snow, at ten stacks.
-    ownCrit: [20, 0],
   }),
   solo('sigrika', {
     of: 'sigrika',

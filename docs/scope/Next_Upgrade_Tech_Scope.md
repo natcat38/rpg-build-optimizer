@@ -26,7 +26,7 @@ Sizes: S is one or two files, M is a few files with tests, L is mostly data entr
 | 5b    | See which substat or weapon helps most, from her stats | `src/wuwa/gains.ts`, `src/wuwa/GainsList.tsx`   | M    | 5     |
 | 5c    | See which single echo to replace                       | needs each echo's substats: card image or typed | M    | 5b    |
 
-Slice 5b compares a character with themselves, so skill multipliers, enemy defence and resistance cancel out. What is left is average crit: `1 + rate x (damage - 1)`. It adds the echo set's Crit Rate and The Shorekeeper's buff, both at full uptime. Weapon scores are Prydwen's own calculation for this team. Not covered yet: ATK% and skill damage substats, which need the full stat page, and any check against a real in-game reading.
+Slice 5b compares a character with themselves, so skill multipliers, enemy defence and resistance cancel out. What is left is average crit: `1 + rate x (damage - 1)`. It adds the echo set's Crit Rate and The Shorekeeper's buff, both at full uptime. Weapon scores are Prydwen's own calculation for this team. Not covered yet: ATK% and skill damage substats, which need the full stat page, and any check against a real in-game reading. A percentage shows only where the estimate agrees with [a simulation](../research/wuwa-guide-check.md#compared-with-a-simulation); otherwise only the order shows.
 
 **Phase 1: WuWa ready for every current team**
 
