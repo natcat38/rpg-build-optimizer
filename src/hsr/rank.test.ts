@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { agree } from './compare';
 import { BUILDS, MODES, TEAMS } from './data';
+import { goalsFor } from './optimise';
 import {
   applyStep,
   firstStep,
@@ -22,7 +23,13 @@ const DONE: Answers = {
   skills: { memoSkill: 6, memoTalent: 6, ultimate: 10 },
 };
 const RIGHT = { set: true, mainStats: true };
-const GOOD: GearAnswers = { relics: RIGHT, ornaments: RIGHT, speed: 94 };
+const STATS = { 'CRIT DMG': 190, 'CRIT Rate': 99, HP: 9000 };
+const GOOD: GearAnswers = {
+  relics: RIGHT,
+  ornaments: RIGHT,
+  speed: 94,
+  stats: STATS,
+};
 const NO_CONE = { lightCone: 'other', spareLightCone: 'none' };
 const LATER = { lightCone: 'other', spareLightCone: 'later' };
 
@@ -92,11 +99,13 @@ describe('first step for one character', () => {
       'ornaments before Speed',
       {},
       { ornaments: WRONG, speed: 120 },
-      'set ornaments',
+      'set relics',
     ],
-    ['blank Speed', {}, { speed: undefined }, 'ask speed'],
-    ['95 is not under 95', LATER, { speed: 95 }, 'speed speed'],
+    ['blank Speed', {}, { speed: undefined }, 'ask stats'],
+    ['95 is not under 95', LATER, { speed: 95 }, 'speed stats'],
     ['a free light cone that can wait comes last', LATER, {}, 'buy lightCone'],
+    ['blank stats', {}, { stats: { HP: 9000 } }, 'ask stats'],
+    ['a short stat', {}, { stats: { ...STATS, HP: 8000 } }, 'stat stats'],
     ['nothing left', {}, {}, 'small undefined'],
   ])('%s', (_, a, g, want) => {
     const step = firstStep(castorice(a, g));
@@ -121,6 +130,9 @@ describe('first step for one character', () => {
       relics: RIGHT,
       ornaments: RIGHT,
       speed: undefined,
+      stats: undefined,
+      body: undefined,
+      rope: undefined,
     });
   });
 });
@@ -188,6 +200,16 @@ describe('next step for a team', () => {
     });
   });
 
+  it('leaves looking for better relics until everyone is done', () => {
+    const account: Account = {
+      characters: { castorice: DONE, hyacine: { level: 60, skills: {} } },
+      gear: { castorice: { ...GOOD, stats: { ...STATS, HP: 1 } } },
+    };
+    expect(nextStep(lineup(TEAM, account))!.step.kind).toBe('level');
+    delete account.characters.hyacine;
+    expect(nextStep(lineup(TEAM, account))!.step.kind).toBe('stat');
+  });
+
   it.each(TEAMS)('finishes $id by doing every step', (team) => {
     const account: Account = { characters: {}, gear: {} };
     for (const m of lineup(team, account)) {
@@ -208,8 +230,12 @@ describe('next step for a team', () => {
       expect(text).not.toMatch(/undefined|null|NaN|\[object/);
       if (step.kind === 'small') break;
       const after = applyStep(member, step);
+      if (step.kind === 'ask' && step.what === 'stats')
+        after.gear.stats = Object.fromEntries(
+          goalsFor(member).map((g) => [g.stat, g.min ?? 100]),
+        );
       // A wrong Speed, so the Speed step is walked through too.
-      if (step.kind === 'ask')
+      else if (step.kind === 'ask')
         after.gear.speed = member.agreed.speed?.min ? 1 : 200;
       account.characters[member.characterKey] = after.answers;
       account.gear[member.build.id] = after.gear;
@@ -222,8 +248,7 @@ describe('next step for a team', () => {
         'lightCone',
         'skills',
         'relics',
-        'ornaments',
-        'speed',
+        'stats',
       ] as const)
         status.add(boxOf(m, part).status);
     }

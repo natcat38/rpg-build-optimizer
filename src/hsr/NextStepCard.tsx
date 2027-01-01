@@ -36,7 +36,11 @@ export function NextStepCard({
       className="scroll-mt-4 rounded-2xl border border-accent/50 bg-accent/10 p-5 focus-ring sm:p-6"
     >
       <h2 id="hsr-next" className="text-sm font-semibold text-accent-bright">
-        {kind === 'small' ? 'Nothing Urgent' : 'Do This Next'}
+        {kind === 'small'
+          ? 'Nothing Urgent'
+          : kind === 'stat'
+            ? 'What Helps Most Now'
+            : 'Do This Next'}
       </h2>
       <p className="mt-1 font-display text-2xl font-bold text-pretty text-paper sm:text-3xl">
         {words?.action ?? 'Tell us who you have on this team.'}
@@ -52,9 +56,13 @@ export function NextStepCard({
             <button
               type="button"
               className="btn-primary"
-              onClick={kind === 'ask' ? onFill : onDone}
+              onClick={kind === 'ask' || kind === 'stat' ? onFill : onDone}
             >
-              {kind === 'ask' ? 'Fill It In' : 'I Did This'}
+              {kind === 'ask'
+                ? 'Fill It In'
+                : kind === 'stat'
+                  ? 'Update the Numbers'
+                  : 'I Did This'}
             </button>
           )}
           {onLater && (

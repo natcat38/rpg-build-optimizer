@@ -5,6 +5,7 @@
  */
 import { agree, type Agreed, type SpeedTarget } from './compare';
 import { BUILDS, LIGHT_CONES } from './data';
+import { advise, betterCones, type Advice } from './optimise';
 import type {
   Answers,
   Build,
@@ -36,9 +37,9 @@ const SKILL_STOPS = [
   [10, 6],
 ];
 
-export type Part =
-  'level' | 'lightCone' | 'skills' | 'relics' | 'ornaments' | 'speed';
-type GearPart = 'relics' | 'ornaments';
+/** One box of the checklist, in order. */
+export type Part = 'level' | 'lightCone' | 'skills' | 'relics' | 'stats';
+export type GearPart = 'relics' | 'ornaments';
 
 export interface SkillRaise {
   skill: SkillKey;
@@ -52,8 +53,10 @@ export type Step =
   | { kind: 'equip' | 'buy'; part: 'lightCone'; lightCone: string }
   | { kind: 'bonus'; part: 'skills' }
   | { kind: 'skills'; part: 'skills'; raise: SkillRaise[] }
-  | { kind: 'set' | 'mains'; part: GearPart }
-  | { kind: 'speed'; part: 'speed'; target: SpeedTarget }
+  | { kind: 'set' | 'mains'; part: 'relics'; gear: GearPart }
+  | { kind: 'speed'; part: 'stats'; target: SpeedTarget }
+  /** Waits until nobody has anything else to do. */
+  | { kind: 'stat'; part: 'stats'; advice: Advice }
   | { kind: 'small'; part?: undefined };
 
 export interface Member {
@@ -109,9 +112,13 @@ export function nextRaise(
 export const speedOk = ({ min, under }: SpeedTarget, speed: number) =>
   speed >= (min ?? 0) && speed < (under ?? Infinity);
 
-/** Owns a listed light cone that is not equipped. */
-export const hasSpare = ({ lightCone, spareLightCone: spare }: Answers) =>
-  lightCone === 'other' && !!spare && spare !== 'none' && spare !== 'later';
+/** Owns a better light cone that is not equipped. */
+export const hasSpare = (m: Member) => {
+  const { lightCone, spareLightCone: spare } = m.answers;
+  return lightCone === 'other'
+    ? !!spare && spare !== 'none' && spare !== 'later'
+    : betterCones(m).some((c) => c.lightCone === spare);
+};
 
 /** The first unmet step for one character. A blank stops here and is asked for. */
 export function firstStep(m: Member): Step {
@@ -125,7 +132,7 @@ export function firstStep(m: Member): Step {
   if (a.lightCone === undefined) return ask('lightCone', 'light cone');
   if (offList && a.spareLightCone === undefined)
     return ask('lightCone', 'spare light cones');
-  if (hasSpare(a))
+  if (hasSpare(m))
     return { kind: 'equip', part: 'lightCone', lightCone: a.spareLightCone! };
   const buy: Step | undefined =
     offList && m.forSale
@@ -146,23 +153,36 @@ export function firstStep(m: Member): Step {
 
   // New pieces are needed anyway, so a set and its main stats are one step.
   // Relics and ornaments come from different activities, so they are two.
-  for (const part of ['relics', 'ornaments'] as const) {
-    const worn: Worn = gear[part] ?? {};
-    const name = part === 'relics' ? 'relic' : 'ornament';
+  for (const piece of ['relics', 'ornaments'] as const) {
+    const worn: Worn = gear[piece] ?? {};
+    const name = piece === 'relics' ? 'relic' : 'ornament';
+    const part = 'relics';
     if (worn.set === undefined) return ask(part, `${name} set`);
-    if (!worn.set) return { kind: 'set', part };
+    if (!worn.set) return { kind: 'set', part, gear: piece };
     if (worn.mainStats === undefined) return ask(part, `${name} main stats`);
-    if (!worn.mainStats) return { kind: 'mains', part };
+    if (!worn.mainStats) return { kind: 'mains', part, gear: piece };
   }
 
   if (agreed.speed) {
-    if (gear.speed === undefined) return ask('speed', 'Speed');
+    if (gear.speed === undefined) return ask('stats', 'Speed');
     if (!speedOk(agreed.speed, gear.speed))
-      return { kind: 'speed', part: 'speed', target: agreed.speed };
+      return { kind: 'speed', part: 'stats', target: agreed.speed };
   }
 
-  return buy ?? { kind: 'small' };
+  if (buy) return buy;
+
+  const advice = advise(m);
+  if (advice.missing.length) return ask('stats', 'stats');
+  return advice.short.length || advice.swap
+    ? { kind: 'stat', part: 'stats', advice }
+    : { kind: 'small' };
 }
+
+/** Finding better relics never ends, so it must not hold up a teammate. */
+const waits = (s: Step) =>
+  s.kind === 'small' ||
+  s.kind === 'stat' ||
+  (s.kind === 'ask' && s.what === 'stats');
 
 /** Main damage dealer first, then the others in team order. */
 export function nextStep(
@@ -171,7 +191,12 @@ export function nextStep(
   const all = members
     .filter((m) => m.owned)
     .map((member) => ({ member, step: firstStep(member) }));
-  return all.find((x) => x.step.kind !== 'small') ?? all[0];
+  return (
+    all.find((x) => !waits(x.step)) ??
+    all.find((x) => x.step.kind === 'ask') ??
+    all.find((x) => x.step.kind === 'stat') ??
+    all[0]
+  );
 }
 
 /** The saved answers after doing `step`. */
@@ -190,7 +215,8 @@ export function applyStep(
           lightCone: step.lightCone,
           spareLightCone: undefined,
         },
-        gear,
+        // A light cone is part of every number except Speed.
+        gear: { ...gear, stats: undefined },
       };
     case 'bonus':
       return { answers: { ...answers, bonus: true }, gear };
@@ -207,13 +233,16 @@ export function applyStep(
       };
     case 'set':
     case 'mains':
-      // New pieces change Speed, so the old number is asked for again.
+      // New pieces change every number, so the old ones are asked for again.
       return {
         answers,
         gear: {
           ...gear,
-          [step.part]: { set: true, mainStats: true },
+          [step.gear]: { set: true, mainStats: true },
           speed: undefined,
+          stats: undefined,
+          body: undefined,
+          rope: undefined,
         },
       };
     case 'speed': {

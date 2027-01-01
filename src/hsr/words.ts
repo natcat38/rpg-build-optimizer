@@ -2,17 +2,19 @@
  *  changes the ranking. */
 import { isSilent } from './compare';
 import { CHARACTERS, LIGHT_CONES } from './data';
+import { advise, goalsFor, type Advice, type BetterCone } from './optimise';
 import {
   hasSpare,
   LEVEL_TARGET,
   nextRaise,
   speedOk,
+  type GearPart,
   type Member,
   type Part,
   type SkillRaise,
   type Step,
 } from './rank';
-import type { SpeedAdvice, SkillKey, Stat } from './types';
+import type { GoalStat, SpeedAdvice, SkillKey, Stat } from './types';
 
 export const SKILL_NAME: Record<SkillKey, string> = {
   basic: 'Basic ATK',
@@ -29,8 +31,7 @@ export const PART_NAME: Record<Part, string> = {
   lightCone: 'Light Cone',
   skills: 'Skills',
   relics: 'Relics',
-  ornaments: 'Ornaments',
-  speed: 'Speed',
+  stats: 'Stats',
 };
 
 export const and = (items: string[]) =>
@@ -42,17 +43,17 @@ const or = (items: Stat[] | string[] | 'any') =>
 
 export const nameOf = (m: Member) => CHARACTERS[m.characterKey].name;
 
-export const setNames = (m: Member, part: 'relics' | 'ornaments') =>
+export const setNames = (m: Member, part: GearPart) =>
   or(part === 'relics' ? m.agreed.relicSets : m.agreed.ornamentSets);
 
-export function mainStatLines(m: Member, part: 'relics' | 'ornaments') {
+export function mainStatLines(m: Member, part: GearPart) {
   const { body, feet, sphere, rope } = m.agreed.mainStats;
   return part === 'relics'
     ? [`Body: ${or(body)}`, `Feet: ${or(feet)}`]
     : [`Sphere: ${or(sphere)}`, `Rope: ${or(rope)}`];
 }
 
-export const noteFor = (m: Member, part: Part) =>
+export const noteFor = (m: Member, part: GearPart) =>
   m.build.note?.part === part ? [m.build.note.text] : [];
 
 export const petNote = (skills: SkillKey[]) =>
@@ -78,6 +79,77 @@ export function speedAdvice(m: Member): string {
     ? `Both guides say: ${a}.`
     : `${says[0].source.name} says: ${a}.`;
 }
+
+/** "54.2%" or "3,650". */
+export const amount = (stat: GoalStat, n: number) =>
+  stat === 'ATK' || stat === 'HP' || stat === 'DEF'
+    ? n.toLocaleString('en-GB')
+    : `${n}%`;
+
+const about = (percent: number) =>
+  percent < 1 ? 'under 1%' : `about ${Math.round(percent)}%`;
+
+export function betterText({ low, high }: BetterCone) {
+  const [a, b] = [Math.round(low), Math.round(high)];
+  return `${a === b ? `about ${a}%` : `${a}% to ${b}%`} more damage`;
+}
+
+const noRushLine = ({ noRush }: Advice) =>
+  noRush
+    ? [
+        `The guides want a ${noRush.to} body piece, not ${noRush.from}. By your numbers that is ${
+          noRush.percent <= -1
+            ? `${about(-noRush.percent)} less damage`
+            : noRush.percent < 1
+              ? 'almost no change'
+              : `only ${about(noRush.percent)} more damage`
+        } right now, so there is no rush.`,
+      ]
+    : [];
+
+const SLOT = { body: 'body piece', rope: 'rope' };
+
+/** What the relics should add, for the light cone worn now. Best first. */
+export function relicLines(a: Advice): string[] {
+  const lines: string[] = [];
+  const { swap, next } = a;
+  if (swap)
+    lines.push(
+      `Change the ${SLOT[swap.slot]} from ${swap.from} to ${swap.to}${
+        swap.percent ? `: ${about(swap.percent)} more damage` : ''
+      }.`,
+    );
+  if (next)
+    lines.push(
+      `Look for ${next.stat} as a small stat${
+        next.percent ? `: ${about(next.percent)} more damage each time` : ''
+      }.`,
+    );
+  lines.push(...noRushLine(a));
+  if (a.keep) lines.push(`Keep the ${a.keep} body piece.`);
+  for (const { goal, value } of a.short)
+    lines.push(
+      `${goal.stat} is short: ${amount(goal.stat, value)}, and the guide asks for ${amount(goal.stat, goal.min!)}${
+        goal.inBattle ? ' during a fight' : ''
+      }.`,
+    );
+  for (const { goal, value } of a.enough)
+    lines.push(
+      `${goal.stat} is fine: ${amount(goal.stat, value)}. The guide asks for ${amount(goal.stat, goal.min!)}${
+        goal.max !== undefined && value >= goal.max
+          ? ', and more does nothing'
+          : ''
+      }.`,
+    );
+  if (a.note) lines.push(a.note);
+  return lines;
+}
+
+/** "With Tomorrow, Together" */
+const withCone = ({ answers: { lightCone } }: Member) =>
+  lightCone && lightCone !== 'other'
+    ? `With ${lightCone}`
+    : 'With the light cone you have';
 
 export const longDate = (iso: string) =>
   new Date(`${iso}T00:00`).toLocaleDateString('en-GB', {
@@ -120,7 +192,12 @@ export function describe(m: Member, step: Step): Words {
       return {
         action: `Give ${name} ${step.lightCone}.`,
         hint: ['You already own this light cone, so this is a quick win.'],
-        why: `${step.lightCone} is on a guide's light cone list for ${name}. The one equipped now is not.`,
+        why:
+          answers.lightCone === 'other'
+            ? `${step.lightCone} is on a guide's light cone list for ${name}. The one equipped now is not.`
+            : `A guide scores it above ${answers.lightCone} for ${name}: ${betterText(
+                advise(m).better.find((c) => c.lightCone === step.lightCone)!,
+              )}. That holds for the guide's own test team, so treat it as an estimate.`,
       };
     case 'buy': {
       const { from, paid } = LIGHT_CONES[step.lightCone];
@@ -158,15 +235,15 @@ export function describe(m: Member, step: Step): Words {
       };
     }
     case 'set': {
-      const relics = step.part === 'relics';
+      const relics = step.gear === 'relics';
       return {
-        action: `Switch ${name} to ${setNames(m, step.part)}.`,
+        action: `Switch ${name} to ${setNames(m, step.gear)}.`,
         hint: [
           relics
             ? 'This is a relic set: head, hands, body and feet. Look for these main stats:'
             : 'This is an ornament set: sphere and rope. Look for these main stats:',
-          ...mainStatLines(m, step.part),
-          ...noteFor(m, step.part),
+          ...mainStatLines(m, step.gear),
+          ...noteFor(m, step.gear),
         ],
         why: `${
           build.guides.every((g) =>
@@ -182,10 +259,14 @@ export function describe(m: Member, step: Step): Words {
     case 'mains':
       return {
         action: `Fix the main stats on ${name}'s ${
-          step.part === 'relics' ? 'body and feet relics' : 'sphere and rope'
+          step.gear === 'relics' ? 'body and feet relics' : 'sphere and rope'
         }.`,
-        hint: [...mainStatLines(m, step.part), ...noteFor(m, step.part)],
-        why: `The main stat is the big number at the top of each piece. These are the ones both guides accept for ${name}.`,
+        hint: [
+          ...mainStatLines(m, step.gear),
+          ...noteFor(m, step.gear),
+          ...(step.gear === 'relics' ? noRushLine(advise(m)) : []),
+        ],
+        why: `The main stat is the big number at the top of each piece. These are the ones the guides accept for ${name}.`,
       };
     case 'speed': {
       const { min, under, inBattle } = step.target;
@@ -207,14 +288,34 @@ export function describe(m: Member, step: Step): Words {
           .join(' ')}`,
       };
     }
-    case 'small':
+    case 'stat': {
+      const { swap, next, better } = step.advice;
+      return {
+        action: swap
+          ? `Get ${name} a ${SLOT[swap.slot]} with ${swap.to}.`
+          : `Look for ${next!.stat} on ${name}'s relics.`,
+        hint: [
+          `${withCone(m)}, this is what the relics need to add:`,
+          ...relicLines(step.advice),
+          ...(better.length
+            ? [
+                `A better light cone would also help: ${better[0].lightCone}, ${betterText(better[0])}.`,
+              ]
+            : []),
+        ],
+        why: `The character page already counts what the light cone gives. So what is missing from Icy Veins' targets has to come from relics. Update the numbers when you change a relic or the light cone. Damage numbers are estimates from crit alone, without bonuses gained during a fight.`,
+      };
+    }
+    case 'small': {
+      const { next } = advise(m);
       return {
         action: 'This team is in good shape.',
         hint: [
-          `Only small gains are left. If you want more, look for these smaller stats on ${name}'s relics: ${agreed.subStats.join(', ')}.`,
+          `Only small gains are left. If you want more, look for ${next?.stat ?? agreed.subStats.join(', ')} on ${name}'s relics.`,
         ],
-        why: 'Everyone you have on this team passes every check. Smaller stats come last.',
+        why: 'Everyone you have on this team passes every check, and meets the stat targets in the guide.',
       };
+    }
   }
 }
 
@@ -236,8 +337,8 @@ export function boxOf(
     case 'lightCone':
       if (!a.lightCone || (a.lightCone === 'other' && !a.spareLightCone))
         return box('ask', 'Which light cone?');
+      if (hasSpare(m)) return box('change', `Swap to ${a.spareLightCone}`);
       if (a.lightCone !== 'other') return box('done', a.lightCone);
-      if (hasSpare(a)) return box('change', `Swap to ${a.spareLightCone}`);
       if (!m.forSale)
         return box('none', 'Keep yours. You own nothing on the lists.');
       return box(
@@ -260,35 +361,74 @@ export function boxOf(
         ? box('change', ...raiseLines(m, raise))
         : box('done', 'At the highest level');
     }
-    case 'relics':
-    case 'ornaments': {
-      const worn = gear[part] ?? {};
-      if (worn.set === false)
-        return box(
-          'change',
-          `Use ${setNames(m, part)}`,
-          ...mainStatLines(m, part),
-        );
-      if (worn.set === undefined || worn.mainStats === undefined)
-        return box('ask', 'Set and main stats');
-      return worn.mainStats
-        ? box('done', setNames(m, part))
-        : box(
-            'change',
-            'Right set. Fix the main stats:',
-            ...mainStatLines(m, part),
-          );
+    case 'relics': {
+      const pieces = (['relics', 'ornaments'] as const).map((p) =>
+        gearBox(m, p),
+      );
+      const status =
+        (['change', 'ask'] as const).find((s) =>
+          pieces.some((p) => p.status === s),
+        ) ?? 'done';
+      return box(
+        status,
+        ...pieces.filter((p) => p.status === status).flatMap((p) => p.lines),
+      );
     }
-    case 'speed': {
+    case 'stats': {
       const target = agreed.speed;
-      if (!target) return box('none', speedAdvice(m));
-      if (gear.speed === undefined) return box('ask', 'What Speed?');
-      return speedOk(target, gear.speed)
-        ? box('done', `${gear.speed}`)
-        : box(
-            'change',
-            `${gear.speed}, needs ${target.under ? 'under ' : ''}${target.under ?? target.min}`,
-          );
+      const { missing, short } = advise(m);
+      const noSpeed = !!target && gear.speed === undefined;
+      const lines: string[] = [];
+      if (target && gear.speed !== undefined)
+        lines.push(
+          speedOk(target, gear.speed)
+            ? `Speed ${gear.speed}`
+            : `Speed ${gear.speed}, needs ${target.under ? 'under ' : ''}${target.under ?? target.min}`,
+        );
+      const slow =
+        target && gear.speed !== undefined && !speedOk(target, gear.speed);
+      for (const { goal, value } of short)
+        lines.push(
+          `${goal.stat} ${amount(goal.stat, value)}, needs ${amount(goal.stat, goal.min!)}`,
+        );
+      if (noSpeed || missing.length)
+        return box(
+          slow ? 'change' : 'ask',
+          ...lines,
+          `Fill in ${and([...(noSpeed ? ['Speed'] : []), ...missing])}`,
+        );
+      if (slow || short.length) return box('change', ...lines);
+      return box(
+        'done',
+        ...lines,
+        ...goalsFor(m).map(
+          (g) => `${g.stat} ${amount(g.stat, gear.stats![g.stat]!)}`,
+        ),
+      );
     }
   }
+}
+
+function gearBox(
+  m: Member,
+  part: GearPart,
+): { status: Status; lines: string[] } {
+  const worn = m.gear[part] ?? {};
+  const name = part === 'relics' ? 'Relic' : 'Ornament';
+  if (worn.set === false)
+    return {
+      status: 'change',
+      lines: [`Use ${setNames(m, part)}`, ...mainStatLines(m, part)],
+    };
+  if (worn.set === undefined || worn.mainStats === undefined)
+    return { status: 'ask', lines: [`${name} set and main stats`] };
+  return worn.mainStats
+    ? { status: 'done', lines: [`${name} set and main stats match`] }
+    : {
+        status: 'change',
+        lines: [
+          `Right ${name.toLowerCase()} set. Fix the main stats:`,
+          ...mainStatLines(m, part),
+        ],
+      };
 }

@@ -8,6 +8,7 @@ import { useHsrAccount } from '../state/hsrAccount';
 import { AnswerEditor } from './AnswerEditor';
 import { Checklist } from './Checklist';
 import { LIGHT_CONES, TEAMS } from './data';
+import { GearAdvice } from './GearAdvice';
 import { NextStepCard } from './NextStepCard';
 import {
   applyStep,
@@ -168,6 +169,7 @@ export default function HsrView() {
             />
           </section>
         )}
+        <GearAdvice members={members} />
       </main>
       <footer className="mt-10 text-xs text-muted">
         Your answers are saved in this browser only. Not made or endorsed by

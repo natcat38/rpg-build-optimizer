@@ -7,7 +7,11 @@ import { useHsrAccount } from '../state/hsrAccount';
 const click = (name: string | RegExp) =>
   userEvent.click(screen.getByRole('button', { name }));
 const step = () =>
-  within(screen.getByRole('region', { name: /Do This Next|Nothing Urgent/ }));
+  within(
+    screen.getByRole('region', {
+      name: /Do This Next|What Helps Most|Nothing Urgent/,
+    }),
+  );
 const choose = (label: string, option: string) =>
   userEvent.selectOptions(screen.getByLabelText(label), option);
 const answer = (question: RegExp, label: 'Yes' | 'No') =>
@@ -50,24 +54,36 @@ describe('HSR tab', () => {
 
     await click('Fill It In');
     await answer(/Poet of Mourning Collapse/, 'Yes');
-    await answer(/main stats match/, 'Yes');
+    await answer(/relic main stats match/, 'Yes');
     await click('Fill It In');
     await answer(/Serene Demesne or Arcadia/, 'No');
     await click('I Did This');
 
     await click('Fill It In');
     await userEvent.keyboard('104');
+    await userEvent.type(screen.getByLabelText('CRIT DMG %'), '190.5');
+    await userEvent.type(screen.getByLabelText('CRIT Rate %'), '60');
+    await userEvent.type(screen.getByLabelText('HP'), '9100');
+    await choose('Main stat on the body piece', 'CRIT DMG');
     expect(
       step().getByText("Bring Castorice's Speed down to under 95."),
     ).toBeVisible();
     await click('I Did This');
-    expect(step().getByText('This team is in good shape.')).toBeVisible();
-    expect(screen.getByRole('status')).toHaveTextContent('in good shape');
+    const look = "Look for CRIT Rate on Castorice's relics.";
+    expect(step().getByText(look)).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent(look);
+    const advice = within(
+      screen.getByRole('region', {
+        name: 'Relics for the Light Cone You Have',
+      }),
+    );
+    expect(advice.getByText('With Victory In a Blink')).toBeVisible();
+    expect(advice.getByText(/^Sweat Now, Cry Less: about 24%/)).toBeVisible();
 
     unmount();
     await useHsrAccount.persist.rehydrate();
     render(<HsrView />);
-    expect(step().getByText('This team is in good shape.')).toBeVisible();
+    expect(step().getByText(look)).toBeVisible();
   });
 
   it('lets a free light cone wait', async () => {
@@ -114,7 +130,7 @@ describe('HSR tab', () => {
       characters: { aha: { skills: {} } },
     });
     const { unmount } = render(<HsrView />);
-    await click(/^Aha\s*Speed/);
+    await click(/^Aha\s*Stats/);
     expect(screen.getByText('Prydwen: 150 or more')).toBeVisible();
     expect(screen.getByText('Icy Veins: 160 or more')).toBeVisible();
     unmount();
@@ -124,8 +140,8 @@ describe('HSR tab', () => {
       characters: { sunday: { skills: {} } },
     });
     render(<HsrView />);
-    await click(/^Sunday\s*Speed/);
-    expect(screen.getByText(/no number to check/)).toHaveTextContent(
+    await click(/^Sunday\s*Stats/);
+    expect(screen.getByText(/no Speed number to check/)).toHaveTextContent(
       'Both guides say: 1 less than your main damage dealer.',
     );
   });
