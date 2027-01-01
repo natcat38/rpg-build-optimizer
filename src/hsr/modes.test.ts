@@ -54,7 +54,12 @@ describe('HSR mode plans', () => {
   it('sends the damage dealer the guide names to each fight', () => {
     expect(
       planMode('pf', everyone).map((p) => p.pick!.members[0].characterKey),
-    ).toEqual(['evanescia', 'himeko-nova', 'silver-wolf-lv-999']);
+    ).toEqual(['evanescia', 'himeko-nova', 'dan-heng-imbibitor-lunae']);
+  });
+
+  it('gives Starward the next one the guide names when the first is taken', () => {
+    const plan = planMode('pf', ownTeams('evanescia', 'himeko-nova', 'mydei'));
+    expect(ids(plan)).toEqual(['evanescia', 'himeko-nova', 'mydei']);
   });
 
   it('matches a weakness when the guide names nobody the player has', () => {

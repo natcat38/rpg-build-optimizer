@@ -145,9 +145,22 @@ describe('HSR tab', () => {
     );
   });
 
-  it('lists a team too new for player counts, also once it is picked', async () => {
+  it('says which stats to look for when the guides give no numbers', async () => {
+    useHsrAccount.setState({
+      lastTeam: 'firefly-asta',
+      characters: { asta: { skills: {} } },
+    });
     render(<HsrView />);
-    await click(/^Ellen with Hyacine.*New, so no player count yet/);
+    await click(
+      /^Asta\s*Stats.*The guides give no numbers. Look for Speed, HP%, DEF%, Effect RES/,
+    );
+    expect(screen.getByText(/Neither guide gives a number/)).toBeVisible();
+    expect(screen.queryByText(/Copy these from/)).toBeNull();
+  });
+
+  it('lists a team without a player count, also once it is picked', async () => {
+    render(<HsrView />);
+    await click(/^Ellen with Hyacine.*No player count/);
     expect(useHsrAccount.getState().lastTeam).toBe('ellen-hyacine');
     await userEvent.click(screen.getByText('Change Team'));
     expect(

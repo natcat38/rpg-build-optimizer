@@ -1,5 +1,5 @@
 import { Disclosure } from '../components/ui/Disclosure';
-import { advise } from './optimise';
+import { advise, goalsFor } from './optimise';
 import type { Member } from './rank';
 import { betterText, nameOf, relicLines } from './words';
 
@@ -8,7 +8,10 @@ import { betterText, nameOf, relicLines } from './words';
 export function GearAdvice({ members }: { members: Member[] }) {
   const rows = members.flatMap((m) => {
     const advice = advise(m);
-    return m.owned && m.answers.lightCone && !advice.missing.length
+    return m.owned &&
+      m.answers.lightCone &&
+      goalsFor(m).length &&
+      !advice.missing.length
       ? [{ m, advice }]
       : [];
   });
@@ -57,9 +60,10 @@ export function GearAdvice({ members }: { members: Member[] }) {
       <Disclosure label="How we worked this out" size="md" className="mt-2">
         <div className="max-w-prose space-y-2 text-sm text-paper/85">
           <p>
-            The targets are Icy Veins' recommended endgame stats. The character
-            page already counts what the light cone gives, so anything still
-            missing has to come from relics.
+            The targets are Icy Veins' recommended endgame stats, or Eneba's for
+            Trailblazer (Remembrance). The character page already counts what
+            the light cone gives, so anything still missing has to come from
+            relics.
           </p>
           <p>
             We don't say how much damage a relic stat adds. Our estimate didn't

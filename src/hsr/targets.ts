@@ -5,7 +5,8 @@
  * the same pages `builds.ts` links to. They describe the character page outside
  * a fight unless `inBattle` is set. Speed is not here: it has its own step.
  * HP, DEF and ATK are left out where the guide lists them but does not put them
- * in its stat order. Trailblazer (Harmony) has no Icy Veins page, so no number.
+ * in its stat order. Trailblazer (Harmony) and (Remembrance) have no Icy Veins
+ * page: no number for the first, Eneba's for the second.
  * Never fill a gap from memory.
  */
 import type { GoalStat } from './types';
@@ -50,6 +51,11 @@ export const TARGETS: Record<string, Targets> = {
   },
   aha: { goals: goals([CR, 100], [CD]) },
   archer: { goals: goals([CR, 80, 100], [CD, 110], ['ATK', 2800]) },
+  // No stat table on either page.
+  asta: { goals: [] },
+  'aventurine-waveflair': {
+    goals: goals([CR, 90, 100], [CD, 120], ['ATK', 1400]),
+  },
   ashveil: { goals: goals([CR, 90, 100], [CD, 100], ['ATK', 2000]) },
   'black-swan': {
     goals: goals([EHR, 120, 120], ['ATK', 3600]),
@@ -65,20 +71,33 @@ export const TARGETS: Record<string, Targets> = {
     },
   },
   castorice: { goals: goals([CD, 180], [CR, 99], ['HP', 9000]) },
+  cerydra: { goals: during(goals(['ATK', 4000])) },
   cyrene: { goals: goals([CR, 50], [CD, 100], ['HP', 5000]) },
+  'dan-heng-imbibitor-lunae': {
+    goals: goals([CR, 100], [CD, 160], ['ATK', 3000]),
+  },
   'dan-heng-permansor-terrae': { goals: goals(['ATK', 3400]) },
   ellen: { goals: goals([CR, 90, 100], [CD, 150], ['ATK', 2800]) },
   evanescia: { goals: goals([CR, 60], [CD, 245], ['ATK', 1900]) },
   evernight: { goals: during(goals([CR, 100], [CD, 250], ['HP', 6500])) },
   firefly: { goals: goals([BE, 235], ['ATK', 2500]) },
   fugue: { goals: goals([BE, 180], [EHR, 38]) },
+  gallagher: { goals: goals([BE, 60], ['HP', 4500], ['DEF', 1000]) },
   gilgamesh: { goals: goals([CR, 90, 100], [CD, 140], ['ATK', 2400]) },
+  hanya: { goals: goals(['HP', 3600], ['DEF', 1100]) },
   'himeko-nova': { goals: goals([CR, 90, 100], [CD, 120], ['ATK', 3600]) },
   huohuo: { goals: goals(['HP', 6000]) },
   hyacine: { goals: goals(['HP', 5000], [CD, 80]) },
   hysilens: { goals: goals([EHR, 120, 120], ['ATK', 3400]) },
+  // HSR Build: more than 140% Effect Hit Rate does nothing.
+  jiaoqiu: { goals: goals([EHR, 140, 140], ['ATK', 4000]) },
   kafka: { goals: goals([EHR, 75, 75], ['ATK', 2600]) },
   lingsha: { goals: goals([BE, 100], ['ATK', 2300]) },
+  luocha: { goals: goals(['ATK', 2600], ['HP', 3500], ['DEF', 1000]) },
+  mydei: { goals: goals([CD, 160], [CR, 60], ['HP', 8000]) },
+  // No stat table on either page.
+  natasha: { goals: [] },
+  phainon: { goals: goals([CR, 80, 100], [CD, 140], ['ATK', 3200]) },
   'mortenax-blade': {
     goals: goals([CR, 90, 100], [CD, 160], ['HP', 6500]),
     // Needed for the light cone's debuff to land every time.
@@ -121,6 +140,8 @@ export const TARGETS: Record<string, Targets> = {
   'trailblazer-elation': { goals: goals([CR], [CD], ['ATK', 2200]) },
   // HSR Build: no number, "as much Break Effect as possible".
   'trailblazer-harmony': { goals: goals([BE]) },
+  // Eneba, counted once Mem attacks regularly.
+  'trailblazer-remembrance': { goals: during(goals([CD, 180])) },
   tribbie: {
     goals: goals([CR, 80], [CD, 200], ['HP', 6500]),
     note: {
@@ -130,6 +151,7 @@ export const TARGETS: Record<string, Targets> = {
     },
   },
   welt: { goals: goals([EHR, 80], [CR, 70], [CD, 120], ['ATK', 2900]) },
+  yukong: { goals: goals(['HP', 3800], ['DEF', 1400]) },
   'yao-guang': {
     goals: goals([CR, 82], [CD, 80]),
     byCone: { 'When She Decided to See': { stat: CR, min: 72 } },
@@ -143,6 +165,60 @@ export const TARGETS: Record<string, Targets> = {
  * tested them. A warp one that was only tested at five copies is left out.
  */
 export const CONE_SCORES: Record<string, Record<string, number>[]> = {
+  'dan-heng-imbibitor-lunae': [
+    {
+      'Brighter Than the Sun': 110.73,
+      'On the Fall of an Aeon': 100,
+      'Something Irreplaceable': 92.28,
+    },
+  ],
+  phainon: [
+    {
+      'Thus Burns the Dawn': 133.69,
+      'On the Fall of an Aeon': 100,
+      'Something Irreplaceable': 98.17,
+      'A Trail of Bygone Blood': 97.87,
+    },
+    {
+      'Thus Burns the Dawn': 131.9,
+      'On the Fall of an Aeon': 100,
+      'Something Irreplaceable': 99.3,
+      'A Trail of Bygone Blood': 99.2,
+      'Nowhere to Run': 94.5,
+      'Indelible Promise': 91.6,
+      'A Secret Vow': 90.9,
+      'Ninja Record: Sound Hunt': 87.4,
+      'Collapsing Sky': 80.8,
+    },
+  ],
+  mydei: [
+    {
+      'Flame of Blood, Blaze My Path': 138.1,
+      'The Unreachable Side': 116.95,
+      'A Secret Vow': 109.89,
+      'Ninja Record: Sound Hunt': 100,
+      'Flames Afar': 96.69,
+    },
+  ],
+  'aventurine-waveflair': [
+    {
+      'Summer Rides the Surf': 123.82,
+      "Today's Good Luck": 109.12,
+      'Welcome to the Cosmic City': 108.77,
+      'Until the Flowers Bloom Again': 108.49,
+      'A Little Getaway': 106.78,
+      "Mushy Shroomy's Adventures": 100,
+    },
+    {
+      'Summer Rides the Surf': 120,
+      'Until the Flowers Bloom Again': 109,
+      "Today's Good Luck": 107,
+      'A Little Getaway': 106,
+      'Welcome to the Cosmic City': 102,
+      'Dazzled by a Flowery World': 102,
+      "Mushy Shroomy's Adventures": 100,
+    },
+  ],
   ellen: [
     {
       'No Shifts on Rainy Days': 106.42,
