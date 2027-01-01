@@ -13,22 +13,25 @@ npm run dev
 
 ## Scripts
 
-| Script                  | What it does                                             |
-| ----------------------- | -------------------------------------------------------- |
-| `npm run dev`           | Vite dev server                                          |
-| `npm run preview`       | Serve the built `dist/` locally                          |
-| `npm test`              | Vitest suite (jsdom)                                     |
-| `npm run test:watch`    | Vitest in watch mode                                     |
-| `npm run test:coverage` | Vitest with a coverage report                            |
-| `npm run typecheck`     | `tsc -b` (strict, project references) + the API tsconfig |
-| `npm run lint`          | ESLint                                                   |
-| `npm run format`        | Prettier write                                           |
-| `npm run format:check`  | Prettier check (no writes) — what CI runs                |
-| `npm run build`         | Production build → `dist/`                               |
-| `npm run build:data`    | Regenerate the frozen `genshin-db` snapshot              |
-| `npm run bench`         | Regenerate `docs/speed-report.md`                        |
-| `npm run damage:check`  | Breaks the damage math on purpose; tests must catch it   |
-| `npm run docs:check`    | ADR numbering, knowledge bundle, dead links, stale names |
+| Script                   | What it does                                             |
+| ------------------------ | -------------------------------------------------------- |
+| `npm run dev`            | Vite dev server                                          |
+| `npm run preview`        | Serve the built `dist/` locally                          |
+| `npm test`               | Vitest suite (jsdom)                                     |
+| `npm run test:watch`     | Vitest in watch mode                                     |
+| `npm run test:coverage`  | Vitest with a coverage report                            |
+| `npm run typecheck`      | `tsc -b` (strict, project references) + the API tsconfig |
+| `npm run lint`           | ESLint                                                   |
+| `npm run format`         | Prettier write                                           |
+| `npm run format:check`   | Prettier check (no writes) — what CI runs                |
+| `npm run build`          | Production build → `dist/`                               |
+| `npm run build:data`     | Regenerate the frozen `genshin-db` snapshot              |
+| `npm run bench`          | Regenerate `docs/speed-report.md`                        |
+| `npm run damage:check`   | Breaks the damage math on purpose; tests must catch it   |
+| `npm run damage:predict` | Predicts one Genshin hit to compare with the game        |
+| `npm run readings:check` | Replays WuWa and HSR damage readings                     |
+| `npm run versions:check` | Compares live game versions with our data                |
+| `npm run docs:check`     | ADR numbering, knowledge bundle, dead links, stale names |
 
 `FILE-MAP.md` is hand-maintained — update it in the same commit that adds or moves a top-level source directory.
 

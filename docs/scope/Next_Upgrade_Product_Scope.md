@@ -55,7 +55,7 @@ The owner cannot be expected to spot a bad recommendation, so the app has to.
 3. **Evidence is labelled:** `Used by players` with the sample size, or `Expert opinion`.
 4. **Automatic checks block bad data.** Characters, weapons and sets must exist. The weapon must fit the character. Set pieces must add up. Skill targets cannot exceed the cap. Teams must have the right number of different characters.
 5. **Old data expires.** When a season or version ends, its teams are marked out of date and stop being recommended.
-6. **No invented numbers.** Text or figures written by AI are never a source. Phase 2 damage estimates are compared with a published calculator or simulation, and hidden where they do not agree closely enough. The tech scope sets the tolerance.
+6. **No invented numbers.** Text or figures written by AI are never a source. Phase 2 damage estimates are compared with a published calculator or simulation, and hidden where they do not agree closely enough. [The verification plan](Damage_Verification_Plan.md) sets the tolerance.
 7. **Every recommendation has a "Why?"** in plain words, with its source link.
 
 ## 4. What the user sees
