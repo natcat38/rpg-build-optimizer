@@ -26,6 +26,13 @@ Sizes: S is one or two files, M is a few files with tests, L is mostly data entr
 | 5b    | See which substat or weapon helps most, from her stats | `src/wuwa/gains.ts`, `src/wuwa/GainsList.tsx`   | M    | 5     |
 | 5c    | See which single echo to replace                       | needs each echo's substats: card image or typed | M    | 5b    |
 
+**Slice 5d, added and built on 2027-01-01:** a team for each fight in Whimpering Wastes and Endstate Matrix (`src/wuwa/modes.ts`, `src/wuwa/ModePlan.tsx`).
+
+- Game8 says which teams suit a fight, what to equip and how often a character can fight. Prydwen gives the teammates.
+- In Endstate Matrix, Prydwen's Tower of Adversity tier orders teams that no boss is named for, since both modes are boss fights. That is our choice, not Game8's. Teams a later boss wants are held back, and a main damage dealer never faces a boss that resists them unless Game8 names the team.
+- It fills as many fights as it can, in order. A slot goes to the player's own pick, then whoever has more fights left, then anyone at level 80 with top skills at 8 or more, then the guide's order.
+- Game8's two notes on Infinite Torrents resistances contradict each other, so the plan does not use them.
+
 Slice 5b compares a character with themselves, so skill multipliers, enemy defence and resistance cancel out. What is left is average crit: `1 + rate x (damage - 1)`. It adds the echo set's Crit Rate and The Shorekeeper's buff, both at full uptime. Weapon scores are Prydwen's own calculation for this team. Not covered yet: ATK% and skill damage substats, which need the full stat page, and any check against a real in-game reading. A percentage shows only where the estimate agrees with [a simulation](../research/wuwa-guide-check.md#compared-with-a-simulation); otherwise only the order shows.
 
 **Phase 1: WuWa ready for every current team**

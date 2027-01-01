@@ -81,6 +81,8 @@ different there than in the Genshin terms above. Each game is its own module
 - **Advice (WuWa)** — what one more substat, main stat or weapon is worth to one character, estimated from their own crit stats (`src/wuwa/gains.ts`).
 - **Forte** — a character's skill tree. The **Forte Circuit** is one of its five skills.
 - **Build (WuWa)** — what one or two guides recommend for one character in one role: weapons, top skills, echo set and main stats. A character can have several.
+- **Mode plan (WuWa)** — one team for each fight of an endgame mode, from the characters the player owns (`src/wuwa/modes.ts`).
+- **Season (WuWa)** — one run of an endgame mode, with its own bosses and buffs. A mode plan is only right for its season.
 - **Step** — the single next action the ranking gives, such as "Raise Hsin's top three skills to 8".
 - **Skill stop** — a level (6, 8, 10) the shared top skills are raised to together. 6 and 8 are the app's own pacing, not from a guide.
 

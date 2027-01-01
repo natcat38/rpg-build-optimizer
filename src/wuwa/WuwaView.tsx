@@ -9,6 +9,7 @@ import { Checklist } from './Checklist';
 import { TEAMS } from './data';
 import { nextEcho } from './gains';
 import { GainsList } from './GainsList';
+import { ModePlan } from './ModePlan';
 import { NextStepCard } from './NextStepCard';
 import {
   applyStep,
@@ -102,6 +103,18 @@ export default function WuwaView() {
             }
           />
         )}
+        <ModePlan
+          account={account}
+          onOpen={({ team: picked, members: plan }) => {
+            account.setTeam(picked.id);
+            plan.forEach((m, slot) =>
+              account.setSwap(picked.id, slot, m.characterKey),
+            );
+            setOpen(undefined);
+            // The card is not there yet on a first pick.
+            requestAnimationFrame(() => card.current?.focus());
+          }}
+        />
         <TeamPicker
           account={account}
           selected={team?.id}

@@ -101,6 +101,17 @@ The owner tried the tab on a well-built team. Every box said `Done`, so it had n
 
 These are estimates of one character's own damage and say so. They do not promise an endgame clear: rotation and enemies matter too.
 
+### Which mode are you stuck in? (added 2027-01-01)
+
+The owner's builds are mostly finished, yet rewards in two modes stay out of reach. Good builds are not enough: each mode also needs the right teams, in the right order. She picks Whimpering Wastes or Endstate Matrix and sees:
+
+- what the rewards need, so she knows what she can skip
+- one team for each half or boss, from the characters she owns, and what to equip on it
+- who on that team still needs building, with a button that opens the team
+- in Endstate Matrix, when two teams need the same weapon
+
+No character is used more often than the mode allows. It is a plan to try, not a promised clear. When the season ends the plan is hidden, because old bosses give wrong advice. Tower of Adversity has no plan yet.
+
 ### Missing data
 
 | Case                                 | Shown                                                   |

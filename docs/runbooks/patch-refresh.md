@@ -58,6 +58,17 @@ opens an issue when we are behind.
 
    Commit the regenerated `docs/speed-report.md` if it changed.
 
+## Wuthering Waves mode plans
+
+Each mode in `src/wuwa/modes.ts` has an `endsOn` date. After it, the tab hides that plan. When a new season starts:
+
+1. Open the Game8 pages in that mode's `sources`. Check they name the new season.
+2. Update `endsOn`, the bosses, what each resists, `best`, `picks`, `twice`, the reward numbers in `tips`, and the version and date in the comment on `sources`.
+3. Only use team ids from `TEAMS`. Leave out a team Game8 does not list.
+4. Run `npx vitest run src/wuwa`. Some tests name this season's teams, so expect to update them.
+
+The team list and builds have no checklist yet (Slice 8 of the [WuWa tech scope](../scope/Next_Upgrade_Tech_Scope.md)).
+
 ## Honkai: Star Rail
 
 The HSR tab runs on its own dates. Run this when a list says it is out of date, and after each HSR
