@@ -18,7 +18,13 @@ describe('saved HSR answers', () => {
       bonus: true,
       skills: { memoSkill: 6 },
     };
-    const gear = { relics: { set: false }, ornaments: {}, speed: 94 };
+    const gear = {
+      relics: { set: false },
+      ornaments: {},
+      speed: 94,
+      stats: { 'CRIT Rate': 61.3 },
+      body: 'CRIT DMG' as const,
+    };
     useHsrAccount.getState().setCharacter('castorice', answers);
     useHsrAccount.getState().setGear('castorice', gear);
     useHsrAccount.getState().setTeam('castorice');
@@ -41,7 +47,15 @@ describe('saved HSR answers', () => {
         nobody: { level: 80 },
         cyrene: null,
       },
-      gear: { castorice: { relics: 'yes', speed: -4 }, gone: {} },
+      gear: {
+        castorice: {
+          relics: 'yes',
+          speed: -4,
+          stats: { HP: -1, ATK: 'lots', dance: 5 },
+          body: 'Speed',
+        },
+        gone: {},
+      },
       lastTeam: 'gone',
     });
     expect(back.characters).toEqual({

@@ -3,7 +3,15 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { safeStorage } from './safeStorage';
 import { BUILDS, CHARACTERS, TEAMS } from '../hsr/data';
 import { LEVEL_TARGET, SKILL_CAP } from '../hsr/rank';
-import type { Answers, GearAnswers, SkillKey, Worn } from '../hsr/types';
+import { BODY, ROPE } from '../hsr/types';
+import type {
+  Answers,
+  GearAnswers,
+  GoalStat,
+  SkillKey,
+  Stat,
+  Worn,
+} from '../hsr/types';
 
 interface Saved {
   /** characterKey -> answers; key presence = the player has them. */
@@ -54,16 +62,35 @@ function readAnswers(key: string, v: unknown): Answers {
   };
 }
 
+const STATS: Record<GoalStat, number> = {
+  'CRIT Rate': 999,
+  'CRIT DMG': 999,
+  'Effect Hit Rate': 999,
+  'Break Effect': 999,
+  ATK: 99999,
+  HP: 99999,
+  DEF: 99999,
+};
+
 function readGear(v: unknown): GearAnswers {
   const g = object(v);
   const worn = (w: unknown): Worn => ({
     set: bool(object(w).set),
     mainStats: bool(object(w).mainStats),
   });
+  const stats = object(g.stats);
+  const numbers = (Object.keys(STATS) as GoalStat[]).flatMap((k) => {
+    const n = stats[k];
+    return typeof n === 'number' && n >= 0 && n <= STATS[k] ? [[k, n]] : [];
+  });
+  const main = (v: unknown, options: Stat[]) => options.find((s) => s === v);
   return {
     relics: worn(g.relics),
     ornaments: worn(g.ornaments),
     speed: whole(g.speed, 999),
+    stats: numbers.length ? Object.fromEntries(numbers) : undefined,
+    body: main(g.body, BODY),
+    rope: main(g.rope, ROPE),
   };
 }
 
