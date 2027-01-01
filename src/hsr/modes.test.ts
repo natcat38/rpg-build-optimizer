@@ -70,6 +70,11 @@ describe('HSR mode plans', () => {
     ).toEqual(['firefly-lingsha', 'silver-wolf', undefined]);
   });
 
+  it('sends Ellen where the guide does, next to other full teams', () => {
+    const plan = planMode('aa', ownTeams('ellen', 'archer', 'silver-wolf'));
+    expect(ids(plan).slice(0, 3)).toEqual(['archer', 'ellen', 'silver-wolf']);
+  });
+
   it('sends a matching element to the second boss before Starward', () => {
     const plan = planMode(
       'as',

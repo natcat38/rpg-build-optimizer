@@ -68,8 +68,7 @@ export const MODE_PLANS: Record<ModeKey, ModePlan> = {
         name: 'Second half',
         boss: 'The Giver and Lance of Fury',
         weak: ['Ice', 'Lightning'],
-        best: [],
-        note: 'The guide uses Ellen and Astra Yao, who are not in this tab yet.',
+        best: ['ellen'],
       },
       {
         name: 'Starward',
@@ -129,7 +128,7 @@ export const MODE_PLANS: Record<ModeKey, ModePlan> = {
         name: 'Second boss',
         boss: 'Unwaning Ageless Immortal',
         weak: ['Physical', 'Fire', 'Ice', 'Quantum'],
-        best: ['himeko-nova'],
+        best: ['ellen', 'himeko-nova'],
       },
       {
         name: 'Starward',
@@ -160,7 +159,7 @@ export const MODE_PLANS: Record<ModeKey, ModePlan> = {
         name: 'Knight 2',
         boss: 'Furiae Praetor and Malefic Ape',
         weak: ['Ice'],
-        best: ['firefly'],
+        best: ['ellen', 'firefly'],
         avoid: 'Remembrance',
         note: 'It punishes pets, called memosprites in the game.',
       },
@@ -208,6 +207,7 @@ export const ELEMENT: Record<string, Element> = {
   hysilens: 'Physical',
   evernight: 'Ice',
   saber: 'Wind',
+  ellen: 'Ice',
 };
 
 /** The Trailblazer is one character, whatever the Path. */

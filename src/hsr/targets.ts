@@ -41,6 +41,13 @@ const BE = 'Break Effect';
 
 export const TARGETS: Record<string, Targets> = {
   acheron: { goals: goals([CR, 70], [CD, 180], ['ATK', 3650]) },
+  // HSR Build: her own trace adds 50% CRIT Rate, so 100% is during a fight.
+  'astra-yao': {
+    goals: [
+      { stat: CR, min: 100, inBattle: true },
+      ...goals(['ATK', 3000], [CD, 90]),
+    ],
+  },
   aha: { goals: goals([CR, 100], [CD]) },
   archer: { goals: goals([CR, 80, 100], [CD, 110], ['ATK', 2800]) },
   ashveil: { goals: goals([CR, 90, 100], [CD, 100], ['ATK', 2000]) },
@@ -60,6 +67,7 @@ export const TARGETS: Record<string, Targets> = {
   castorice: { goals: goals([CD, 180], [CR, 99], ['HP', 9000]) },
   cyrene: { goals: goals([CR, 50], [CD, 100], ['HP', 5000]) },
   'dan-heng-permansor-terrae': { goals: goals(['ATK', 3400]) },
+  ellen: { goals: goals([CR, 90, 100], [CD, 150], ['ATK', 2800]) },
   evanescia: { goals: goals([CR, 60], [CD, 245], ['ATK', 1900]) },
   evernight: { goals: during(goals([CR, 100], [CD, 250], ['HP', 6500])) },
   firefly: { goals: goals([BE, 235], ['ATK', 2500]) },
@@ -135,6 +143,16 @@ export const TARGETS: Record<string, Targets> = {
  * tested them. A warp one that was only tested at five copies is left out.
  */
 export const CONE_SCORES: Record<string, Record<string, number>[]> = {
+  ellen: [
+    {
+      'No Shifts on Rainy Days': 106.42,
+      'Thus Burns the Dawn': 105.96,
+      'On the Fall of an Aeon': 100,
+      'I Am As You Behold': 98.6,
+      'A Secret Vow': 96.56,
+      'Brighter Than the Sun': 95.38,
+    },
+  ],
   acheron: [
     {
       'Along the Passing Shore': 125.5,

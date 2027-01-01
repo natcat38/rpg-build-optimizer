@@ -104,6 +104,13 @@ it.each(Object.entries(MODES))('mode %s is sourced', (key, mode) => {
   expect(TEAMS.filter((t) => t.usage[key as ModeKey])).toHaveLength(21);
 });
 
+it('has a player count or a source of its own for every team', () => {
+  for (const { id, usage, source } of TEAMS) {
+    expect(Object.keys(usage).length > 0, id).toBe(!source);
+    if (source) checkSource(source);
+  }
+});
+
 it('has no team twice, and no build without a team', () => {
   const ids = (xs: string[]) => new Set(xs).size;
   expect(ids(TEAMS.map((t) => t.id))).toBe(TEAMS.length);

@@ -66,6 +66,8 @@ export const CHARACTERS: Record<string, Character> = {
   saber: { name: 'Saber', path: 'Destruction' },
   gilgamesh: { name: 'Gilgamesh', path: 'Destruction' },
   welt: { name: 'Welt', path: 'Nihility' },
+  ellen: { name: 'Ellen', path: 'Destruction' },
+  'astra-yao': { name: 'Astra Yao', path: 'Harmony' },
 };
 
 const SHOP = 'the Forgotten Hall shop';
@@ -116,6 +118,10 @@ export const LIGHT_CONES: Record<string, LightCone> = {
   "But the Battle Isn't Over": { path: 'Harmony' },
   'Planetary Rendezvous': { path: 'Harmony' },
   'Past and Future': { path: 'Harmony', from: SHOP },
+  'Flowing Nightglow': { path: 'Harmony' },
+  'The Forever Victual': { path: 'Harmony' },
+  'Carve the Moon, Weave the Clouds': { path: 'Harmony', ...PASS },
+  'Epoch Etched in Golden Blood': { path: 'Harmony' },
 
   'Though Worlds Apart': { path: 'Preservation' },
   'Journey, Forever Peaceful': { path: 'Preservation', ...PASS },
@@ -130,6 +136,8 @@ export const LIGHT_CONES: Record<string, LightCone> = {
   'Tomorrow, Together': { path: 'Elation' },
 
   'Whereabouts Should Dreams Rest': { path: 'Destruction' },
+  'No Shifts on Rainy Days': { path: 'Destruction' },
+  'Brighter Than the Sun': { path: 'Destruction' },
   'On the Fall of an Aeon': { path: 'Destruction', from: HERTA },
   'Indelible Promise': { path: 'Destruction' },
   'A Thankless Coronation': { path: 'Destruction' },
@@ -199,6 +207,7 @@ export const LIGHT_CONES: Record<string, LightCone> = {
 };
 
 export const RELIC_SETS = [
+  'The Edacious Heretic',
   'Poet of Mourning Collapse',
   'World-Remaking Deliverer',
   'Warrior Goddess of Sun and Thunder',
@@ -301,7 +310,15 @@ export const MODES: Record<ModeKey, Mode> = {
   },
 };
 
-/** Every team on the source's four lists of 21. Counts only teams without extra
+const NEW_TEAM: Source = {
+  name: 'HSR Build',
+  url: 'https://hsr-build.com/characters/ellen/build',
+  checkedOn: '2027-01-02',
+  updatedOn: '2027-01-01',
+};
+
+/** Every team on the source's four lists of 21, then teams too new to be
+ *  counted, which have a `source` of their own. Counts only teams without extra
  *  copies of limited characters, except Anomaly Arbitration, which does not say. */
 export const TEAMS: Team[] = [
   {
@@ -468,5 +485,31 @@ export const TEAMS: Team[] = [
     name: 'Evanescia with Trailblazer and Pearl',
     members: ['evanescia', 'trailblazer-elation', 'yao-guang', 'pearl'],
     usage: { as: 2.35 },
+  },
+  {
+    id: 'ellen',
+    name: 'Ellen with Robin Summeretto',
+    members: ['ellen', 'astra-yao', 'robin-summeretto', 'huohuo'],
+    usage: {},
+    source: NEW_TEAM,
+  },
+  {
+    id: 'ellen-hyacine',
+    name: 'Ellen with Hyacine',
+    members: ['ellen', 'astra-yao', 'robin-summeretto', 'hyacine'],
+    usage: {},
+    source: NEW_TEAM,
+  },
+  {
+    id: 'ellen-mortenax-blade',
+    name: 'Ellen with Mortenax Blade',
+    members: ['ellen', 'astra-yao', 'mortenax-blade', 'huohuo'],
+    usage: {},
+    source: {
+      name: 'GachaFans',
+      url: 'https://gachafans.com/hsr/guides/apocalyptic-shadow-guide',
+      checkedOn: '2027-01-02',
+      updatedOn: '2026-12-28',
+    },
   },
 ];

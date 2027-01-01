@@ -171,7 +171,7 @@ Terms read on 2027-01-01:
 - **Picker.** One mode at a time, most used first. It folds away once a team is picked.
 - **One build per character.** Gear answers are shared by every team a character is on. Nobody needed a second build.
 - **New gear clears the Speed answer.** Changing relics or ornaments changes Speed, so the app asks again. The other stats are cleared too.
-- **Mode plans.** `modes.ts` gives each fight a team from the characters owned. Fights the normal reward needs are filled first, then the damage dealer the guide names, then a matching element, then Starward, then the most used team. Nobody repeats, except in the King fight. Two sites agree on the bosses. The guide's teams built on Ellen are missing, because this tab has no build for Ellen or Astra Yao. It ignores how well built a team is, and says what is lacking instead.
+- **Mode plans.** `modes.ts` gives each fight a team from the characters owned. Fights the normal reward needs are filled first, then the damage dealer the guide names, then a matching element, then Starward, then the most used team. Nobody repeats, except in the King fight. Two sites agree on the bosses. Ellen's teams are newer than the player counts, so they have a source of their own and no usage rate. It ignores how well built a team is, and says what is lacking instead.
 - **Season end.** From its end date a mode's list says it is out of date. Its teams can still be picked.
 - **Still repeated from WuWa:** the form fields, the saved-answer checks and most of the view. Both tabs are now in one place, so extracting them is the next clean-up.
 
