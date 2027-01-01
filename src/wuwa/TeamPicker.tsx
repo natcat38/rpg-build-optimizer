@@ -53,7 +53,7 @@ export function TeamPicker({
               </span>
             )}
             {outOfDate(team, today) && (
-              <span className="text-warning mt-1 block text-sm">
+              <span className="mt-1 block text-sm text-amber">
                 Out of date (version {team.gameVersion})
               </span>
             )}
