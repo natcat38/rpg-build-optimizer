@@ -6,7 +6,7 @@ Find the **best five-piece artifact build** for a Genshin Impact character from 
 [![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnatcat38%2Frpg-build-optimizer%2Fbadges%2Fcoverage.json)](https://github.com/natcat38/rpg-build-optimizer/actions/workflows/coverage-badge.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-**▶ Live demo:** https://rpg-build-optimizer.vercel.app
+**▶ Live demo:** https://rpg-build-optimizer.vercel.app/?game=genshin
 
 ![Demo: load the sample inventory, run the exact search, and get the ranked builds with full stat sheets](docs/demo.gif)
 
@@ -34,6 +34,8 @@ A GOOD-file upload unlocks the four account-level features — Roster, Teams, Pl
 - **One plan** — optimised builds for all eight members over your shared inventory, plus one farming list.
 - **Investment advice** — which characters to pull for and which weapons to craft, ranked by the team-score points each would unlock.
 
+**Wuthering Waves** has its own tab: pick a team, answer a short form, and get one thing to do next, taken from published guides. It covers Prydwen's top 12 teams.
+
 ## Quick start
 
 ```bash
@@ -55,7 +57,7 @@ Every architectural decision and its rationale lives in [`docs/adr/`](./docs/adr
 - **Static app, one optional function** — imports, the optimiser, roster scoring, and share links all run in the browser; builds encode into self-contained URLs via the native `CompressionStream` API. The only server code is the optional AI-explain endpoint, which is off on the public demo ([ADR-0025](docs/adr/0025-static-app-plus-one-serverless-function.md)).
 - **Off the main thread** — the search runs in a Web Worker with live progress, cancellation, and run-superseding, so the UI never freezes mid-search.
 - **CI as a quality gate** — typecheck, lint, format, tests with coverage, and a bundle-size budget run on every PR to a branch-protected `main`. Lighthouse is a report-only run against production on every push to `main` and weekly (`.github/workflows/lighthouse.yml`).
-- **Decisions are documented** — 28 ADRs record what was built, what was rejected, and why — including complexity that was deliberately removed ([ADR-0012](docs/adr/0012-collapse-gameadapter-seam-to-concrete-adapter.md)).
+- **Decisions are documented** — 29 ADRs record what was built, what was rejected, and why — including complexity that was deliberately removed ([ADR-0012](docs/adr/0012-collapse-gameadapter-seam-to-concrete-adapter.md)).
 
 ## Tech stack
 
@@ -70,7 +72,6 @@ An optional Claude-powered plain-English explanation of the optimised build, ser
 - **Full rotation damage simulation** (energy, cooldowns, buff uptime) — the damage objective ranks a character's own artifacts via a closed-form target function, not a rotation sim; that's gcsim's job ([ADR-0016](docs/adr/0016-damage-engine-objective.md)).
 - **Public leaderboards or accounts** — the app stores nothing server-side and has no accounts; a build gallery would require introducing a real backend ([ADR-0025](docs/adr/0025-static-app-plus-one-serverless-function.md)).
 - **i18n** — all copy is curated, hand-written English content (labels, meta targets, comp archetypes); translating it is out of scope for a single-maintainer portfolio project.
-- **Multi-game support** — the speculative `GameAdapter` seam for a second game was removed as unearned complexity; `genshinAdapter` is now a concrete, Genshin-specific object ([ADR-0012](docs/adr/0012-collapse-gameadapter-seam-to-concrete-adapter.md)).
 
 ## Data & license
 

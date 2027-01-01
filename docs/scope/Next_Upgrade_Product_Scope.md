@@ -50,8 +50,8 @@ Instead, she fills in a short form for the characters on the chosen team, with a
 
 The owner cannot be expected to spot a bad recommendation, so the app has to.
 
-1. **Every fact has a source, a date and a version.** No source, not shown.
-2. **Two sources for each build.** The official guide and one independent guide are compared. If they disagree, the app shows `Guides disagree` with both, and does not pick silently.
+1. **Every fact has a source, a date and a version.** No source, not shown. The one exception is pacing the app chooses itself, such as skill stops, which is labelled as our own rule of thumb.
+2. **Two sources where we can get them.** A character with one guide is marked `One guide`. With two, the independent guides are compared, with a link to the official page. If they disagree, the app shows `Guides disagree` with both, and does not pick silently.
 3. **Evidence is labelled:** `Used by players` with the sample size, or `Expert opinion`.
 4. **Automatic checks block bad data.** Characters, weapons and sets must exist. The weapon must fit the character. Set pieces must add up. Skill targets cannot exceed the cap. Teams must have the right number of different characters.
 5. **Old data expires.** When a season or version ends, its teams are marked out of date and stop being recommended.
@@ -72,8 +72,8 @@ The layout follows that structure but uses its own design and no copied artwork.
 
 ```text
 Do this next
-Raise [character]'s [skill] from 6 to 10.
-Why? Both guides rank it first, and it is below target.
+Raise [character]'s top three skills to 8.
+Why? Both guides rank them highest, and they are below target.
 ```
 
 ### Phase 1 ranking rule
@@ -88,6 +88,18 @@ Take the first unmet step for each character, then rank the team's main damage d
 6. Substats are weak.
 
 This is a rule of thumb, not a damage calculation, and the page says so. **Phase 1 cannot say how much stronger a battle pass weapon is than more farming.** Phase 2 answers that.
+
+### Advice from real stats (added 2027-01-01)
+
+The owner tried the tab on a well-built team. Every box said `Done`, so it had nothing left to say. Once a character passes every check, the tab now uses their real crit stats to say:
+
+- which substat to look for next, and about how much damage one more gives
+- whether the 4-cost main stat should change, given the weapon and set worn now
+- when a stat is wasted or there is spare Energy Regen to trade
+- how much better each listed weapon is than the one equipped
+- for a support, whether the team buff is already at its maximum
+
+These are estimates of one character's own damage and say so. They do not promise an endgame clear: rotation and enemies matter too.
 
 ### Missing data
 
@@ -121,6 +133,22 @@ Settled by the owner on 2026-12-31:
 - Teams follow what other players use in the current endgame, not a fixed list
 - Account data should not depend on Inventory Kamera
 - The interface can be reworked
+
+Settled after the owner tried the WuWa mock-up (2026-12-31):
+
+- The screen is a checklist: one row per character, and tapping a box changes that answer
+- A character's top three skills are raised together in stops, not one at a time. The stops are 6, 8 and 10. 10 is the game's cap, 6 and 8 are our own pacing and say so
+- A wrong gear set and its main stats are one step. Main stats are a step of their own only when the set is already right
+- Everyone goes to level 80. Only the main damage dealer goes on to 90, last of all
+- Prydwen and Mobalytics are the two guides, on trial for the first team: Hsin, Suoming and The Shorekeeper
+- Characters added after that use Prydwen alone, marked `One guide` (2027-01-01)
+- The ranking order stays as written, including paid steps for the main damage dealer before teammates
+
+Settled after the owner tried the built tab (2027-01-01):
+
+- Damage estimates for the first team come before more teams. This brings part of phase 2 forward
+- An agent may read the owner's own character data from the official site in her browser when she asks. It picks out her stats and does not save the page. The app itself still does not read the site
+- Build advice must fit the weapon and stats she has, not only the ideal build
 
 Defaults chosen for her, open to change:
 
