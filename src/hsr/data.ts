@@ -1,0 +1,472 @@
+/** The game's names, where light cones come from, and the most played teams.
+ *  Each comes from a page we read. The builds are in `builds.ts`. */
+import { CHECKED, LIST } from './builds';
+import type {
+  Build,
+  Character,
+  LightCone,
+  Mode,
+  ModeKey,
+  Source,
+  Team,
+} from './types';
+
+/** Skill caps and bonus abilities. */
+export const SKILL_SOURCE: Source = {
+  name: 'HSR Build',
+  url: 'https://hsr-build.com/characters/castorice',
+  checkedOn: CHECKED,
+  updatedOn: CHECKED,
+};
+
+/** The order: levels, light cone, skills, then relics. */
+export const LEVELLING_SOURCE: Source = {
+  name: 'Icy Veins',
+  url: 'https://www.icy-veins.com/honkai-star-rail/character-leveling',
+  checkedOn: CHECKED,
+  updatedOn: '2025-07-05',
+};
+
+export const CHARACTERS: Record<string, Character> = {
+  castorice: { name: 'Castorice', path: 'Remembrance' },
+  evernight: { name: 'Evernight', path: 'Remembrance' },
+  cyrene: { name: 'Cyrene', path: 'Remembrance' },
+  hyacine: { name: 'Hyacine', path: 'Remembrance' },
+  'silver-wolf-lv-999': { name: 'Silver Wolf LV.999', path: 'Elation' },
+  aha: { name: 'Aha', path: 'Elation' },
+  'yao-guang': { name: 'Yao Guang', path: 'Elation' },
+  pearl: { name: 'Pearl', path: 'Elation' },
+  'himeko-nova': { name: 'Himeko Nova', path: 'Erudition' },
+  sparkle: { name: 'Sparkle', path: 'Harmony' },
+  sunday: { name: 'Sunday', path: 'Harmony' },
+  'dan-heng-permansor-terrae': {
+    name: 'Dan Heng (Permansor Terrae)',
+    path: 'Preservation',
+  },
+  evanescia: { name: 'Evanescia', path: 'Elation' },
+  sparxie: { name: 'Sparxie', path: 'Elation' },
+  'trailblazer-elation': { name: 'Trailblazer (Elation)', path: 'Elation' },
+  firefly: { name: 'Firefly', path: 'Destruction' },
+  fugue: { name: 'Fugue', path: 'Nihility' },
+  'the-dahlia': { name: 'The Dahlia', path: 'Nihility' },
+  lingsha: { name: 'Lingsha', path: 'Abundance' },
+  'ruan-mei': { name: 'Ruan Mei', path: 'Harmony' },
+  'trailblazer-harmony': { name: 'Trailblazer (Harmony)', path: 'Harmony' },
+  archer: { name: 'Archer', path: 'Hunt' },
+  'rin-tohsaka': { name: 'Rin Tohsaka', path: 'Erudition' },
+  acheron: { name: 'Acheron', path: 'Nihility' },
+  'mortenax-blade': { name: 'Mortenax Blade', path: 'Nihility' },
+  tribbie: { name: 'Tribbie', path: 'Harmony' },
+  ashveil: { name: 'Ashveil', path: 'Hunt' },
+  huohuo: { name: 'Huohuo', path: 'Abundance' },
+  hysilens: { name: 'Hysilens', path: 'Nihility' },
+  'black-swan': { name: 'Black Swan', path: 'Nihility' },
+  kafka: { name: 'Kafka', path: 'Nihility' },
+  'robin-summeretto': { name: 'Robin Summeretto', path: 'Remembrance' },
+  saber: { name: 'Saber', path: 'Destruction' },
+  gilgamesh: { name: 'Gilgamesh', path: 'Destruction' },
+  welt: { name: 'Welt', path: 'Nihility' },
+};
+
+const SHOP = 'the Forgotten Hall shop';
+const HERTA = "Herta's Store";
+const PASS = { from: 'the battle pass', paid: true } as const;
+
+/** Shop stock: icy-veins.com/honkai-star-rail/priceless-jewels and the source
+ *  lines in the Icy Veins guides. */
+export const LIGHT_CONES: Record<string, LightCone> = {
+  'Make Farewells More Beautiful': { path: 'Remembrance' },
+  "To Evernight's Stars": { path: 'Remembrance' },
+  'The Flower Remembers': { path: 'Remembrance', ...PASS },
+  'Sweat Now, Cry Less': { path: 'Remembrance', ...PASS },
+  "The Story's Next Page": { path: 'Remembrance' },
+  'Victory In a Blink': { path: 'Remembrance', from: SHOP },
+  'Long May Rainbows Adorn the Sky': { path: 'Remembrance' },
+  'This Love, Forever': { path: 'Remembrance' },
+  'Time Woven Into Gold': { path: 'Remembrance' },
+  "Memory's Curtain Never Falls": { path: 'Remembrance', from: HERTA },
+  'Time Waits for No One': { path: 'Abundance' },
+  'Post-Op Conversation': { path: 'Abundance' },
+  'Flames Afar': { path: 'Destruction', from: SHOP },
+
+  'Welcome to the Cosmic City': { path: 'Elation' },
+  "Today's Good Luck": { path: 'Elation', ...PASS },
+  "Mushy Shroomy's Adventures": { path: 'Elation', from: SHOP },
+  'Upon the First Echo of "Aha"': { path: 'Elation' },
+  'Elation Brimming With Blessings': { path: 'Elation' },
+  "See You at the World's End!": { path: 'Elation' },
+  'When She Decided to See': { path: 'Elation' },
+  Sneering: { path: 'Elation' },
+  'Colors for Tomorrow': { path: 'Elation' },
+  'Until the Flowers Bloom Again': { path: 'Elation' },
+
+  'A Star That Lights the Night': { path: 'Erudition' },
+  'Into the Unreachable Veil': { path: 'Erudition' },
+  'Night on the Milky Way': { path: 'Erudition' },
+  'Before Dawn': { path: 'Erudition' },
+  "Geniuses' Repose": { path: 'Erudition' },
+  'Today Is Another Peaceful Day': { path: 'Erudition', ...PASS },
+  'The Day The Cosmos Fell': { path: 'Erudition', from: SHOP },
+  'The Seriousness of Breakfast': { path: 'Erudition', from: SHOP },
+
+  'Shine Bright Like Her': { path: 'Harmony' },
+  'Dance! Dance! Dance!': { path: 'Harmony' },
+  'A Grounded Ascent': { path: 'Harmony' },
+  'Earthly Escapade': { path: 'Harmony' },
+  "But the Battle Isn't Over": { path: 'Harmony' },
+  'Planetary Rendezvous': { path: 'Harmony' },
+  'Past and Future': { path: 'Harmony', from: SHOP },
+
+  'Though Worlds Apart': { path: 'Preservation' },
+  'Journey, Forever Peaceful': { path: 'Preservation', ...PASS },
+  'Thus Burns the Dawn': { path: 'Destruction' },
+  'Day One of My New Life': { path: 'Preservation' },
+  'Trend of the Universal Market': { path: 'Preservation' },
+  'Moment of Victory': { path: 'Preservation' },
+  'We Are Wildfire': { path: 'Preservation', from: SHOP },
+  'Texture of Memories': { path: 'Preservation', from: HERTA },
+
+  'Dazzled by a Flowery World': { path: 'Elation' },
+  'Tomorrow, Together': { path: 'Elation' },
+
+  'Whereabouts Should Dreams Rest': { path: 'Destruction' },
+  'On the Fall of an Aeon': { path: 'Destruction', from: HERTA },
+  'Indelible Promise': { path: 'Destruction' },
+  'A Thankless Coronation': { path: 'Destruction' },
+  'I Am As You Behold': { path: 'Destruction' },
+  'A Trail of Bygone Blood': { path: 'Destruction', ...PASS },
+  'A Secret Vow': { path: 'Destruction' },
+  'Something Irreplaceable': { path: 'Destruction' },
+
+  'Long Road Leads Home': { path: 'Nihility' },
+  'Lies Dance on the Breeze': { path: 'Nihility' },
+  'Resolution Shines As Pearls of Sweat': { path: 'Nihility' },
+  'Solitary Healing': { path: 'Nihility', from: HERTA },
+  'Before the Tutorial Mission Starts': {
+    path: 'Nihility',
+    from: 'a mission reward',
+  },
+  'Never Forget Her Flame': { path: 'Nihility' },
+  'Holiday Thermae Escapade': { path: 'Nihility', ...PASS },
+  Fermata: { path: 'Nihility', from: SHOP },
+  'Along the Passing Shore': { path: 'Nihility' },
+  'Incessant Rain': { path: 'Nihility' },
+  'Good Night and Sleep Well': { path: 'Nihility' },
+  'Boundless Choreo': { path: 'Nihility' },
+  'Reforged in Hellfire': { path: 'Nihility' },
+  'Why Does the Ocean Sing': { path: 'Nihility' },
+  'Reforged Remembrance': { path: 'Nihility' },
+  'Those Many Springs': { path: 'Nihility' },
+  'Patience Is All You Need': { path: 'Nihility' },
+  'Eyes of the Prey': { path: 'Nihility' },
+  "It's Showtime": { path: 'Nihility' },
+  'In the Name of the World': { path: 'Nihility' },
+
+  'Scent Alone Stays True': { path: 'Abundance' },
+  'Quid Pro Quo': { path: 'Abundance', from: SHOP },
+  'What Is Real?': { path: 'Abundance' },
+  "Unto Tomorrow's Morrow": { path: 'Abundance', ...PASS },
+  'Echoes of the Coffin': { path: 'Abundance' },
+  'Night of Fright': { path: 'Abundance' },
+  "Dream's Montage": { path: 'Abundance' },
+  'Shared Feeling': { path: 'Abundance' },
+
+  'Past Self in Mirror': { path: 'Harmony' },
+  'In Pursuit of the Wind': { path: 'Harmony', ...PASS },
+  'Memories of the Past': { path: 'Harmony' },
+  'Meshing Cogs': { path: 'Harmony' },
+  'If Time Were a Flower': { path: 'Harmony' },
+  'Poised to Bloom': { path: 'Harmony' },
+
+  'The Finale of a Lie': { path: 'Hunt' },
+  'The Hell Where Ideals Burn': { path: 'Hunt' },
+  'Baptism of Pure Thought': { path: 'Hunt' },
+  'Cruising in the Stellar Sea': { path: 'Hunt', from: HERTA },
+  'See You at the End': { path: 'Hunt', ...PASS },
+  'Only Silence Remains': { path: 'Hunt' },
+  Swordplay: { path: 'Hunt' },
+  'In the Night': { path: 'Hunt' },
+  'Final Victor': { path: 'Hunt', from: SHOP },
+  'Worrisome, Blissful': { path: 'Hunt' },
+
+  'Flickering Stars': { path: 'Erudition' },
+  'Life Should Be Cast to Flames': { path: 'Erudition' },
+  'Eternal Calculus': { path: 'Erudition', from: HERTA },
+  'Make the World Clamor': { path: 'Erudition' },
+
+  'Rise and Sing': { path: 'Remembrance' },
+  Shadowburn: { path: 'Remembrance' },
+};
+
+export const RELIC_SETS = [
+  'Poet of Mourning Collapse',
+  'World-Remaking Deliverer',
+  'Warrior Goddess of Sun and Thunder',
+  'Ever-Glorious Magical Girl',
+  'Dreamlit Actor',
+  'Diviner of Distant Reach',
+  'As Navigator Isee Sees It',
+  "Sacerdos' Relived Ordeal",
+  'Self-Enshrouded Recluse',
+  'Iron Cavalry Against the Scourge',
+  'Thief of Shooting Meteor',
+  'Eagle of Twilight Line',
+  'Scholar Lost in Erudition',
+  'Passerby of Wandering Cloud',
+  'Genius of Brilliant Stars',
+  'Wavestrider Captain',
+  'The Ashblazing Grand Duke',
+  'Divine-Querying Master Smith',
+  'Pioneer Diver of Dead Waters',
+  'Longevous Disciple',
+  'Watchmaker, Master of Dream Machinations',
+  'Messenger Traversing Hackerspace',
+  'Prisoner in Deep Confinement',
+  'Band of Sizzling Thunder',
+  'Champion of Streetwise Boxing',
+];
+
+export const ORNAMENT_SETS = [
+  "Bone Collection's Serene Demesne",
+  'Arcadia of Woven Dreams',
+  'The Wondrous BananAmusement Park',
+  'Sprightly Vonwacq',
+  'Amphoreus, The Eternal Land',
+  'Giant Tree of Rapt Brooding',
+  'Punklorde Stage Zero',
+  "God's Moment of Joy",
+  'Broken Keel',
+  'Lushaka, the Sunken Seas',
+  'City of Converging Stars',
+  'Fallen Star Anchorage',
+  'Rutilant Arena',
+  'Sigonia, the Unclaimed Desolation',
+  'Penacony, Land of the Dreams',
+  'Fleet of the Ageless',
+  'Forge of the Kalpagni Lantern',
+  'Talia: Kingdom of Banditry',
+  'Tengoku@Livestream',
+  'Izumo Gensei and Takama Divine Realm',
+  'Inert Salsotto',
+  'Space Sealing Station',
+  'Firmament Frontline: Glamoth',
+  'Duran, Dynasty of Running Wolves',
+  'Revelry by the Sea',
+  'Pan-Cosmic Commercial Enterprise',
+  'Cosmic Life Sciences Institute',
+  'Subspace ASC Center',
+];
+
+export const BUILDS: Record<string, Build> = Object.fromEntries(
+  LIST.map((b) => [b.id, b]),
+);
+
+const USAGE = (slug: string): Source => ({
+  name: 'HSR Build, from Prydwen player data',
+  url: `https://hsr-build.com/best-teams/${slug}`,
+  checkedOn: CHECKED,
+  updatedOn: '2026-12-17',
+});
+
+/** `endsOn` dates: gachafans.com schedules for 4.7 and 4.8. Anomaly Arbitration
+ *  changes with every version: icy-veins.com/honkai-star-rail/anomaly-arbitration. */
+export const MODES: Record<ModeKey, Mode> = {
+  moc: {
+    name: 'Memory of Chaos',
+    season: 'Echo of Darkness',
+    sample: 12390,
+    endsOn: '2027-01-25',
+    source: USAGE('memory-of-chaos'),
+  },
+  pf: {
+    name: 'Pure Fiction',
+    season: 'Fiction Made Truth',
+    sample: 15005,
+    endsOn: '2027-01-11',
+    source: USAGE('pure-fiction'),
+  },
+  as: {
+    name: 'Apocalyptic Shadow',
+    season: "Navigator's Netherveil",
+    sample: 16355,
+    endsOn: '2026-12-28',
+    source: USAGE('apocalyptic-shadow'),
+  },
+  aa: {
+    name: 'Anomaly Arbitration',
+    season: 'version 4.7',
+    sample: 13958,
+    endsOn: '2026-12-23',
+    source: USAGE('anomaly-arbitration'),
+  },
+};
+
+/** Every team on the source's four lists of 21. Counts only teams without extra
+ *  copies of limited characters, except Anomaly Arbitration, which does not say. */
+export const TEAMS: Team[] = [
+  {
+    id: 'silver-wolf',
+    name: 'Silver Wolf LV.999 with Aha and Yao Guang',
+    members: ['silver-wolf-lv-999', 'aha', 'yao-guang', 'pearl'],
+    usage: { moc: 37.53, pf: 32.8, as: 29.68, aa: 29.5 },
+  },
+  {
+    id: 'castorice',
+    name: 'Castorice with Cyrene',
+    members: ['castorice', 'evernight', 'cyrene', 'hyacine'],
+    usage: { moc: 30.37, pf: 29.85, as: 43.52, aa: 23.62 },
+  },
+  {
+    id: 'evanescia',
+    name: 'Evanescia with Aha',
+    members: ['evanescia', 'aha', 'yao-guang', 'pearl'],
+    usage: { moc: 12.72, pf: 13.69, as: 11.82, aa: 10.55 },
+  },
+  {
+    id: 'silver-wolf-sparxie-aha',
+    name: 'Silver Wolf LV.999 with Sparxie and Aha',
+    members: ['silver-wolf-lv-999', 'sparxie', 'aha', 'pearl'],
+    usage: { moc: 11.84, pf: 11.23, as: 10.44, aa: 8.66 },
+  },
+  {
+    id: 'firefly-lingsha',
+    name: 'Firefly with Lingsha',
+    members: ['firefly', 'fugue', 'the-dahlia', 'lingsha'],
+    usage: { moc: 9.19, pf: 5.7, as: 6.59, aa: 4.76 },
+  },
+  {
+    id: 'archer',
+    name: 'Archer with Dan Heng',
+    members: ['archer', 'rin-tohsaka', 'sparkle', 'dan-heng-permansor-terrae'],
+    usage: { moc: 7.58, pf: 5.53, as: 4.2, aa: 8.93 },
+  },
+  {
+    id: 'himeko-nova',
+    name: 'Himeko Nova with Sparkle',
+    members: ['himeko-nova', 'sparkle', 'sunday', 'dan-heng-permansor-terrae'],
+    usage: { moc: 6.04, pf: 6.93, as: 7.71, aa: 7.36 },
+  },
+  {
+    id: 'silver-wolf-sparxie-yao-guang',
+    name: 'Silver Wolf LV.999 with Sparxie and Yao Guang',
+    members: ['silver-wolf-lv-999', 'sparxie', 'yao-guang', 'pearl'],
+    usage: { moc: 5.84, pf: 7.51, as: 10.56, aa: 10.49 },
+  },
+  {
+    id: 'acheron',
+    name: 'Acheron with Tribbie and Hyacine',
+    members: ['acheron', 'mortenax-blade', 'tribbie', 'hyacine'],
+    usage: { moc: 5.75, pf: 6.32, aa: 6.37 },
+  },
+  {
+    id: 'firefly-ruan-mei',
+    name: 'Firefly with Ruan Mei',
+    members: ['firefly', 'fugue', 'ruan-mei', 'the-dahlia'],
+    usage: { moc: 5.56, pf: 3.04, as: 3.88, aa: 2.81 },
+  },
+  {
+    id: 'castorice-robin',
+    name: 'Castorice with Robin Summeretto',
+    members: ['castorice', 'evernight', 'robin-summeretto', 'hyacine'],
+    usage: { moc: 4.97, pf: 6.06, as: 8.4, aa: 4.22 },
+  },
+  {
+    id: 'firefly-trailblazer',
+    name: 'Firefly with Trailblazer',
+    members: ['firefly', 'fugue', 'trailblazer-harmony', 'the-dahlia'],
+    usage: { moc: 4.12, pf: 2.8, as: 2.66 },
+  },
+  {
+    id: 'hysilens',
+    name: 'Hysilens with Dan Heng',
+    members: ['hysilens', 'black-swan', 'kafka', 'dan-heng-permansor-terrae'],
+    usage: { moc: 3.91, pf: 4.57, as: 2.63, aa: 5.54 },
+  },
+  {
+    id: 'hysilens-huohuo',
+    name: 'Hysilens with Huohuo',
+    members: ['hysilens', 'black-swan', 'kafka', 'huohuo'],
+    usage: { moc: 3.49, pf: 4.49, aa: 2.61 },
+  },
+  {
+    id: 'evernight',
+    name: 'Evernight with Cyrene',
+    members: ['evernight', 'cyrene', 'robin-summeretto', 'hyacine'],
+    usage: { moc: 3.29, pf: 2.44, as: 3.02, aa: 3.22 },
+  },
+  {
+    id: 'saber',
+    name: 'Saber with Gilgamesh',
+    members: ['saber', 'gilgamesh', 'robin-summeretto', 'huohuo'],
+    usage: { moc: 3.22, pf: 3.37, as: 2.37, aa: 2.91 },
+  },
+  {
+    id: 'castorice-tribbie',
+    name: 'Castorice with Tribbie',
+    members: ['castorice', 'evernight', 'tribbie', 'hyacine'],
+    usage: { moc: 2.9, pf: 2.95, as: 4.26 },
+  },
+  {
+    id: 'acheron-ashveil',
+    name: 'Acheron with Ashveil',
+    members: ['acheron', 'ashveil', 'mortenax-blade', 'hyacine'],
+    usage: { moc: 2.77, pf: 2.38, aa: 2.76 },
+  },
+  {
+    id: 'archer-huohuo',
+    name: 'Archer with Huohuo',
+    members: ['archer', 'rin-tohsaka', 'sparkle', 'huohuo'],
+    usage: { moc: 2.58, as: 4.43, aa: 4.03 },
+  },
+  {
+    id: 'acheron-huohuo',
+    name: 'Acheron with Tribbie and Huohuo',
+    members: ['acheron', 'mortenax-blade', 'tribbie', 'huohuo'],
+    usage: { moc: 2.58, pf: 3.66, aa: 3.11 },
+  },
+  {
+    id: 'himeko-nova-robin-sunday',
+    name: 'Himeko Nova with Robin Summeretto and Sunday',
+    members: [
+      'himeko-nova',
+      'robin-summeretto',
+      'sunday',
+      'dan-heng-permansor-terrae',
+    ],
+    usage: { moc: 2.44, as: 2.49, aa: 2.8 },
+  },
+  {
+    id: 'evanescia-huohuo',
+    name: 'Evanescia with Trailblazer and Huohuo',
+    members: ['evanescia', 'trailblazer-elation', 'yao-guang', 'huohuo'],
+    usage: { pf: 3.93, as: 3.22 },
+  },
+  {
+    id: 'himeko-nova-welt',
+    name: 'Himeko Nova with Robin Summeretto and Welt',
+    members: [
+      'himeko-nova',
+      'robin-summeretto',
+      'welt',
+      'dan-heng-permansor-terrae',
+    ],
+    usage: { pf: 2.36, as: 2.55, aa: 2.56 },
+  },
+  {
+    id: 'silver-wolf-trailblazer',
+    name: 'Silver Wolf LV.999 with Trailblazer',
+    members: [
+      'silver-wolf-lv-999',
+      'trailblazer-elation',
+      'yao-guang',
+      'pearl',
+    ],
+    usage: { as: 2.9, aa: 3.42 },
+  },
+  {
+    id: 'evanescia-trailblazer',
+    name: 'Evanescia with Trailblazer and Pearl',
+    members: ['evanescia', 'trailblazer-elation', 'yao-guang', 'pearl'],
+    usage: { as: 2.35 },
+  },
+];

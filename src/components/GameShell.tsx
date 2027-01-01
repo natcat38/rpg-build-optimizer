@@ -11,6 +11,7 @@ import { safeStorage } from '../state/safeStorage';
 // Each game is its own download, so a WuWa visit never fetches the optimiser.
 const App = lazy(() => import('./App').then((m) => ({ default: m.App })));
 const WuwaView = lazy(() => import('../wuwa/WuwaView'));
+const HsrView = lazy(() => import('../hsr/HsrView'));
 
 const GAMES = ['WuWa', 'HSR', 'Genshin'] as const;
 type Game = (typeof GAMES)[number];
@@ -69,14 +70,9 @@ export function GameShell() {
           </Suspense>
         )}
         {game === 'HSR' && (
-          <main className="relative z-10 mx-auto max-w-3xl px-5 py-12 lg:max-w-7xl">
-            <h1 className="font-display text-3xl font-bold text-paper">
-              HSR is coming soon
-            </h1>
-            <p className="mt-2 text-muted">
-              It will work the same way as the WuWa tab.
-            </p>
-          </main>
+          <Suspense fallback={LOADING}>
+            <HsrView />
+          </Suspense>
         )}
       </div>
     </>

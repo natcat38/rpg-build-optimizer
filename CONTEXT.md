@@ -84,6 +84,22 @@ different there than in the Genshin terms above. Each game is its own module
 - **Step** — the single next action the ranking gives, such as "Raise Hsin's top three skills to 8".
 - **Skill stop** — a level (6, 8, 10) the shared top skills are raised to together. 6 and 8 are the app's own pacing, not from a guide.
 
+### Honkai: Star Rail (HSR)
+
+These apply to the HSR tab only. **Build**, **step** and **skill stop** mean the same as in WuWa.
+
+- **Light cone** — what a character equips as a weapon. Its effect only works on a character of the same **Path**.
+- **Path** — a character's class, such as Remembrance or Harmony.
+- **Trace** — a node on a character's skill page. The UI says "skills" for the ones with levels.
+- **Bonus ability** — one of three large trace nodes, unlocked once and never levelled.
+- **Memosprite** — a summoned ally with its own skills. The UI says "pet".
+- **Relics** — the four gear pieces: head, hands, body and feet.
+- **Ornaments** — the two planar gear pieces: sphere and rope. They have their own sets.
+- **Speed target** — the Speed the guides accept, as a minimum or a ceiling. Missing when a guide advises against one.
+- **Stat target** — a number a guide wants on the character page, such as 60% CRIT Rate. Speed has its own term above.
+- **Light cone score** — a guide's relative damage for one light cone on one character. Compare within one guide only.
+- **Mode** — one of the four endgame modes. Each has its own team list, season and end date.
+
 ### Five things called "score"
 
 CONTEXT.md's own vocabulary and the code both use "score"/"grade" for five
