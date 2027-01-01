@@ -302,7 +302,7 @@ export function describe(m: Member, step: Step): Words {
 }
 
 /** Says so when a listed light cone is not the best one. */
-function weakCone(m: Member): string[] {
+export function weakCone(m: Member): string[] {
   const [best] = betterCones(m);
   return best
     ? [

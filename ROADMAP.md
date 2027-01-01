@@ -1,7 +1,7 @@
 # Roadmap — RPG Build Optimizer
 
 **Current stage: Build**
-**Next up:** Slice 8 (patch runbook; the mode plans part is written, and Whimpering Wastes needs new data after 2027-01-18), and Slice 5c (which single echo to replace) once we have a build card image, in the [WuWa tech scope](docs/scope/Next_Upgrade_Tech_Scope.md). Every tab now shows what an endgame team lacks (2027-01-02); an HSR plan per fight is not built and needs sourced boss data. The HSR tab is built: 25 teams in all four endgame modes, plus relic advice for the light cone worn. Relic advice follows the guide's targets and shows no damage percentage, because our estimate [failed against a simulation](docs/research/hsr-guide-check.md#compared-with-a-simulation). The owner checks that the advice makes sense on their account (see the [HSR tech scope](docs/scope/HSR_Tech_Scope.md)).
+**Next up:** Slice 8 (patch runbook; the mode plans part is written, and Whimpering Wastes needs new data after 2027-01-18), and Slice 5c (which single echo to replace) once we have a build card image, in the [WuWa tech scope](docs/scope/Next_Upgrade_Tech_Scope.md). Every tab now shows what an endgame team lacks (2027-01-02); the HSR tab also plans a team for each fight of all four modes (Pure Fiction needs new data after 2027-01-11, Memory of Chaos after 2027-01-25, Anomaly Arbitration after 2027-02-01, Apocalyptic Shadow after 2027-02-08). The HSR tab is built: 25 teams in all four endgame modes, plus relic advice for the light cone worn. Relic advice follows the guide's targets and shows no damage percentage, because our estimate [failed against a simulation](docs/research/hsr-guide-check.md#compared-with-a-simulation). The owner checks that the advice makes sense on their account (see the [HSR tech scope](docs/scope/HSR_Tech_Scope.md)).
 
 Lifecycle: Define → Plan → Build → Verify → Review → Ship.
 Agents: read this file at session start, state the current stage and next unchecked item before any other work, and update this file (checkboxes + Current stage + Next up) before ending. Product and design decisions belong to the user — elicit them with questions, never decide for them.
@@ -14,7 +14,7 @@ v1.0.0 completed one full cycle (see `CHANGELOG.md`). The boxes below are for th
       Exit: user has signed off the product scope. Skills: superpowers:brainstorming, grill-with-docs, feature-scope-docs.
 - [x] 2 · Plan — [WuWa tech scope](docs/scope/Next_Upgrade_Tech_Scope.md) approved 2027-01-01
       Exit: numbered vertical slices exist and the user approves. Skills: superpowers:writing-plans, to-issues, hallmark (design direction).
-- [ ] 3 · Build — WuWa slices 1 to 8: 1 to 5b, 6 and 7 merged (#181), 5d built. HSR slices 1 to 9 built
+- [ ] 3 · Build — WuWa slices 1 to 8: 1 to 5b, 6 and 7 merged (#181), 5d built. HSR slices 1 to 9 and the mode plans built
       Exit: all slices to the cut line done, CI green. Skills: tdd, ponytail.
 - [ ] 4 · Verify — the real thing works end to end
       Exit: no known broken flows. Skills: run, webapp-testing, diagnose.

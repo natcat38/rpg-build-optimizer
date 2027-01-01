@@ -255,6 +255,6 @@ export function applyStep(
 }
 
 /** True once the season a team list was counted in has ended. */
-export const isOutOfDate = (mode: Mode, now = new Date()) =>
+export const isOutOfDate = (mode: Pick<Mode, 'endsOn'>, now = new Date()) =>
   // Swedish dates are written YYYY-MM-DD.
   now.toLocaleDateString('sv-SE') >= mode.endsOn;

@@ -9,6 +9,7 @@ import { AnswerEditor } from './AnswerEditor';
 import { Checklist } from './Checklist';
 import { LIGHT_CONES, TEAMS } from './data';
 import { GearAdvice } from './GearAdvice';
+import { ModePlan } from './ModePlan';
 import { NextStepCard } from './NextStepCard';
 import {
   applyStep,
@@ -46,6 +47,15 @@ export default function HsrView() {
     setOpen({ characterKey, part });
     setJump((n) => n + 1);
   };
+
+  function pickTeam(id: string) {
+    // Rendered now, because the card does not exist before the first pick.
+    flushSync(() => {
+      account.setTeam(id);
+      setOpen(undefined);
+    });
+    card.current?.focus();
+  }
 
   function done({ member, step }: NonNullable<typeof next>) {
     snapshot();
@@ -109,18 +119,12 @@ export default function HsrView() {
             }
           />
         )}
+        <ModePlan account={account} onOpen={pickTeam} />
         <TeamPicker
           account={account}
           key={team?.id}
           selected={team}
-          onPick={(id) => {
-            // Rendered now, because the card does not exist before the first pick.
-            flushSync(() => {
-              account.setTeam(id);
-              setOpen(undefined);
-            });
-            card.current?.focus();
-          }}
+          onPick={pickTeam}
         />
         <GearAdvice members={members} />
         {team && (
@@ -173,7 +177,7 @@ export default function HsrView() {
       </main>
       <footer className="mt-10 text-xs text-muted">
         Your answers are saved in this browser only. Not made or endorsed by
-        HoYoverse, Prydwen, HSR Build, Icy Veins or Eneba.
+        HoYoverse, Prydwen, HSR Build, Icy Veins, GachaFans or Eneba.
       </footer>
     </div>
   );

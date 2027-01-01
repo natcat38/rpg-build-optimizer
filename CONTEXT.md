@@ -102,6 +102,8 @@ These apply to the HSR tab only. **Build**, **step** and **skill stop** mean the
 - **Stat target** — a number a guide wants on the character page, such as 60% CRIT Rate. Speed has its own term above.
 - **Light cone score** — a guide's relative damage for one light cone on one character. Compare within one guide only.
 - **Mode** — one of the four endgame modes. Each has its own team list, season and end date.
+- **Mode plan (HSR)** — one team for each fight of a mode, from the characters the player owns (`src/hsr/modes.ts`). Its season can be newer than the team list's.
+- **Starward** — a harder third fight for a third team. The normal reward does not need it.
 
 ### Five things called "score"
 
