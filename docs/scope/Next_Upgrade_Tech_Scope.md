@@ -142,11 +142,13 @@ Weapons carry `type` and, where it applies, `buyable: 'battle-pass' | 'craft'` w
 | Suoming (Unison) | Same        | Match                   | Two: Forte and Intro. They differ on the third |
 | The Shorekeeper  | Same        | Match                   | One: Intro. Mobalytics ranks only that one     |
 
-⚠️ [Mobalytics' terms](https://mobalytics.gg/terms/) allow personal, non-commercial use and bar reading the site with software, agents or crawlers other than ordinary web browsers. So **a person reads Mobalytics pages, not an agent**. No terms page was found on Prydwen. If this is too much work past Phase 0, pick another second guide before Slice 6.
+⚠️ [Mobalytics' terms](https://mobalytics.gg/terms/) allow personal, non-commercial use and bar reading the site with software, agents or crawlers other than ordinary web browsers. So **a person reads Mobalytics pages, not an agent**. Prydwen has terms too, see the 2027-01-02 update below. If this is too much work past Phase 0, pick another second guide before Slice 6.
 
 **Q2. Skill stops: yes.** 6 and 8 are the app's own pacing and are labelled so. 10 is the [game's cap](https://game8.co/games/Wuthering-Waves/archives/455396).
 
 **Update, 2027-01-01.** New characters use Prydwen alone. Mobalytics needs a person to read it, and the owner should not have to. The other sites we checked copy Prydwen, block software, or rank skills for another role. The first three characters keep both guides.
+
+**Update, 2027-01-02.** ⚠️ [Prydwen's terms](https://www.prydwen.gg/terms) exist after all. They allow personal, non-commercial use and say you may not "scrape, crawl, or otherwise extract data in bulk". The 22 characters already in the app and the nine in batch 3 were read by an agent, batch 3 with a script. **No more Prydwen batches until the owner decides:** ask contact@prydwen.gg for permission, have a person read the pages, or stop adding characters.
 
 - Level target (owner, 2027-01-01): 80 for everyone, then 90 for the main damage dealer only, once nobody on the team has another step. 80 is our own rule of thumb and is labelled so.
 
