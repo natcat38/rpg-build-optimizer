@@ -299,7 +299,8 @@ Leave out: the sample account and the `placeholder target` labels. A first visit
 - One-guide builds live in `src/wuwa/soloBuilds.ts`. A character gets one build per role, such as Denia for Tune Strain and for Fusion Burst. Saved gear is per build.
 - A slot with more than one option has a `Use [name]` button. The pick is saved per team. The default is the first owned option.
 - Once a team is picked, the others fold under `Change Team`.
-- Left out: Mortefi, Lupa, Sanhua, Buling, Verina, Lily, Cantarella, Roccia and Rebecca, and Phrolova as a teammate. They are only second choices in a slot. Add them if someone asks.
+- [x] Batch 3 (2027-01-02): the second choices Mortefi, Lupa, Sanhua, Buling, Verina, Lily, Cantarella, Roccia and Rebecca, and Lucilla beside Sigrika. 31 characters now.
+- Left out: Phrolova beside Yangyang: Xuanling, and Sigrika beside Phrolova. Nobody has checked yet which build they need there.
 - A build can carry `setNote`, when a character's usual set is wrong for this team. Denia and Chisa have one.
 
 ## Slice 7: Expiry and characters with two builds (done 2027-01-01)

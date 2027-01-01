@@ -28,11 +28,21 @@ const ENERGY_ROLL = 6.8;
 
 /** Crit a character gives the whole team, from their own stats. Undefined when
  *  we weren't told the stat. */
-const TEAM_CRIT: Record<string, (a: Answers) => CritBonus | undefined> = {
+const TEAM_CRIT: Record<
+  string,
+  (a: Answers, receiver: string) => CritBonus | undefined
+> = {
   'the-shorekeeper': ({ energyRegen: e }) =>
     e === undefined
       ? undefined
       : [Math.min(12.5, e * 0.05), Math.min(25, e * 0.1)],
+  // Silvered Dream: Echo Skill damage only, which is nearly all Sigrika deals.
+  lily: ({ energyRegen: e }, receiver) => {
+    if (receiver !== 'sigrika') return [0, 0];
+    if (e === undefined) return undefined;
+    const rate = Math.min(10, Math.max(0, e - 190) / 7);
+    return [rate, rate * 2];
+  },
   // Sundering Strike: 2% for each 1% of CRIT Rate over 50%.
   qiuyuan: ({ critRate: r }) =>
     r === undefined ? undefined : [0, Math.min(30, Math.max(0, r - 50) * 2)],
@@ -113,7 +123,7 @@ export function advise(m: Member, team: Member[]): Advice | undefined {
   for (const mate of team) {
     const buff = TEAM_CRIT[mate.characterKey];
     if (!buff || !mate.owned) continue;
-    const given = buff(mate.answers);
+    const given = buff(mate.answers, m.characterKey);
     if (!given) buffUnknown = true;
     else {
       rate += given[0];

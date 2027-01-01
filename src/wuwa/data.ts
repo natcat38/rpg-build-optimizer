@@ -61,6 +61,19 @@ export const CHARACTERS: Record<string, Character> = {
   qiuyuan: { name: 'Qiuyuan', element: 'Aero', weaponType: 'sword' },
   ciaccona: { name: 'Ciaccona', element: 'Aero', weaponType: 'pistols' },
   phrolova: { name: 'Phrolova', element: 'Havoc', weaponType: 'rectifier' },
+  mortefi: { name: 'Mortefi', element: 'Fusion', weaponType: 'pistols' },
+  lupa: { name: 'Lupa', element: 'Fusion', weaponType: 'broadblade' },
+  sanhua: { name: 'Sanhua', element: 'Glacio', weaponType: 'sword' },
+  buling: { name: 'Buling', element: 'Electro', weaponType: 'rectifier' },
+  verina: { name: 'Verina', element: 'Spectro', weaponType: 'rectifier' },
+  lily: { name: 'Lily', element: 'Spectro', weaponType: 'pistols' },
+  cantarella: {
+    name: 'Cantarella',
+    element: 'Havoc',
+    weaponType: 'rectifier',
+  },
+  roccia: { name: 'Roccia', element: 'Havoc', weaponType: 'gauntlets' },
+  rebecca: { name: 'Rebecca', element: 'Electro', weaponType: 'pistols' },
 };
 
 export const WEAPONS: Record<string, Weapon> = {
@@ -113,7 +126,7 @@ export const WEAPONS: Record<string, Weapon> = {
   'Aether Strike': { type: 'gauntlets', battlePass: true },
   'Legend of Drunken Hero': { type: 'gauntlets' },
   "Daybreaker's Spine": { type: 'gauntlets' },
-  'Celestial Spiral': { type: 'gauntlets', battlePass: true },
+  'Celestial Spiral': { type: 'gauntlets' },
   Stonard: { type: 'gauntlets', battlePass: true },
   'Hollow Mirage': { type: 'gauntlets' },
   'Solsworn Ciphers': { type: 'gauntlets' },
@@ -123,7 +136,12 @@ export const WEAPONS: Record<string, Weapon> = {
   'Lux & Umbra': { type: 'pistols' },
   'Static Mist': { type: 'pistols' },
   'The Last Dance': { type: 'pistols' },
-  'Solar Flame': { type: 'pistols' },
+  'Solar Flame': { type: 'pistols', battlePass: true },
+  'Skull Thrasher': { type: 'pistols' },
+  'Spectral Trigger': { type: 'pistols' },
+  'Relativistic Jet': { type: 'pistols' },
+  Lullaby: { type: 'pistols' },
+  Cadenza: { type: 'pistols' },
   'Pistols#26': { type: 'pistols' },
   'Romance in Farewell': { type: 'pistols' },
   'Starfield Calibrator': { type: 'broadblade' },
@@ -161,6 +179,9 @@ export const SETS = [
   'Law of Harmony',
   'Gusts of Welkin',
   'Dream of the Lost',
+  'Empyrean Anthem',
+  'Flaming Clawprint',
+  'Midnight Veil',
 ];
 
 /** Loose limits for a typed stat: they catch typos, not unusual builds. */
@@ -401,8 +422,9 @@ const slots = (...ids: string[][]): Team['slots'] =>
   );
 
 /**
- * Every team in Prydwen's top two groups (T0 and T0.5), for either mode. Some
- * slots have more options on Prydwen: those characters have no build here.
+ * Every team in Prydwen's top two groups (T0 and T0.5), for either mode. Left
+ * out: Phrolova beside Yangyang: Xuanling, and Sigrika beside Phrolova. Nobody
+ * has checked which build they need there.
  */
 export const TEAMS: Team[] = [
   {
@@ -410,7 +432,11 @@ export const TEAMS: Team[] = [
     name: 'Hsin Unison team',
     tower: 'T0',
     wastes: 'T0',
-    slots: slots(['hsin-unison'], ['suoming-unison'], ['the-shorekeeper']),
+    slots: slots(
+      ['hsin-unison'],
+      ['suoming-unison'],
+      ['lily', 'the-shorekeeper', 'verina'],
+    ),
     ...LISTED,
   },
   {
@@ -440,8 +466,8 @@ export const TEAMS: Team[] = [
     wastes: 'T0',
     slots: slots(
       ['sigrika'],
-      ['qiuyuan-support'],
-      ['ciaccona', 'the-shorekeeper'],
+      ['qiuyuan-support', 'lucilla-echo-support'],
+      ['ciaccona', 'the-shorekeeper', 'lily'],
     ),
     ...LISTED,
   },
@@ -451,7 +477,7 @@ export const TEAMS: Team[] = [
     tower: 'T0',
     slots: slots(
       ['yangyang-xuanling'],
-      ['chisa-second-slot', 'lynae'],
+      ['chisa-second-slot', 'rebecca', 'lynae'],
       ['suisui', 'chisa-third-slot'],
     ),
     ...LISTED,
@@ -460,7 +486,11 @@ export const TEAMS: Team[] = [
     id: 'jingran',
     name: 'Jingran team',
     tower: 'T0',
-    slots: slots(['jingran'], ['iuno-hybrid'], ['the-shorekeeper']),
+    slots: slots(
+      ['jingran'],
+      ['iuno-hybrid', 'mortefi'],
+      ['the-shorekeeper', 'lupa'],
+    ),
     ...LISTED,
   },
   {
@@ -469,8 +499,8 @@ export const TEAMS: Team[] = [
     wastes: 'T0',
     slots: slots(
       ['phrolova'],
-      ['lucilla-echo', 'lynae'],
-      ['qiuyuan-echo', 'the-shorekeeper'],
+      ['lucilla-echo', 'cantarella', 'lynae'],
+      ['qiuyuan-echo', 'roccia', 'the-shorekeeper'],
     ),
     ...LISTED,
   },
@@ -479,7 +509,11 @@ export const TEAMS: Team[] = [
     name: 'Aemeath Fusion Burst team',
     tower: 'T0.5',
     wastes: 'T0.5',
-    slots: slots(['aemeath'], ['denia-burst'], ['chisa-third-slot', 'suisui']),
+    slots: slots(
+      ['aemeath'],
+      ['denia-burst'],
+      ['chisa-third-slot', 'suisui', 'lupa'],
+    ),
     ...LISTED,
   },
   {
@@ -490,7 +524,7 @@ export const TEAMS: Team[] = [
     slots: slots(
       ['hsin-flare'],
       ['rover-electro'],
-      ['suisui', 'chisa-third-slot'],
+      ['suisui', 'chisa-third-slot', 'buling'],
     ),
     ...LISTED,
   },
@@ -498,7 +532,7 @@ export const TEAMS: Team[] = [
     id: 'aemeath-rupture',
     name: 'Aemeath Tune Rupture team',
     tower: 'T0.5',
-    slots: slots(['aemeath'], ['anna-rupture', 'lynae'], ['mornye']),
+    slots: slots(['aemeath'], ['anna-rupture', 'lynae'], ['mornye', 'lupa']),
     ...LISTED,
   },
   {
@@ -507,8 +541,8 @@ export const TEAMS: Team[] = [
     tower: 'T0.5',
     slots: slots(
       ['luuk-herssen'],
-      ['denia-strain', 'lynae'],
-      ['mornye', 'the-shorekeeper'],
+      ['denia-strain', 'lynae', 'sanhua'],
+      ['mornye', 'the-shorekeeper', 'verina'],
     ),
     ...LISTED,
   },
@@ -518,8 +552,8 @@ export const TEAMS: Team[] = [
     tower: 'T0.5',
     slots: slots(
       ['suoming-dps'],
-      ['anna-concord', 'lynae'],
-      ['mornye', 'the-shorekeeper'],
+      ['anna-concord', 'lynae', 'sanhua'],
+      ['mornye', 'the-shorekeeper', 'verina'],
     ),
     ...LISTED,
   },
