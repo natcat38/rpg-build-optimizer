@@ -1,7 +1,7 @@
 # Roadmap — RPG Build Optimizer
 
 **Current stage: Build**
-**Next up:** the owner tries the WuWa tab with their real account and ticks the [Mobalytics check](docs/research/wuwa-guide-check.md). Then Slice 6 (the rest of the teams) in the [WuWa tech scope](docs/scope/Next_Upgrade_Tech_Scope.md). HSR gets its own session and tech scope.
+**Next up:** the owner tries the WuWa tab with their real account. Then Slice 6 (the rest of the teams) in the [WuWa tech scope](docs/scope/Next_Upgrade_Tech_Scope.md). HSR gets its own session and tech scope.
 
 Lifecycle: Define → Plan → Build → Verify → Review → Ship.
 Agents: read this file at session start, state the current stage and next unchecked item before any other work, and update this file (checkboxes + Current stage + Next up) before ending. Product and design decisions belong to the user — elicit them with questions, never decide for them.
