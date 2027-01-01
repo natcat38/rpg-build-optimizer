@@ -11,6 +11,7 @@ Changes on `main` since the `v1.0.0` tag (#71–#119).
 ### Features
 
 - Wuthering Waves tab: pick a team, answer a short form, and get the one thing to do next, with the reason and links to the guides. It covers the 12 teams in Prydwen's top two groups for Tower of Adversity and Whimpering Wastes, and opens first. Where a slot has more than one option, you can swap. Once a team passes every check, your crit stats show which substat, main stat or weapon helps most. ([ADR-0029](docs/adr/0029-each-game-is-its-own-module.md)).
+- Wuthering Waves mode plans: pick Whimpering Wastes or Endstate Matrix and get a team for each fight from the characters you own, what to equip, what the rewards need, and who still needs building.
 - Honkai: Star Rail tab: the same idea for the 25 most used teams in Memory of Chaos, Pure Fiction, Apocalyptic Shadow and Anomaly Arbitration, with light cones, relics, ornaments and Speed from two guides for each character. It also says which relic stats to look for with the light cone you have, and which light cones would do better.
 - Plan now grades the currently-equipped build alongside the optimizer's best, so a
   player can see how much headroom their existing loadout has left (#89).

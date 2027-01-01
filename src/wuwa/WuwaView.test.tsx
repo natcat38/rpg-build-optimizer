@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import WuwaView from './WuwaView';
 import { useWuwaAccount } from '../state/wuwaAccount';
@@ -14,6 +14,7 @@ const choose = (label: string, option: string) =>
   userEvent.selectOptions(screen.getByLabelText(label), option);
 
 describe('WuWa tab', () => {
+  afterEach(() => void vi.useRealTimers());
   beforeEach(() => {
     localStorage.clear();
     useWuwaAccount.setState({
@@ -157,5 +158,51 @@ describe('WuWa tab', () => {
     await useWuwaAccount.persist.rehydrate();
     render(<WuwaView />);
     expect(screen.getByRole('button', { name: 'Use Anna' })).toBeVisible();
+  });
+
+  describe('mode plan', () => {
+    const owned = (...keys: string[]) =>
+      useWuwaAccount.setState({
+        characters: Object.fromEntries(keys.map((k) => [k, { skills: {} }])),
+      });
+
+    it('gives a team per half, and opens one with the same teammates', async () => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-10') });
+      owned(
+        'hiyuki',
+        'lucilla',
+        'lynae',
+        'suisui',
+        'aemeath',
+        'anna',
+        'mornye',
+      );
+      // The player's own pick wins over the guide's first choice.
+      useWuwaAccount.getState().setSwap('aemeath-rupture', 1, 'lynae');
+      render(<WuwaView />);
+      await click('Whimpering Wastes');
+      expect(screen.getAllByText('Hiyuki, Lucilla, Suisui')[0]).toBeVisible();
+      await click('Check the Aemeath Tune Rupture team');
+      expect(useWuwaAccount.getState().lastTeam).toBe('aemeath-rupture');
+      await waitFor(() =>
+        expect(
+          screen.getByRole('region', { name: 'Do This Next' }),
+        ).toHaveFocus(),
+      );
+      expect(
+        screen.getByRole('button', { name: /^Aemeath Tune Rupture team/ }),
+      ).toHaveTextContent('Aemeath, Lynae, Mornye');
+    });
+
+    it('says what to do with nobody, and when the season is over', async () => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-19') });
+      render(<WuwaView />);
+      await click('Endstate Matrix');
+      expect(screen.getByText(/Pick a team below first/)).toBeVisible();
+      await click('Whimpering Wastes');
+      expect(
+        screen.getByText(/That season ended on 18 January 2027/),
+      ).toBeVisible();
+    });
   });
 });
