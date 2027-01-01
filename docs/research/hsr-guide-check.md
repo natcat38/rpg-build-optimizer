@@ -23,7 +23,8 @@ same way before its data merges.
   pages for Aglaea, Cipher, Aventurine and Feixiao are from June 2025, and Anaxa's from October 2025.
 - **12 damage dealers and partners** (Jade, Jing Yuan, Boothill, Rappa, Dr. Ratio, Herta, Seele, Silver Wolf, Fu Xuan, Argenti, March 7th (The Hunt), Moze) were added
   the same day, in the same way.
-- **Left out:** Tingyun, Pela, Jingliu, Blade, Yunli and Serval. Icy Veins has no build guide for them, and Game8's terms bar passing
+- **The last 19** (Bronya, Lynx, Bailu, Gepard, March 7th (Preservation), Trailblazer (Preservation), Arlan, Trailblazer (Destruction), Clara, Dan Heng, Yanqing, Hook, Guinaifen, Luka, Sampo, Misha, Qingque, Sushang, Xueyi) were added the same day, in the same way. Their 20 teams come from HSR Build's team pages. Six of those use one swap the page lists for a slot, mostly in place of Tingyun or Pela.
+- **Left out:** Tingyun, Pela, Jingliu, Blade, Yunli, Serval and Himeko. Icy Veins has no build guide for them, and Game8's terms bar passing
   on its content.
 - **Checked by eye only:** the other guide and the stats of those 13, Ellen and Astra Yao, Eneba's stats and skills, the small stats, and where light cones come from.
 - **Not checked:** the pages themselves against the live game.
@@ -139,3 +140,10 @@ was the site's own, and only builds where that is also one of our teams were rea
 | March 7th (The Hunt)                           | HSR Build also lists two light cones, a relic set and an ornament for Break Effect                                                      | Left out (our reading): both guides build her for CRIT                            |
 | Herta, Moze                                    | HSR Build's order does not follow its own damage scores                                                                                 | No scores shown                                                                   |
 | Moze                                           | Icy Veins gives two scores per light cone, for the team and for him alone                                                               | No scores shown                                                                   |
+| Sushang                                        | CRIT (HSR Build), Break Effect with an HP% or DEF% body (Icy Veins)                                                                     | HSR Build's main stats, a 150% Break Effect target, and a note on the two builds  |
+| Guinaifen                                      | Messenger Traversing Hackerspace first (HSR Build), Prisoner in Deep Confinement first (Icy Veins)                                      | Sets both guides list                                                             |
+| Luka                                           | Forge of the Kalpagni Lantern only against Fire-weak bosses (Icy Veins)                                                                 | Left out                                                                          |
+| Trailblazer (Destruction)                      | Fallen Star Anchorage needs a certain teammate (Icy Veins)                                                                              | Left out                                                                          |
+| Trailblazer (Preservation)                     | 30% Effect RES in the stat table but not in the stat order (Icy Veins)                                                                  | A note: Broken Keel needs it                                                      |
+| Sampo                                          | 75% or 100% Effect Hit Rate (Icy Veins), 67% (HSR Build)                                                                                | Target 75%                                                                        |
+| Bronya, Bailu, Gepard                          | No stat table with numbers on either page                                                                                               | No target, the stats to look for shown in words                                   |

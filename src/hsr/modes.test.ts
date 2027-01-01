@@ -111,6 +111,16 @@ describe('HSR mode plans', () => {
     expect(plan.filter((p) => p.pick)).toHaveLength(1);
   });
 
+  it('counts March 7th once, whatever the Path', () => {
+    const plan = planMode('moc', ownTeams('clara', 'himeko-nova-march-7th'));
+    expect(plan.filter((p) => p.pick)).toHaveLength(1);
+  });
+
+  it('never puts one person in a team twice', () => {
+    for (const { id, members } of TEAMS)
+      expect(new Set(members.map(person)).size, id).toBe(4);
+  });
+
   it('plans nothing for a new player', () => {
     expect(ids(planMode('as', own([])))).toEqual([
       undefined,

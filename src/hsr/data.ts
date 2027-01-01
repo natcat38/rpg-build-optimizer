@@ -107,6 +107,34 @@ export const CHARACTERS: Record<string, Character> = {
   argenti: { name: 'Argenti', path: 'Erudition' },
   'march-7th-the-hunt': { name: 'March 7th (The Hunt)', path: 'Hunt' },
   moze: { name: 'Moze', path: 'Hunt' },
+  bronya: { name: 'Bronya', path: 'Harmony' },
+  lynx: { name: 'Lynx', path: 'Abundance' },
+  bailu: { name: 'Bailu', path: 'Abundance' },
+  gepard: { name: 'Gepard', path: 'Preservation' },
+  'march-7th-preservation': {
+    name: 'March 7th (Preservation)',
+    path: 'Preservation',
+  },
+  'trailblazer-preservation': {
+    name: 'Trailblazer (Preservation)',
+    path: 'Preservation',
+  },
+  arlan: { name: 'Arlan', path: 'Destruction' },
+  'trailblazer-destruction': {
+    name: 'Trailblazer (Destruction)',
+    path: 'Destruction',
+  },
+  clara: { name: 'Clara', path: 'Destruction' },
+  'dan-heng': { name: 'Dan Heng', path: 'Hunt' },
+  yanqing: { name: 'Yanqing', path: 'Hunt' },
+  hook: { name: 'Hook', path: 'Destruction' },
+  guinaifen: { name: 'Guinaifen', path: 'Nihility' },
+  luka: { name: 'Luka', path: 'Nihility' },
+  sampo: { name: 'Sampo', path: 'Nihility' },
+  misha: { name: 'Misha', path: 'Destruction' },
+  qingque: { name: 'Qingque', path: 'Erudition' },
+  sushang: { name: 'Sushang', path: 'Hunt' },
+  xueyi: { name: 'Xueyi', path: 'Destruction' },
 };
 
 const SHOP = 'the Forgotten Hall shop';
@@ -278,6 +306,10 @@ export const LIGHT_CONES: Record<string, LightCone> = {
   'River Flows in Spring': { path: 'Hunt' },
   'Sleep Like the Dead': { path: 'Hunt' },
   'She Already Shut Her Eyes': { path: 'Preservation' },
+  'Dance at Sunset': { path: 'Destruction' },
+  'Under the Blue Sky': { path: 'Destruction' },
+  'The Moles Welcome You': { path: 'Destruction' },
+  'Woof! Walk Time!': { path: 'Destruction' },
 };
 
 export const RELIC_SETS = [
@@ -313,6 +345,8 @@ export const RELIC_SETS = [
   'Hero of Triumphant Song',
   'The Wind-Soaring Valorous',
   'Knight of Purity Palace',
+  'Firesmith of Lava-Forging',
+  'Guard of Wuthering Snow',
 ];
 
 export const ORNAMENT_SETS = [
@@ -344,6 +378,7 @@ export const ORNAMENT_SETS = [
   'Pan-Cosmic Commercial Enterprise',
   'Cosmic Life Sciences Institute',
   'Subspace ASC Center',
+  'Belobog of the Architects',
 ];
 
 export const BUILDS: Record<string, Build> = Object.fromEntries(
@@ -401,6 +436,12 @@ const HB = (slug: string, updatedOn = '2026-12-19') =>
     'HSR Build',
     `https://hsr-build.com/characters/${slug}/build`,
     updatedOn,
+  );
+const HBT = (slug: string) =>
+  readJan2(
+    'HSR Build',
+    `https://hsr-build.com/best-teams/${slug}`,
+    '2026-12-19',
   );
 const ICY = (slug: string, updatedOn: string) =>
   readJan2(
@@ -916,5 +957,146 @@ export const TEAMS: Team[] = [
     members: ['ashveil', 'robin', 'moze', 'aventurine'],
     usage: {},
     source: HB('moze'),
+  },
+  // HBT teams: HSR Build's own, or with one of the swaps it lists for a slot.
+  {
+    id: 'arlan',
+    name: 'Arlan with Silver Wolf',
+    members: ['arlan', 'bronya', 'silver-wolf', 'gepard'],
+    usage: {},
+    source: HBT('arlan'),
+  },
+  {
+    id: 'arlan-trailblazer',
+    name: 'Arlan with Trailblazer',
+    members: ['arlan', 'bronya', 'silver-wolf', 'trailblazer-preservation'],
+    usage: {},
+    source: HBT('trailblazer-preservation'),
+  },
+  {
+    id: 'trailblazer-destruction',
+    name: 'Trailblazer with Bronya',
+    members: ['trailblazer-destruction', 'bronya', 'ruan-mei', 'luocha'],
+    usage: {},
+    source: HBT('trailblazer-destruction'),
+  },
+  {
+    id: 'clara',
+    name: 'Clara with Topaz & Numby',
+    members: ['clara', 'topaz-numby', 'march-7th-preservation', 'natasha'],
+    usage: {},
+    source: HBT('clara'),
+  },
+  {
+    id: 'dan-heng',
+    name: 'Dan Heng with Yukong',
+    members: ['dan-heng', 'hanya', 'yukong', 'lynx'],
+    usage: {},
+    source: HBT('lynx'),
+  },
+  {
+    id: 'yanqing',
+    name: 'Yanqing with March 7th',
+    members: ['yanqing', 'yukong', 'march-7th-preservation', 'natasha'],
+    usage: {},
+    source: HBT('lynx'),
+  },
+  {
+    id: 'hook',
+    name: 'Hook with Guinaifen',
+    members: ['hook', 'asta', 'guinaifen', 'natasha'],
+    usage: {},
+    source: HBT('bailu'),
+  },
+  {
+    id: 'kafka-luka',
+    name: 'Kafka with Luka',
+    members: ['kafka', 'luka', 'guinaifen', 'huohuo'],
+    usage: {},
+    source: HBT('luka'),
+  },
+  {
+    id: 'kafka-sampo',
+    name: 'Kafka with Sampo',
+    members: ['kafka', 'black-swan', 'sampo', 'huohuo'],
+    usage: {},
+    source: HBT('sampo'),
+  },
+  {
+    id: 'acheron-luka',
+    name: 'Acheron with Luka',
+    members: ['acheron', 'black-swan', 'luka', 'gallagher'],
+    usage: {},
+    source: HBT('luka'),
+  },
+  {
+    id: 'acheron-sampo',
+    name: 'Acheron with Sampo',
+    members: ['acheron', 'jiaoqiu', 'sampo', 'aventurine'],
+    usage: {},
+    source: HBT('sampo'),
+  },
+  {
+    id: 'misha',
+    name: 'Misha with Bronya',
+    members: ['misha', 'bronya', 'ruan-mei', 'fu-xuan'],
+    usage: {},
+    source: HBT('misha'),
+  },
+  {
+    id: 'qingque',
+    name: 'Qingque with Silver Wolf',
+    members: ['qingque', 'hanya', 'silver-wolf', 'fu-xuan'],
+    usage: {},
+    source: HBT('qingque'),
+  },
+  {
+    id: 'qingque-astra-yao',
+    name: 'Qingque with Astra Yao',
+    members: ['qingque', 'astra-yao', 'hanya', 'lynx'],
+    usage: {},
+    source: HBT('lynx'),
+  },
+  {
+    id: 'sushang',
+    name: 'Sushang with Ruan Mei',
+    members: ['sushang', 'ruan-mei', 'hanya', 'gallagher'],
+    usage: {},
+    source: HBT('sushang'),
+  },
+  {
+    id: 'sushang-bronya',
+    name: 'Sushang with Bronya',
+    members: ['sushang', 'bronya', 'silver-wolf', 'gallagher'],
+    usage: {},
+    source: HBT('sushang'),
+  },
+  {
+    id: 'xueyi',
+    name: 'Xueyi with Fugue',
+    members: ['xueyi', 'fugue', 'the-dahlia', 'lingsha'],
+    usage: {},
+    source: HBT('xueyi'),
+  },
+  {
+    id: 'xueyi-trailblazer',
+    name: 'Xueyi with Trailblazer',
+    members: ['xueyi', 'trailblazer-harmony', 'yukong', 'gallagher'],
+    usage: {},
+    source: HBT('xueyi'),
+  },
+  {
+    id: 'xueyi-bronya',
+    name: 'Xueyi with Bronya',
+    members: ['xueyi', 'ruan-mei', 'bronya', 'fu-xuan'],
+    usage: {},
+    source: HBT('lynx'),
+  },
+  {
+    id: 'rin-tohsaka-bailu',
+    name: 'Rin Tohsaka with Bailu',
+    members: ['rin-tohsaka', 'archer', 'sparkle', 'bailu'],
+    usage: {},
+    source: HBT('bailu'),
   },
 ];

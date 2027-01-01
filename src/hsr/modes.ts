@@ -223,11 +223,23 @@ export const ELEMENT: Record<string, Element> = {
   seele: 'Quantum',
   argenti: 'Physical',
   ashveil: 'Lightning',
+  arlan: 'Lightning',
+  'trailblazer-destruction': 'Physical',
+  clara: 'Physical',
+  'dan-heng': 'Wind',
+  yanqing: 'Ice',
+  hook: 'Fire',
+  kafka: 'Lightning',
+  misha: 'Ice',
+  qingque: 'Quantum',
+  sushang: 'Physical',
+  xueyi: 'Quantum',
+  'rin-tohsaka': 'Quantum',
 };
 
-/** The Trailblazer is one character, whatever the Path. */
+/** The Trailblazer is one character, whatever the Path, and so is March 7th. */
 export const person = (characterKey: string) =>
-  characterKey.replace(/^trailblazer-.+/, 'trailblazer');
+  characterKey.replace(/^(trailblazer|march-7th)-.+/, '$1');
 
 const FIT: Record<Reason, number> = { guide: 30, element: 10, popular: 0 };
 
