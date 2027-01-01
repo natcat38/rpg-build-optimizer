@@ -252,6 +252,7 @@ describe('next step for a team', () => {
       ] as const)
         status.add(boxOf(m, part).status);
     }
+    status.delete('ok'); // the one bought is not always the best
     status.delete('none'); // no Speed number, or no light cone to buy
     expect([...status]).toEqual(['done']);
   });

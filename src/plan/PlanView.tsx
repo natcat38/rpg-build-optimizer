@@ -106,9 +106,12 @@ function SummaryRow({
                   this member's own set, so they are what tells "gear taken"
                   from "recipe not met". */}
               {build.conflicts.length > 0
-                ? 'no build: gear used by earlier members · see What to Farm'
-                : 'no build: recommended loadout not met · see What to Farm'}
+                ? "no build: gear used by earlier members · see What's Missing"
+                : "no build · see What's Missing"}
             </span>
+          )}
+          {build.closest && (
+            <span className="text-xs text-amber">short of the guide</span>
           )}
           {currentGrade && (
             <GradeMarker grade={currentGrade} subject="your current build" />
@@ -138,11 +141,11 @@ function MemberCard({
   objective,
   result,
   conflicts,
-  weaponKey,
+  closest,
+  weaponKey = '',
   buildLevel,
   artifactsById,
 }: Plan['builds'][number] & {
-  weaponKey: string;
   buildLevel: OptimizeRequest['buildLevel'];
   artifactsById: Record<string, Artifact>;
 }) {
@@ -167,6 +170,12 @@ function MemberCard({
           bonuses. Treat it as a stat-stick draft, not a real build.
         </p>
       )}
+      {closest && (
+        <p className="text-xs text-amber">
+          Your pieces can't meet every rule in the guide, so this is the closest
+          build. What's Missing says what to look for.
+        </p>
+      )}
       {result.status === 'ok' ? (
         <BuildCard
           build={result.builds[0]}
@@ -177,10 +186,8 @@ function MemberCard({
         />
       ) : (
         <p className="panel panel-md text-sm text-muted">
-          Couldn’t gear {name}: teammates earlier in the plan had first pick of
-          the shared inventory, and the artifacts left don’t meet {name}’s
-          recommended loadout (required set, main stats and ER). The notes below
-          show which pieces went where.
+          Couldn’t gear {name}: no weapon to build with, or no artifact left for
+          one of the five slots.
         </p>
       )}
       {conflicts.length > 0 && (
@@ -203,6 +210,7 @@ export function PlanView({
   advise?: typeof adviseInvestments;
 }) {
   const entries = useRoster((s) => s.entries);
+  const spares = useRoster((s) => s.spares);
   const artifacts = useInventory((s) => s.artifacts);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [progress, setProgress] = useState<[number, number] | null>(null);
@@ -270,6 +278,7 @@ export function PlanView({
         (d, t) => {
           if (planToken.current === token) setProgress([d, t]);
         },
+        spares,
       );
       if (planToken.current !== token) return; // superseded
       setPlan(p);
@@ -387,7 +396,6 @@ export function PlanView({
                       >
                         <MemberCard
                           {...b}
-                          weaponKey={entries[b.characterKey]?.weaponKey ?? ''}
                           buildLevel={entries[b.characterKey]?.buildLevel ?? 90}
                           artifactsById={artifactsById}
                         />
@@ -401,7 +409,7 @@ export function PlanView({
           {plan.farming.length > 0 && (
             <div className="panel space-y-2 panel-md">
               <h3 className="font-display text-base font-bold text-paper">
-                What to Farm
+                What's Missing
               </h3>
               <ul className="list-disc space-y-1 pl-4 text-sm text-paper/90 marker:text-muted">
                 {plan.farming.map((line, i) => (

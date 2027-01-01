@@ -2,7 +2,13 @@
  *  changes the ranking. */
 import { isSilent } from './compare';
 import { CHARACTERS, LIGHT_CONES } from './data';
-import { advise, goalsFor, type Advice, type BetterCone } from './optimise';
+import {
+  advise,
+  betterCones,
+  goalsFor,
+  type Advice,
+  type BetterCone,
+} from './optimise';
 import {
   hasSpare,
   LEVEL_TARGET,
@@ -286,6 +292,7 @@ export function describe(m: Member, step: Step): Words {
       return {
         action: 'This team is in good shape.',
         hint: [
+          ...weakCone(m),
           `Only small gains are left. If you want more, look for ${next ?? agreed.subStats.join(', ')} on ${name}'s relics.`,
         ],
         why: 'Everyone you have on this team passes every check, and meets the stat targets in the guide.',
@@ -294,7 +301,17 @@ export function describe(m: Member, step: Step): Words {
   }
 }
 
-export type Status = 'done' | 'change' | 'ask' | 'none';
+/** Says so when a listed light cone is not the best one. */
+function weakCone(m: Member): string[] {
+  const [best] = betterCones(m);
+  return best
+    ? [
+        `${nameOf(m)}'s ${m.answers.lightCone} works, but ${best.lightCone} is stronger.`,
+      ]
+    : [];
+}
+
+export type Status = 'done' | 'ok' | 'change' | 'ask' | 'none';
 
 /** What one checklist box says. */
 export function boxOf(
@@ -309,10 +326,12 @@ export function boxOf(
       return a.level < LEVEL_TARGET
         ? box('change', `${a.level}, raise to ${LEVEL_TARGET}`)
         : box('done', `Level ${a.level}`);
-    case 'lightCone':
+    case 'lightCone': {
       if (!a.lightCone || (a.lightCone === 'other' && !a.spareLightCone))
         return box('ask', 'Which light cone?');
       if (hasSpare(m)) return box('change', `Swap to ${a.spareLightCone}`);
+      const [best] = betterCones(m);
+      if (best) return box('ok', a.lightCone, `Best: ${best.lightCone}`);
       if (a.lightCone !== 'other') return box('done', a.lightCone);
       if (!m.forSale)
         return box('none', 'Keep yours. You own nothing on the lists.');
@@ -324,6 +343,7 @@ export function boxOf(
             : 'Get'
         }: ${m.forSale}, from ${LIGHT_CONES[m.forSale].from}`,
       );
+    }
     case 'skills': {
       if (
         a.bonus === undefined ||

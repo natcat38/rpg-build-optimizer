@@ -4,6 +4,8 @@ import { agree } from './compare';
 import { BUILDS, CHARACTERS, TEAMS } from './data';
 import { advise, type Advice, type Gain, type Upgrade } from './gains';
 import {
+  betterWeapons,
+  hasSpare,
   LEVEL_TARGET,
   MAIN_LEVEL_TARGET,
   nextStop,
@@ -160,7 +162,10 @@ export function describe(m: Member, step: Step): Words {
       return {
         action: `Give ${name} ${step.weapon}.`,
         hint: ['You already own it, so this is a quick win.'],
-        why: `${step.weapon} is on a guide's weapon list for ${name}. The one equipped now is not.`,
+        why:
+          answers.weapon === 'other'
+            ? `${step.weapon} is on a guide's weapon list for ${name}. The one equipped now is not.`
+            : `Prydwen scores it above ${answers.weapon} for ${name}, in its own example team.`,
       };
     case 'buy':
       return {
@@ -205,6 +210,7 @@ export function describe(m: Member, step: Step): Words {
       return {
         action: 'This team is in good shape.',
         hint: [
+          ...weakWeapon(m),
           `Only small gains are left. Fill in ${name}'s Stats box to see which echo stat gives the most. In general: ${agreed.subStats.join(', ')}.`,
         ],
         why: 'Everyone you have on this team passes the level, weapon, skill and gear checks. Smaller stats come last.',
@@ -212,7 +218,15 @@ export function describe(m: Member, step: Step): Words {
   }
 }
 
-export type Status = 'done' | 'change' | 'ask' | 'none';
+/** Says so when a listed weapon is not the best one. */
+export function weakWeapon(m: Member): string[] {
+  const [best] = betterWeapons(m);
+  return best
+    ? [`${nameOf(m)}'s ${m.answers.weapon} works, but ${best} is stronger.`]
+    : [];
+}
+
+export type Status = 'done' | 'ok' | 'change' | 'ask' | 'none';
 
 export const about = (percent: number) => `about ${Math.round(percent)}%`;
 
@@ -300,9 +314,10 @@ export function boxOf(
     case 'weapon': {
       if (!a.weapon || (a.weapon === 'other' && !a.spareWeapon))
         return box('ask', 'Which weapon?');
+      if (hasSpare(m)) return box('change', `Swap to ${a.spareWeapon}`);
+      const [best] = betterWeapons(m);
+      if (best) return box('ok', a.weapon, `Best: ${best}`);
       if (a.weapon !== 'other') return box('done', a.weapon);
-      if (a.spareWeapon !== 'none')
-        return box('change', `Swap to ${a.spareWeapon}`);
       const buy = m.forSale;
       return buy
         ? box('change', `Later: ${buy} (battle pass)`)

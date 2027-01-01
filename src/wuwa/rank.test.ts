@@ -11,6 +11,7 @@ import {
   type Step,
 } from './rank';
 import type { Answers, Build, GearAnswers, GuideBuild } from './types';
+import { boxOf } from './words';
 
 const [TEAM] = TEAMS;
 const DONE: Answers = {
@@ -123,6 +124,17 @@ describe('first step for one character', () => {
 });
 
 describe('next step for the team', () => {
+  it('swaps to a better spare, and never calls a weaker weapon done', () => {
+    const member = (spareWeapon?: string) =>
+      lineup(TEAMS[0], account({ weapon: 'Jinzhou Keeper', spareWeapon }))[0];
+    expect(boxOf(member(), 'weapon').status).toBe('ok');
+    expect(boxOf(member('none'), 'weapon').status).toBe('ok');
+    expect(firstStep(member('Stringmaster'))).toEqual({
+      kind: 'equip',
+      weapon: 'Stringmaster',
+    });
+  });
+
   it("puts the damage dealer's paid weapon before a teammate's level", () => {
     const a = account({ weapon: 'other', spareWeapon: 'none' }, { level: 1 });
     expect(teamStep(a)).toMatchObject({ who: 'hsin', kind: 'buy' });

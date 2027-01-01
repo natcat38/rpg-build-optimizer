@@ -122,6 +122,7 @@ export default function HsrView() {
             card.current?.focus();
           }}
         />
+        <GearAdvice members={members} />
         {team && (
           <section aria-labelledby="hsr-list">
             <h2
@@ -169,7 +170,6 @@ export default function HsrView() {
             />
           </section>
         )}
-        <GearAdvice members={members} />
       </main>
       <footer className="mt-10 text-xs text-muted">
         Your answers are saved in this browser only. Not made or endorsed by

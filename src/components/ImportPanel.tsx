@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
-import { parseGOOD, parseGOODRoster } from '../import/good';
+import { parseGOOD, parseGOODRoster, parseGOODSpares } from '../import/good';
 import { fetchUidArtifacts, type UidError } from '../import/uid';
 import { mergeNew } from '../import/dedupe';
 import { useInventory } from '../state/inventory';
@@ -156,7 +156,7 @@ export function ImportPanel() {
       const roster = parseGOODRoster(json);
       const rosterCount = Object.keys(roster).length;
       if (rosterCount > 0) {
-        useRoster.getState().setRoster(roster);
+        useRoster.getState().setRoster(roster, parseGOODSpares(json));
         // The roster section renders below the fold; without a nudge the user
         // sees an unchanged import panel and assumes nothing happened.
         setTimeout(() => scrollToId('step-roster'), 150);

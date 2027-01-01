@@ -135,7 +135,20 @@ describe('composePlan', () => {
   });
 
   it('uses avg_damage where a profile exists and the meta objective otherwise', async () => {
-    const plan = await composePlan(teams, roster, inventory(6), run);
+    const crimson = SLOTS.map((s) =>
+      art(
+        s,
+        'CrimsonWitchOfFlames',
+        s === 'sands' ? 'hp_pct' : s === 'goblet' ? 'elemental_dmg' : 'hp',
+        46,
+      ),
+    );
+    const plan = await composePlan(
+      teams,
+      roster,
+      [...inventory(6), ...crimson],
+      run,
+    );
     const by = Object.fromEntries(
       plan.builds.map((b) => [b.characterKey, b.objective]),
     );
@@ -179,6 +192,83 @@ describe('composePlan', () => {
     const xingqiu = plan.builds.find((b) => b.characterKey === 'xingqiu')!;
     expect(xingqiu.conflicts.length).toBeGreaterThan(0);
     expect(xingqiu.conflicts[0]).toMatch(/EmblemOfSeveredFate/);
+  });
+
+  describe('what is missing', () => {
+    const one = (key: string): [TeamInstance, TeamInstance] => [
+      { archetypeId: 'a', score: 90, members: [member(key, 'on-field-dps')] },
+      { archetypeId: 'b', score: 80, members: [] },
+    ];
+    const set = (setKey: string, er: number, goblet: StatKey = 'atk_pct') =>
+      SLOTS.map((s) => ({
+        ...art(
+          s,
+          setKey,
+          s === 'flower'
+            ? 'hp'
+            : s === 'plume'
+              ? 'atk'
+              : s === 'goblet'
+                ? goblet
+                : 'atk_pct',
+          46,
+        ),
+        subStats: [{ key: 'er_pct' as const, value: er }],
+      }));
+
+    it('gives the closest build and the Energy Recharge it is short of', async () => {
+      const plan = await composePlan(
+        one('shenhe'),
+        { shenhe: { weaponKey: 'favonius_lance', buildLevel: 90 } },
+        set('NoblesseOblige', 0.5),
+        run,
+      );
+      const [b] = plan.builds;
+      expect(b.result.status).toBe('ok');
+      expect(b.closest).toBe(true);
+      expect(plan.farming.join()).toMatch(/Shenhe: .*ER \d+% vs 160% target/);
+    });
+
+    it('names the main stat to look for when the set lacks it', async () => {
+      const pieces = set('NoblesseOblige', 20, 'hp_pct').map((a) =>
+        a.slot === 'sands' ? { ...a, mainStat: 'hp_pct' as const } : a,
+      );
+      const plan = await composePlan(
+        one('shenhe'),
+        { shenhe: { weaponKey: 'favonius_lance', buildLevel: 90 } },
+        pieces,
+        run,
+      );
+      expect(plan.builds[0].closest).toBe(true);
+      expect(plan.farming.join()).toMatch(/Goblet with HP%.*with ATK%/);
+    });
+
+    it("builds with the guide's first weapon when it is spare, once", async () => {
+      const plan = await composePlan(
+        one('hu_tao'),
+        { hu_tao: { weaponKey: 'the_catch', buildLevel: 90 } },
+        inventory(6),
+        run,
+        undefined,
+        { staff_of_homa: 20 },
+      );
+      expect(plan.builds[0].weaponKey).toBe('staff_of_homa');
+      expect(plan.farming.join()).toMatch(/Equip Staff of Homa.*level 20/);
+    });
+
+    it('says who wears the better weapon, and leaves it there', async () => {
+      const plan = await composePlan(
+        one('hu_tao'),
+        {
+          hu_tao: { weaponKey: 'the_catch', buildLevel: 90 },
+          zhongli: { weaponKey: 'staff_of_homa' },
+        },
+        inventory(6),
+        run,
+      );
+      expect(plan.builds[0].weaponKey).toBe('the_catch');
+      expect(plan.farming.join()).toMatch(/Zhongli is wearing it/);
+    });
   });
 
   it('surfaces an empty inventory as infeasible builds, not an exception', async () => {

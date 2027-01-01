@@ -8,6 +8,7 @@ import { boxOf, nameOf, PART_NAME, type Status } from './words';
 const PARTS: Part[] = ['level', 'lightCone', 'skills', 'relics', 'stats'];
 const LABEL: Record<Status, [Tone, string]> = {
   done: ['jade', '✓ Done'],
+  ok: ['muted', 'Works, not the best'],
   change: ['warning', 'Change'],
   ask: ['flux', 'Not filled in'],
   none: ['muted', 'Nothing to do'],

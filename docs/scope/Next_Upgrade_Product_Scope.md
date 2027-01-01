@@ -101,6 +101,15 @@ The owner tried the tab on a well-built team. Every box said `Done`, so it had n
 
 These are estimates of one character's own damage and say so. They do not promise an endgame clear: rotation and enemies matter too.
 
+### What the endgame team lacks (added 2027-01-02)
+
+The owner's goal is to build the best characters for the endgame team they are used in, and to see what is missing. So in every tab:
+
+- a listed weapon that is not the best one says `Works, not the best`, never `Done`. Owning a better one that is not in use becomes the next step
+- the gap is shown per character: in Genshin's plan as "What's Missing", in WuWa's mode plan under each fight, in HSR as relic stats for the light cone worn
+
+HSR has no plan per fight yet. It needs boss data from a source first.
+
 ### Which mode are you stuck in? (added 2027-01-01)
 
 The owner's builds are mostly finished, yet rewards in two modes stay out of reach. Good builds are not enough: each mode also needs the right teams, in the right order. She picks Whimpering Wastes or Endstate Matrix and sees:
