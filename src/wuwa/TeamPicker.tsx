@@ -91,7 +91,7 @@ export function TeamPicker({
         cards(ordered)
       )}
       <p className="mt-2 text-xs text-muted">
-        T0 is the best group and T0.5 is next. Expert opinion, version{' '}
+        T0 is the best group and T4 the last. Expert opinion, version{' '}
         {gameVersion}, updated {longDate(source.updatedOn)}.{' '}
         <SourceLink
           href={source.url}
