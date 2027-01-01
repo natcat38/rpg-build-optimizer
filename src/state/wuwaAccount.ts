@@ -9,6 +9,7 @@ import {
   TEAMS,
   WEAPONS,
 } from '../wuwa/data';
+import { slotKey } from '../wuwa/rank';
 import type { Answers, GearAnswers, SkillKey } from '../wuwa/types';
 
 interface Saved {
@@ -17,6 +18,8 @@ interface Saved {
   /** buildId -> answers. */
   gear: Record<string, GearAnswers>;
   lastTeam?: string;
+  /** `team:slot` -> characterKey. */
+  swaps: Record<string, string>;
 }
 
 interface WuwaAccount extends Saved {
@@ -24,6 +27,7 @@ interface WuwaAccount extends Saved {
   setGear: (buildId: string, gear: GearAnswers) => void;
   removeCharacter: (key: string) => void;
   setTeam: (id: string) => void;
+  setSwap: (teamId: string, slot: number, characterKey: string) => void;
   /** Put back answers saved before the last change. */
   restore: (saved: Pick<Saved, 'characters' | 'gear'>) => void;
 }
@@ -75,6 +79,7 @@ export const useWuwaAccount = create<WuwaAccount>()(
     (set) => ({
       characters: {},
       gear: {},
+      swaps: {},
       setCharacter: (key, answers) =>
         set((s) => ({ characters: { ...s.characters, [key]: answers } })),
       setGear: (buildId, gear) =>
@@ -91,6 +96,10 @@ export const useWuwaAccount = create<WuwaAccount>()(
           ),
         })),
       setTeam: (lastTeam) => set({ lastTeam }),
+      setSwap: (teamId, slot, characterKey) =>
+        set((s) => ({
+          swaps: { ...s.swaps, [slotKey(teamId, slot)]: characterKey },
+        })),
       restore: ({ characters, gear }) => set({ characters, gear }),
     }),
     {
@@ -121,6 +130,13 @@ export const useWuwaAccount = create<WuwaAccount>()(
                   },
                 ];
               }),
+          ),
+          // One that no longer fits its slot is ignored by `lineup`.
+          swaps: Object.fromEntries(
+            Object.entries(object(p.swaps)).filter(
+              (e): e is [string, string] =>
+                typeof e[1] === 'string' && has(CHARACTERS, e[1]),
+            ),
           ),
           lastTeam: TEAMS.find((t) => t.id === p.lastTeam)?.id,
         };

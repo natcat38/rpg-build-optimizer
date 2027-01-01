@@ -60,8 +60,8 @@ export function GainsList({ members }: { members: Member[] }) {
                 )}
                 {advice.buffUnknown && (
                   <p className="mt-2 text-sm text-muted">
-                    Fill in your support's Energy Regen too. Their crit buff is
-                    not counted yet, and it can change this.
+                    Fill in your teammates' stats too. One of them gives a crit
+                    buff we can't count yet, and it can change this.
                   </p>
                 )}
               </>
@@ -77,12 +77,12 @@ export function GainsList({ members }: { members: Member[] }) {
           </p>
           <p>
             Echo numbers use your crit stats, your echo set, the character's own
-            bonuses and The Shorekeeper's crit buff, all active at once.
-            Yangyang: Xuanling's own bonus only counts on main attacks, so CRIT
-            Rate is worth a little less there than we say. Resonance Chain
-            bonuses are not counted. A substat is counted at the middle of its
-            range: 8.4% CRIT Rate or 16.8% CRIT DMG. ATK% and skill damage help
-            too, but we have no number for them yet.
+            bonuses, and crit buffs from The Shorekeeper and Qiuyuan, all active
+            at once. Yangyang: Xuanling's own bonus only counts on main attacks,
+            so CRIT Rate is worth a little less there than we say. Resonance
+            Chain bonuses are not counted. A substat is counted at the middle of
+            its range: 8.4% CRIT Rate or 16.8% CRIT DMG. ATK% and skill damage
+            help too, but we have no number for them yet.
           </p>
           <p>
             Weapon numbers compare Prydwen's damage scores, worked out in an

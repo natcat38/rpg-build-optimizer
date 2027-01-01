@@ -62,6 +62,7 @@ describe.each(TEAMS)('team $id', (team) => {
   it('is sourced and expires after it was checked', () => {
     checkSource(team.source);
     expect(team.gameVersion).not.toBe('');
+    expect(team.tower ?? team.wastes).toBeDefined();
     expect(team.reviewBy > team.source.checkedOn).toBe(true);
   });
 

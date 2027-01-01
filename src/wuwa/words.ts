@@ -1,6 +1,7 @@
 /** Every sentence the WuWa tab says about a step. Plain words, no logic that
  *  changes the ranking. */
-import { CHARACTERS } from './data';
+import { agree } from './compare';
+import { BUILDS, CHARACTERS, TEAMS } from './data';
 import { advise, type Advice, type Gain, type Upgrade } from './gains';
 import {
   LEVEL_TARGET,
@@ -45,12 +46,25 @@ const guides = (
   verb: string,
 ) => (b ? `Both guides ${verb}` : `${a.source.name} ${verb}s`);
 
-export function mainStatLines({ cost4, cost3a, cost3b, cost1 }: MainStats) {
+export function mainStatLines({
+  cost4,
+  second4,
+  cost3a = [],
+  cost3b = [],
+  cost1,
+}: MainStats) {
   return [
     `4-cost echo: ${or(cost4)}`,
-    `3-cost echo: ${or(cost3a)}`,
-    `Other 3-cost echo: ${or(cost3b)}`,
-    `Both 1-cost echoes: ${or(cost1)}`,
+    ...(second4
+      ? [
+          `Second 4-cost echo, and no 3-cost: ${or(second4)}`,
+          `All three 1-cost echoes: ${or(cost1)}`,
+        ]
+      : [
+          `3-cost echo: ${or(cost3a)}`,
+          `Other 3-cost echo: ${or(cost3b)}`,
+          `Both 1-cost echoes: ${or(cost1)}`,
+        ]),
   ];
 }
 
@@ -86,6 +100,22 @@ export function partOf(step: Step): Part | undefined {
       if (step.part === 'skill') return 'skills';
       return step.part === 'set' || step.part === 'mains' ? 'gear' : 'weapon';
   }
+}
+
+/** Warns against breaking up a set that another team still needs. */
+function otherSets(m: Member): string[] {
+  const team = TEAMS.find(({ slots }) =>
+    slots
+      .flat()
+      .some(
+        (o) =>
+          o.characterKey === m.characterKey &&
+          !agree(BUILDS[o.buildId]).sets.some((s) => m.agreed.sets.includes(s)),
+      ),
+  );
+  return team
+    ? [`Keep the old echoes too: the ${team.name} needs a different set.`]
+    : [];
 }
 
 const QUESTION = {
@@ -158,10 +188,12 @@ export function describe(m: Member, step: Step): Words {
       return {
         action: `Switch ${name} to the ${setNames(m)} echo set.`,
         hint: [
+          ...(m.build.setNote ? [m.build.setNote] : []),
+          ...otherSets(m),
           'Echoes are the gear pieces you equip. Look for these main stats:',
           ...mainStatLines(agreed.mainStats),
         ],
-        why: `${guides(m, 'recommend')} this for ${name}.${m.build.setNote ? ` ${m.build.setNote}` : ''} You need new echoes anyway, so get the right main stats at the same time. The main stat is the big number at the top of each echo.`,
+        why: `${guides(m, 'recommend')} this for ${name}. You need new echoes anyway, so get the right main stats at the same time. The main stat is the big number at the top of each echo.`,
       };
     case 'mains':
       return {
@@ -190,6 +222,7 @@ export function describeEcho(m: Member, gain: Gain, best?: Upgrade): Words {
   return {
     action: `Find an echo with more ${gain.stat} for ${name}.`,
     hint: [
+      ...(m.build.numbers?.first ? [m.build.numbers.first] : []),
       `One more ${gain.stat} substat is worth ${about(gain.percent)} more damage for ${name}.`,
       'Keep the same set and main stat, or you can lose more than you gain.',
       ...(best
@@ -204,11 +237,13 @@ export function describeEcho(m: Member, gain: Gain, best?: Upgrade): Words {
 
 /** Plain lines for the "what each upgrade is worth" list. */
 export function echoLines(a: Extract<Advice, { kind: 'damage' }>): string[] {
-  const lines = a.subs.map(({ stat, percent }) =>
+  const lines = a.first ? [a.first] : [];
+  const subs = a.subs.map(({ stat, percent }) =>
     percent < 0.5
       ? `${stat} substat: wasted. You already reach ${Math.round(a.rate)}% CRIT Rate in a fight, and 100% is the most that counts.`
       : `${stat} substat: ${about(percent)} more damage each.`,
   );
+  lines.push(...subs);
   if (a.main4)
     lines.push(
       a.main4.percent >= 0.5

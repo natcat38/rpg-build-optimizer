@@ -7,27 +7,13 @@ import type {
   Build,
   CritBonus,
   Character,
-  GuideBuild,
   MainStats,
   Source,
   Stat,
   Team,
   Weapon,
 } from './types';
-
-const PRYDWEN = 'https://www.prydwen.gg/wuthering-waves/';
-
-const prydwen = (
-  slug: string,
-  gameVersion: string,
-  checkedOn = '2026-12-31',
-): Source => ({
-  name: 'Prydwen',
-  url: `${PRYDWEN}characters/${slug}`,
-  checkedOn,
-  updatedOn: '2026-12-22',
-  gameVersion,
-});
+import { PRYDWEN, prydwen, SOLO_BUILDS } from './soloBuilds';
 
 const mobalytics = (slug: string, updatedOn: string): Source => ({
   name: 'Mobalytics',
@@ -56,6 +42,25 @@ export const CHARACTERS: Record<string, Character> = {
     weaponType: 'sword',
   },
   chisa: { name: 'Chisa', element: 'Havoc', weaponType: 'broadblade' },
+  jingran: { name: 'Jingran', element: 'Fusion', weaponType: 'broadblade' },
+  iuno: { name: 'Iuno', element: 'Aero', weaponType: 'gauntlets' },
+  aemeath: { name: 'Aemeath', element: 'Fusion', weaponType: 'sword' },
+  anna: { name: 'Anna', element: 'Fusion', weaponType: 'rectifier' },
+  lynae: { name: 'Lynae', element: 'Spectro', weaponType: 'pistols' },
+  'rover-electro': {
+    name: 'Rover (Electro)',
+    element: 'Electro',
+    weaponType: 'sword',
+  },
+  'luuk-herssen': {
+    name: 'Luuk Herssen',
+    element: 'Spectro',
+    weaponType: 'gauntlets',
+  },
+  sigrika: { name: 'Sigrika', element: 'Aero', weaponType: 'gauntlets' },
+  qiuyuan: { name: 'Qiuyuan', element: 'Aero', weaponType: 'sword' },
+  ciaccona: { name: 'Ciaccona', element: 'Aero', weaponType: 'pistols' },
+  phrolova: { name: 'Phrolova', element: 'Havoc', weaponType: 'rectifier' },
 };
 
 export const WEAPONS: Record<string, Weapon> = {
@@ -91,6 +96,36 @@ export const WEAPONS: Record<string, Weapon> = {
   Lumingloss: { type: 'sword', battlePass: true },
   'Commando of Conviction': { type: 'sword' },
   'Fables of Wisdom': { type: 'sword' },
+  "Nightmare's Desire": { type: 'rectifier' },
+  'Somnoire Anchor': { type: 'sword' },
+  'Endless Collapse': { type: 'sword' },
+  "Bloodpact's Pledge": { type: 'sword' },
+  'Thousandfold Deliverance': { type: 'broadblade' },
+  'Aureate Zenith': { type: 'broadblade', battlePass: true },
+  'Helios Cleaver': { type: 'broadblade' },
+  'Waning Redshift': { type: 'broadblade' },
+  "Moongazer's Sigil": { type: 'gauntlets' },
+  "Verity's Handle": { type: 'gauntlets' },
+  'Blazing Justice': { type: 'gauntlets' },
+  Tragicomedy: { type: 'gauntlets' },
+  'Pulsation Bracer': { type: 'gauntlets' },
+  'Abyss Surges': { type: 'gauntlets' },
+  'Aether Strike': { type: 'gauntlets', battlePass: true },
+  'Legend of Drunken Hero': { type: 'gauntlets' },
+  "Daybreaker's Spine": { type: 'gauntlets' },
+  'Celestial Spiral': { type: 'gauntlets', battlePass: true },
+  Stonard: { type: 'gauntlets', battlePass: true },
+  'Hollow Mirage': { type: 'gauntlets' },
+  'Solsworn Ciphers': { type: 'gauntlets' },
+  'Spectrum Blaster': { type: 'pistols' },
+  'Phasic Homogenizer': { type: 'pistols' },
+  'Woodland Aria': { type: 'pistols' },
+  'Lux & Umbra': { type: 'pistols' },
+  'Static Mist': { type: 'pistols' },
+  'The Last Dance': { type: 'pistols' },
+  'Solar Flame': { type: 'pistols' },
+  'Pistols#26': { type: 'pistols' },
+  'Romance in Farewell': { type: 'pistols' },
   'Starfield Calibrator': { type: 'broadblade' },
   Discord: { type: 'broadblade' },
   'Broadblade#41': { type: 'broadblade' },
@@ -114,6 +149,18 @@ export const SETS = [
   "Heart of Evil's Purge",
   'Reel of Spliced Memories',
   'Halo of Starry Radiance',
+  'Chromatic Foam',
+  'Lamp of Nether Road',
+  'Crown of Valor',
+  'Trailblazing Star',
+  'Pact of Neonlight Leap',
+  'Thorns of Ambition',
+  'Flash of Electric Reflection',
+  'Rite of Gilded Revelation',
+  'Sound of True Name',
+  'Law of Harmony',
+  'Gusts of Welkin',
+  'Dream of the Lost',
 ];
 
 /** Loose limits for a typed stat: they catch typos, not unusual builds. */
@@ -172,102 +219,6 @@ const ELECTRO_DAMAGE: MainStats = {
   cost1: ['ATK%'],
 };
 
-const damageStats = (element: Stat): MainStats => ({
-  cost4: CRIT,
-  cost3a: [element],
-  cost3b: [element, 'ATK%'],
-  cost1: ['ATK%'],
-});
-
-/** Characters past the first team have one guide: Mobalytics bars software from
- *  reading it, and no other independent guide was found. */
-const one = (
-  characterKey: string,
-  gameVersion: string,
-  guide: Omit<GuideBuild, 'source'>,
-): Pick<Build, 'characterKey' | 'guides'> => ({
-  characterKey,
-  guides: [
-    { source: prydwen(characterKey, gameVersion, '2027-01-01'), ...guide },
-  ],
-});
-
-/** Prydwen's damage scores, best first, so they double as the weapon list. */
-const HIYUKI_WEAPONS = {
-  Frostburn: 100,
-  'Blazing Brilliance': 83,
-  'Emerald of Genesis': 82.3,
-  'Emerald Sentence': 81.2,
-  'Red Spring': 81.1,
-  'Everbright Polestar': 79.8,
-  'Feather Edge': 78.1,
-  'Fables of Wisdom': 68.8,
-};
-/** First column: Glacio Chafe. */
-const LUCILLA_WEAPONS = {
-  'Freeze Frame': 100,
-  'Whispers of Sirens': 95.5,
-  Stringmaster: 95.4,
-  'Lethean Elegy': 93.9,
-  'Rime-Draped Sprouts': 92.7,
-  'Forged Dwarf Star': 91.9,
-  'Luminous Hymn': 91.9,
-  'Radiant Dawn': 90.1,
-  'Cosmic Ripples': 89.8,
-  Augment: 88.6,
-  'Waltz in Masquerade': 86.4,
-};
-const QINGXIAO_WEAPONS = {
-  'Glint of Clouds': 100,
-  'Red Spring': 81.1,
-  'Azure Oath': 79.7,
-  'Everbright Polestar': 79.7,
-  'Emerald Sentence': 79.4,
-  Frostburn: 79.1,
-  'Emerald of Genesis': 78.5,
-  'Blazing Brilliance': 75.6,
-  'Feather Edge': 70.3,
-  Lumingloss: 65.8,
-  'Commando of Conviction': 64.6,
-};
-/** Second column: Tune Strain. */
-const DENIA_WEAPONS = {
-  'Forged Dwarf Star': 100,
-  Stringmaster: 85.68,
-  'Lethean Elegy': 79.85,
-  'Luminous Hymn': 78.31,
-  'Whispers of Sirens': 75.9,
-  'Rime-Draped Sprouts': 75.9,
-  'Cosmic Ripples': 73.12,
-  Augment: 71.12,
-  'Radiant Dawn': 67.59,
-  'Fusion Accretion': 66.64,
-  'Jinzhou Keeper': 63.31,
-  'Waltz in Masquerade': 60.36,
-};
-const XUANLING_WEAPONS = {
-  'Azure Oath': 100,
-  'Emerald Sentence': 87.9,
-  'Everbright Polestar': 80.7,
-  'Red Spring': 80.5,
-  Frostburn: 80.1,
-  'Blazing Brilliance': 79.7,
-  'Emerald of Genesis': 79,
-  Lumingloss: 73.7,
-  'Fables of Wisdom': 68.6,
-};
-const CHISA_WEAPONS = {
-  Kumokiri: 100,
-  'Wildfire Mark': 88.4,
-  'Ages of Harvest': 82.1,
-  'Verdant Summit': 81.5,
-  'Radiance Cleaver': 80,
-  'Thunderflare Dominion': 78.8,
-  'Lustrous Razor': 75.4,
-  Autumntrace: 69.8,
-  'Meditations on Mercy': 69,
-};
-
 export const BUILDS: Record<string, Build> = {
   'hsin-unison': {
     id: 'hsin-unison',
@@ -280,7 +231,7 @@ export const BUILDS: Record<string, Build> = {
     },
     guides: [
       {
-        source: prydwen('hsin', '3.8'),
+        source: prydwen('hsin', '3.8', '2026-12-31'),
         weapons: [
           'Blooming Jadehaven',
           'Lethean Elegy',
@@ -333,7 +284,7 @@ export const BUILDS: Record<string, Build> = {
     },
     guides: [
       {
-        source: prydwen('suoming', '3.8'),
+        source: prydwen('suoming', '3.8', '2026-12-31'),
         weapons: [
           'Unspoken Rue',
           'Red Spring',
@@ -381,7 +332,7 @@ export const BUILDS: Record<string, Build> = {
     numbers: { energy: 250 },
     guides: [
       {
-        source: prydwen('the-shorekeeper', '3.7'),
+        source: prydwen('the-shorekeeper', '3.7', '2026-12-31'),
         weapons: [
           'Stellar Symphony',
           'Variation',
@@ -424,145 +375,10 @@ export const BUILDS: Record<string, Build> = {
       },
     ],
   },
-  hiyuki: {
-    id: 'hiyuki',
-    ...one('hiyuki', '3.8', {
-      weapons: Object.keys(HIYUKI_WEAPONS),
-      topSkills: ['liberation', 'basic', 'forte'],
-      sets: ['Wishes of Quiet Snowfall'],
-      mainStats: damageStats('Glacio DMG'),
-      subStats: ['Energy Regen', ...CRIT, 'ATK%', 'Resonance Liberation DMG'],
-    }),
-    numbers: {
-      energy: 120,
-      weaponScores: HIYUKI_WEAPONS,
-      // Needs Resonance Liberation damage, which Hiyuki deals and Lucilla doesn't.
-      setCrit: { 'Wishes of Quiet Snowfall': [25, 0] },
-      // Fine Snow: one teammate applying Glacio Chafe is enough.
-      ownCrit: [0, 40],
-    },
-  },
-  'lucilla-chafe': {
-    id: 'lucilla-chafe',
-    label: 'Glacio Chafe build',
-    ...one('lucilla', '3.8', {
-      weapons: Object.keys(LUCILLA_WEAPONS),
-      topSkills: ['liberation', 'skill', 'forte'],
-      sets: ['Wishes of Quiet Snowfall', 'Moonlit Clouds'],
-      mainStats: damageStats('Glacio DMG'),
-      subStats: [...CRIT, 'ATK%', 'Basic Attack DMG', 'ATK'],
-    }),
-    numbers: { energy: 100, weaponScores: LUCILLA_WEAPONS },
-  },
-  suisui: {
-    id: 'suisui',
-    ...one('suisui', '3.8', {
-      weapons: [
-        "Firstlight's Herald",
-        'Stellar Symphony',
-        'Variation',
-        'Call of the Abyss',
-      ],
-      topSkills: ['intro', 'forte', 'skill'],
-      sets: ['Song of Feathered Trace', 'Rejuvenating Glow'],
-      mainStats: {
-        cost4: ['CRIT DMG'],
-        cost3a: ['Energy Regen'],
-        cost3b: ['Energy Regen', 'HP%'],
-        cost1: ['HP%'],
-      },
-      subStats: ['Energy Regen', 'CRIT DMG', 'HP%', 'CRIT Rate'],
-    }),
-    numbers: { energy: 260 },
-  },
-  qingxiao: {
-    id: 'qingxiao',
-    ...one('qingxiao', '3.6', {
-      weapons: Object.keys(QINGXIAO_WEAPONS),
-      topSkills: ['forte', 'liberation', 'basic'],
-      sets: ["Heart of Evil's Purge"],
-      mainStats: damageStats('Aero DMG'),
-      subStats: ['Energy Regen', ...CRIT, 'ATK%', 'ATK'],
-    }),
-    numbers: {
-      energy: 115,
-      weaponScores: QINGXIAO_WEAPONS,
-      setCrit: { "Heart of Evil's Purge": [0, 20] },
-    },
-  },
-  'denia-strain': {
-    id: 'denia-strain',
-    label: 'Tune Strain build',
-    setNote:
-      "Denia's other set, Chromatic Foam, boosts the next character's Fusion damage, and Qingxiao deals Aero.",
-    ...one('denia', '3.6', {
-      weapons: Object.keys(DENIA_WEAPONS),
-      topSkills: ['liberation', 'forte', 'skill'],
-      sets: ['Reel of Spliced Memories'],
-      mainStats: damageStats('Fusion DMG'),
-      subStats: ['Energy Regen', ...CRIT, 'Resonance Liberation DMG', 'ATK%'],
-    }),
-    numbers: { energy: 122, weaponScores: DENIA_WEAPONS },
-  },
-  mornye: {
-    id: 'mornye',
-    ...one('mornye', '3.6', {
-      weapons: ['Starfield Calibrator', 'Discord', 'Broadblade#41'],
-      // First for both of Mornye's roles; the third differs between them.
-      topSkills: ['liberation', 'forte'],
-      sets: ['Halo of Starry Radiance', 'Rejuvenating Glow'],
-      mainStats: {
-        cost4: ['DEF%', 'Healing Bonus'],
-        cost3a: ['Energy Regen'],
-        cost3b: ['Energy Regen', 'Fusion DMG'],
-        cost1: ['DEF%'],
-      },
-      subStats: [
-        'Energy Regen',
-        'Resonance Liberation DMG',
-        'CRIT DMG',
-        'DEF%',
-      ],
-    }),
-    numbers: { energy: 240 },
-  },
-  'yangyang-xuanling': {
-    id: 'yangyang-xuanling',
-    ...one('yangyang-xuanling', '3.6', {
-      weapons: Object.keys(XUANLING_WEAPONS),
-      topSkills: ['forte', 'liberation', 'basic'],
-      sets: ['Song of Feathered Trace'],
-      mainStats: damageStats('Havoc DMG'),
-      subStats: ['Energy Regen', ...CRIT, 'ATK%', 'Heavy Attack DMG'],
-    }),
-    numbers: {
-      energy: 119,
-      weaponScores: XUANLING_WEAPONS,
-      setCrit: { 'Song of Feathered Trace': [20, 0] },
-      // 160 from Bated Breath or Streaming Storm, 150 from six Feathered Oath.
-      // ponytail: main attacks only, so CRIT Rate comes out a little high.
-      ownCrit: [0, 310],
-    },
-  },
-  'chisa-second-slot': {
-    id: 'chisa-second-slot',
-    label: 'second slot build',
-    setNote:
-      "Chisa's usual set, Rejuvenating Glow, is for the last slot. Here Suisui has that slot, and Moonlit Clouds gives the next character 22.5% ATK instead.",
-    ...one('chisa', '3.6', {
-      weapons: Object.keys(CHISA_WEAPONS),
-      topSkills: ['forte', 'liberation', 'basic'],
-      sets: ['Moonlit Clouds'],
-      mainStats: damageStats('Havoc DMG'),
-      subStats: ['Energy Regen', ...CRIT, 'ATK%', 'Resonance Liberation DMG'],
-    }),
-    numbers: { energy: 125, weaponScores: CHISA_WEAPONS },
-  },
+  ...SOLO_BUILDS,
 };
 
-const T0 = {
-  rating: "Prydwen's top group (T0)",
-  mode: 'Tower of Adversity',
+const LISTED = {
   gameVersion: '4.0',
   // Our own review date, six weeks after the list was updated.
   reviewBy: '2027-02-02',
@@ -575,46 +391,136 @@ const T0 = {
   },
 };
 
-/** Prydwen lists other options for some slots. They come with more characters. */
+/** Build ids for each slot, in Prydwen's order. */
+const slots = (...ids: string[][]): Team['slots'] =>
+  ids.map((slot) =>
+    slot.map((buildId) => ({
+      characterKey: BUILDS[buildId].characterKey,
+      buildId,
+    })),
+  );
+
+/**
+ * Every team in Prydwen's top two groups (T0 and T0.5), for either mode. Some
+ * slots have more options on Prydwen: those characters have no build here.
+ */
 export const TEAMS: Team[] = [
   {
     id: 'hsin-unison',
     name: 'Hsin Unison team',
-    ...T0,
-    slots: [
-      [{ characterKey: 'hsin', buildId: 'hsin-unison' }],
-      [{ characterKey: 'suoming', buildId: 'suoming-unison' }],
-      [{ characterKey: 'the-shorekeeper', buildId: 'the-shorekeeper' }],
-    ],
+    tower: 'T0',
+    wastes: 'T0',
+    slots: slots(['hsin-unison'], ['suoming-unison'], ['the-shorekeeper']),
+    ...LISTED,
   },
   {
     id: 'hiyuki',
     name: 'Hiyuki team',
-    ...T0,
-    slots: [
-      [{ characterKey: 'hiyuki', buildId: 'hiyuki' }],
-      [{ characterKey: 'lucilla', buildId: 'lucilla-chafe' }],
-      [{ characterKey: 'suisui', buildId: 'suisui' }],
-    ],
-  },
-  {
-    id: 'yangyang-xuanling',
-    name: 'Yangyang: Xuanling team',
-    ...T0,
-    slots: [
-      [{ characterKey: 'yangyang-xuanling', buildId: 'yangyang-xuanling' }],
-      [{ characterKey: 'chisa', buildId: 'chisa-second-slot' }],
-      [{ characterKey: 'suisui', buildId: 'suisui' }],
-    ],
+    tower: 'T0',
+    wastes: 'T0',
+    slots: slots(
+      ['hiyuki'],
+      ['lucilla-chafe', 'lynae'],
+      ['suisui', 'chisa-third-slot', 'mornye'],
+    ),
+    ...LISTED,
   },
   {
     id: 'qingxiao',
     name: 'Qingxiao team',
-    ...T0,
-    slots: [
-      [{ characterKey: 'qingxiao', buildId: 'qingxiao' }],
-      [{ characterKey: 'denia', buildId: 'denia-strain' }],
-      [{ characterKey: 'mornye', buildId: 'mornye' }],
-    ],
+    tower: 'T0',
+    wastes: 'T0.5',
+    slots: slots(['qingxiao'], ['denia-strain', 'lynae'], ['mornye']),
+    ...LISTED,
+  },
+  {
+    id: 'sigrika',
+    name: 'Sigrika team',
+    tower: 'T0.5',
+    wastes: 'T0',
+    slots: slots(
+      ['sigrika'],
+      ['qiuyuan-support'],
+      ['ciaccona', 'the-shorekeeper'],
+    ),
+    ...LISTED,
+  },
+  {
+    id: 'yangyang-xuanling',
+    name: 'Yangyang: Xuanling team',
+    tower: 'T0',
+    slots: slots(
+      ['yangyang-xuanling'],
+      ['chisa-second-slot', 'lynae'],
+      ['suisui', 'chisa-third-slot'],
+    ),
+    ...LISTED,
+  },
+  {
+    id: 'jingran',
+    name: 'Jingran team',
+    tower: 'T0',
+    slots: slots(['jingran'], ['iuno-hybrid'], ['the-shorekeeper']),
+    ...LISTED,
+  },
+  {
+    id: 'phrolova',
+    name: 'Phrolova Echo team',
+    wastes: 'T0',
+    slots: slots(
+      ['phrolova'],
+      ['lucilla-echo', 'lynae'],
+      ['qiuyuan-echo', 'the-shorekeeper'],
+    ),
+    ...LISTED,
+  },
+  {
+    id: 'aemeath-burst',
+    name: 'Aemeath Fusion Burst team',
+    tower: 'T0.5',
+    wastes: 'T0.5',
+    slots: slots(['aemeath'], ['denia-burst'], ['chisa-third-slot', 'suisui']),
+    ...LISTED,
+  },
+  {
+    id: 'hsin-flare',
+    name: 'Hsin Flare team',
+    tower: 'T0.5',
+    wastes: 'T0.5',
+    slots: slots(
+      ['hsin-flare'],
+      ['rover-electro'],
+      ['suisui', 'chisa-third-slot'],
+    ),
+    ...LISTED,
+  },
+  {
+    id: 'aemeath-rupture',
+    name: 'Aemeath Tune Rupture team',
+    tower: 'T0.5',
+    slots: slots(['aemeath'], ['anna-rupture', 'lynae'], ['mornye']),
+    ...LISTED,
+  },
+  {
+    id: 'luuk-herssen',
+    name: 'Luuk Herssen team',
+    tower: 'T0.5',
+    slots: slots(
+      ['luuk-herssen'],
+      ['denia-strain', 'lynae'],
+      ['mornye', 'the-shorekeeper'],
+    ),
+    ...LISTED,
+  },
+  {
+    id: 'suoming',
+    name: 'Suoming team',
+    tower: 'T0.5',
+    slots: slots(
+      ['suoming-dps'],
+      ['anna-concord', 'lynae'],
+      ['mornye', 'the-shorekeeper'],
+    ),
+    ...LISTED,
   },
 ];

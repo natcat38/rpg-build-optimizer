@@ -33,6 +33,8 @@ export interface Member {
   forSale?: string;
   owned: boolean;
   main: boolean;
+  /** Who else can fill this slot. */
+  others: string[];
   answers: Answers;
   gear: GearAnswers;
 }
@@ -40,15 +42,21 @@ export interface Member {
 export interface Account {
   characters: Record<string, Answers>;
   gear: Record<string, GearAnswers>;
+  /** `team:slot` -> the character picked over the first owned one. */
+  swaps?: Record<string, string>;
 }
 
-/** The first owned option in each slot, never using someone twice. A slot with
+export const slotKey = (teamId: string, slot: number) => `${teamId}:${slot}`;
+
+/** The player's pick, or the first owned option, in each slot. Never using someone twice. A slot with
  *  nobody owned shows its first option as missing. */
 export function lineup(team: Team, account: Account): Member[] {
   const used = new Set<string>();
-  return team.slots.map((options, i) => {
+  const members = team.slots.map((options, i) => {
     const free = options.filter((o) => !used.has(o.characterKey));
+    const swap = account.swaps?.[slotKey(team.id, i)];
     const pick =
+      free.find((o) => o.characterKey === swap) ??
       free.find((o) => o.characterKey in account.characters) ??
       free[0] ??
       options[0];
@@ -63,10 +71,15 @@ export function lineup(team: Team, account: Account): Member[] {
       forSale: agreed.weapons.find((w) => WEAPONS[w].battlePass),
       owned: answers !== undefined,
       main: i === 0,
+      others: options.map((o) => o.characterKey),
       answers: answers ?? { skills: {} },
       gear: account.gear[build.id] ?? {},
     };
   });
+  return members.map((m) => ({
+    ...m,
+    others: m.others.filter((key) => !used.has(key)),
+  }));
 }
 
 /** The lowest stop that not every skill has reached, and the skills below it. */

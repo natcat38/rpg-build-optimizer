@@ -16,7 +16,12 @@ const choose = (label: string, option: string) =>
 describe('WuWa tab', () => {
   beforeEach(() => {
     localStorage.clear();
-    useWuwaAccount.setState({ characters: {}, gear: {}, lastTeam: undefined });
+    useWuwaAccount.setState({
+      characters: {},
+      gear: {},
+      swaps: {},
+      lastTeam: undefined,
+    });
   });
 
   it('goes from a first visit to a finished team, and remembers it', async () => {
@@ -139,5 +144,20 @@ describe('WuWa tab', () => {
     await userEvent.click(screen.getByText('Why?'));
     for (const name of [/^Prydwen\s*\(opens/, /^Mobalytics\s*\(opens/])
       expect(step().getByRole('link', { name })).toBeVisible();
+  });
+
+  it('swaps a teammate for another who fits, and remembers it', async () => {
+    useWuwaAccount.setState({
+      lastTeam: 'aemeath-rupture',
+      characters: { anna: { level: 70, skills: {} }, lynae: { skills: {} } },
+    });
+    const { unmount } = render(<WuwaView />);
+    expect(step().getByText('Raise Anna from level 70 to 80.')).toBeVisible();
+    await click('Use Lynae');
+    expect(step().getByText("Tell us Lynae's level.")).toBeVisible();
+    unmount();
+    await useWuwaAccount.persist.rehydrate();
+    render(<WuwaView />);
+    expect(screen.getByRole('button', { name: 'Use Anna' })).toBeVisible();
   });
 });

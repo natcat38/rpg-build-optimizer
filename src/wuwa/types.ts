@@ -24,7 +24,8 @@ export type Stat =
   | 'Resonance Skill DMG'
   | 'Resonance Liberation DMG';
 
-export type WeaponType = 'broadblade' | 'rectifier' | 'sword';
+export type WeaponType =
+  'broadblade' | 'gauntlets' | 'pistols' | 'rectifier' | 'sword';
 
 export interface Source {
   name: string;
@@ -40,8 +41,10 @@ export interface Source {
 /** Any stat in a slot's list is right. */
 export interface MainStats {
   cost4: Stat[];
-  cost3a: Stat[];
-  cost3b: Stat[];
+  /** Instead of the two 3-cost echoes, with a third 1-cost. */
+  second4?: Stat[];
+  cost3a?: Stat[];
+  cost3b?: Stat[];
   cost1: Stat[];
 }
 
@@ -79,6 +82,8 @@ export interface Build {
     setCrit?: Record<string, CritBonus>;
     /** The same, from the character's own kit, without Resonance Chain. */
     ownCrit?: CritBonus;
+    /** Something that comes before crit for this character. */
+    first?: string;
   };
 }
 
@@ -93,12 +98,14 @@ export interface Weapon {
   battlePass?: true;
 }
 
+export type Tier = 'T0' | 'T0.5';
+
 export interface Team {
   id: string;
   name: string;
-  /** Who rates it, in plain words. */
-  rating: string;
-  mode: string;
+  /** Its group for each mode, when that is one of the top two. */
+  tower?: Tier;
+  wastes?: Tier;
   gameVersion: string;
   /** YYYY-MM-DD, after this the team is out of date. */
   reviewBy: string;

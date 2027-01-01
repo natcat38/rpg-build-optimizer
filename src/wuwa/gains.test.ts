@@ -132,10 +132,12 @@ describe('what the next upgrade is worth', () => {
       characters: { denia: { skills: {} } },
       gear: {},
     });
-    const { action, why } = describeStep(denia, { kind: 'set' });
+    const { action, hint, why } = describeStep(denia, { kind: 'set' });
     expect(action).toContain('Reel of Spliced Memories');
-    expect(why).toMatch(
-      /^Prydwen recommends this for Denia\. .*Qingxiao deals Aero/,
+    expect(why).toMatch(/^Prydwen recommends this for Denia\./);
+    expect(hint[0]).toContain('Chromatic Foam');
+    expect(hint[1]).toBe(
+      'Keep the old echoes too: the Aemeath Fusion Burst team needs a different set.',
     );
   });
 
@@ -153,5 +155,49 @@ describe('what the next upgrade is worth', () => {
     expect(hiyuki).toMatchObject({ energyTarget: 120 });
     expect(lucilla).toMatchObject({ kind: 'damage', energyTarget: undefined });
     expect(suisui).toEqual({ kind: 'ask' });
+  });
+
+  it("counts Qiuyuan's crit buff, up to its cap", () => {
+    const stats = { skills: {}, critDmg: 200, energyRegen: 120 };
+    const sigrika = (critRate?: number) => {
+      const members = other('sigrika', {
+        characters: {
+          sigrika: { ...stats, critRate: 50 },
+          qiuyuan: { ...stats, critRate },
+        },
+        gear: {},
+      });
+      return advise(members[0], members);
+    };
+    expect(sigrika(60)).toMatchObject({ dmg: 220 });
+    expect(sigrika(90)).toMatchObject({ dmg: 230 });
+    expect(sigrika()).toMatchObject({ dmg: 200, buffUnknown: true });
+  });
+
+  it("counts Qiuyuan's own team buff once for Qiuyuan", () => {
+    const members = other('sigrika', {
+      characters: {
+        qiuyuan: { skills: {}, critRate: 60, critDmg: 200, energyRegen: 130 },
+      },
+      gear: {},
+    });
+    expect(advise(members[1], members)).toMatchObject({ rate: 60, dmg: 220 });
+  });
+
+  it('suggests only main stats the guide lists', () => {
+    const [jingran] = other('jingran', {
+      characters: {
+        jingran: { skills: {}, critRate: 20, critDmg: 250, energyRegen: 120 },
+      },
+      gear: { jingran: { cost4: 'CRIT DMG' } },
+    });
+    const a = advise(jingran, [jingran]) as Extract<Advice, { kind: 'damage' }>;
+    expect(a.main4).toBeUndefined();
+    expect(a.first).toContain('50,000 HP');
+    expect(describeStep(jingran, { kind: 'mains' }).hint).toEqual([
+      '4-cost echo: CRIT DMG or HP%',
+      'Second 4-cost echo, and no 3-cost: CRIT DMG or HP%',
+      'All three 1-cost echoes: HP%',
+    ]);
   });
 });

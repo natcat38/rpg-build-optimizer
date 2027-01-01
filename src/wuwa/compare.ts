@@ -22,7 +22,7 @@ export function agree({ guides: [a, b = a] }: Build): Agreed {
   const weapons = shared(a.weapons, b.weapons);
   const skills = shared(a.topSkills, b.topSkills);
   const main = (slot: keyof MainStats) =>
-    shared(a.mainStats[slot], b.mainStats[slot]);
+    a.mainStats[slot] && shared(a.mainStats[slot], b.mainStats[slot] ?? []);
   return {
     weapons: [...new Set([...weapons, ...a.weapons, ...b.weapons])],
     skills,
@@ -31,10 +31,11 @@ export function agree({ guides: [a, b = a] }: Build): Agreed {
       skills.length < Math.min(a.topSkills.length, b.topSkills.length),
     sets: shared(a.sets, b.sets),
     mainStats: {
-      cost4: main('cost4'),
+      cost4: main('cost4') ?? [],
+      second4: main('second4'),
       cost3a: main('cost3a'),
       cost3b: main('cost3b'),
-      cost1: main('cost1'),
+      cost1: main('cost1') ?? [],
     },
     subStats: shared(a.subStats, b.subStats),
   };

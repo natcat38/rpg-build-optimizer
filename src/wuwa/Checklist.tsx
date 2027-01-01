@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Badge } from '../components/ui/Badge';
 import { cn } from '../components/ui/cn';
 import type { Tone } from '../components/ui/tone';
+import { CHARACTERS } from './data';
 import type { Member, Part } from './rank';
 import { boxOf, nameOf, PART_NAME, type Status } from './words';
 
@@ -21,6 +22,7 @@ export function Checklist({
   open,
   onToggle,
   onOwn,
+  onSwap,
   editor,
 }: {
   members: Member[];
@@ -29,11 +31,12 @@ export function Checklist({
   open?: { characterKey: string; part: Part };
   onToggle: (characterKey: string, part: Part) => void;
   onOwn: (characterKey: string) => void;
+  onSwap: (slot: number, characterKey: string) => void;
   editor: ReactNode;
 }) {
   return (
     <ul className="space-y-4">
-      {members.map((m) => {
+      {members.map((m, slot) => {
         const key = m.characterKey;
         const name = nameOf(m);
         return (
@@ -94,6 +97,21 @@ export function Checklist({
               >
                 I Have {name}
               </button>
+            )}
+            {m.others.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="text-sm text-muted">Also fits here:</span>
+                {m.others.map((other) => (
+                  <button
+                    key={other}
+                    type="button"
+                    className="btn-ghost"
+                    onClick={() => onSwap(slot, other)}
+                  >
+                    Use {CHARACTERS[other].name}
+                  </button>
+                ))}
+              </div>
             )}
             {open?.characterKey === key && m.owned && (
               <div className="mt-3">{editor}</div>

@@ -113,7 +113,8 @@ interface Build {
 interface Team {
   id: string;
   name: string;
-  modes: ('tower' | 'wastes')[];
+  tower?: 'T0' | 'T0.5'; // its group in each mode
+  wastes?: 'T0' | 'T0.5';
   gameVersion: string;
   reviewBy: string; // YYYY-MM-DD, after this the team is out of date
   source: Source;
@@ -287,8 +288,11 @@ Leave out: the sample account and the `placeholder target` labels. A first visit
 - Teams from Prydwen's top two groups (T0 and T0.5), for Tower of Adversity and Whimpering Wastes. Teams the owner can field go first.
 - Work in batches, with the second read from 2.3 every time.
 - [x] Batch 1 (2027-01-01): the Hiyuki, Yangyang: Xuanling and Qingxiao teams, eight characters.
-- [ ] Batch 2: Jingran (with Iuno), and the T0.5 teams: Aemeath (two), Hsin Flare, Luuk Herssen, Sigrika, Suoming.
-- [ ] Batch 3: other options per slot, and the Whimpering Wastes list.
+- [x] Batch 2 (2027-01-01): Jingran, Phrolova, Sigrika, Hsin Flare, Luuk Herssen, Suoming and both Aemeath teams. That is every T0 and T0.5 team for both modes: 12 teams, 22 characters.
+- One-guide builds live in `src/wuwa/soloBuilds.ts`. A character gets one build per role, such as Denia for Tune Strain and for Fusion Burst. Saved gear is per build.
+- A slot with more than one option has a `Use [name]` button. The pick is saved per team. The default is the first owned option.
+- Once a team is picked, the others fold under `Change Team`.
+- Left out: Mortefi, Lupa, Sanhua, Buling, Verina, Lily, Cantarella, Roccia and Rebecca, and Phrolova as a teammate. They are only second choices in a slot. Add them if someone asks.
 - A build can carry `setNote`, when a character's usual set is wrong for this team. Denia and Chisa have one.
 
 ## Slice 7: Expiry and characters with two builds
@@ -303,7 +307,7 @@ Pass today's date into the function instead of reading the clock inside it, so t
 
 ### 7.2 One character, two builds
 
-Show one row per build, and `This gear can't be shared with the [other] build.` when the sets or main stats differ.
+Done with Slice 6: a character shows the build for the picked team, and a set change says `Keep the old echoes too: the [other] team needs a different set.`
 
 ### 7.3 Team order
 

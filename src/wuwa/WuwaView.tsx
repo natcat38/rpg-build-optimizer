@@ -137,6 +137,10 @@ export default function WuwaView() {
                 edit(() => account.setCharacter(key, { skills: {} }));
                 show(key, 'level');
               }}
+              onSwap={(slot, key) => {
+                account.setSwap(team.id, slot, key);
+                setOpen(undefined);
+              }}
               editor={
                 open &&
                 editing && (

@@ -11,7 +11,7 @@
  * stat sheet, so they get no number until that is asked for.
  */
 import type { Member } from './rank';
-import type { CritBonus } from './types';
+import type { Answers, CritBonus } from './types';
 
 type Crit = 'CRIT Rate' | 'CRIT DMG';
 
@@ -25,9 +25,16 @@ export const MAIN_4: Record<Crit, number> = { 'CRIT Rate': 22, 'CRIT DMG': 44 };
 /** The smallest Energy Regen substat: less spare than this can't be traded. */
 const ENERGY_ROLL = 6.8;
 
-/** Crit a teammate gives, from their own Energy Regen. */
-const TEAM_CRIT: Record<string, (energy: number) => CritBonus> = {
-  'the-shorekeeper': (e) => [Math.min(12.5, e * 0.05), Math.min(25, e * 0.1)],
+/** Crit a character gives the whole team, from their own stats. Undefined when
+ *  we weren't told the stat. */
+const TEAM_CRIT: Record<string, (a: Answers) => CritBonus | undefined> = {
+  'the-shorekeeper': ({ energyRegen: e }) =>
+    e === undefined
+      ? undefined
+      : [Math.min(12.5, e * 0.05), Math.min(25, e * 0.1)],
+  // Sundering Strike: 2% for each 1% of CRIT Rate over 50%.
+  qiuyuan: ({ critRate: r }) =>
+    r === undefined ? undefined : [0, Math.min(30, Math.max(0, r - 50) * 2)],
 };
 
 export interface Gain {
@@ -51,6 +58,8 @@ export type Advice =
       dmg: number;
       /** One more middle-sized substat, best first. Zero means wasted. */
       subs: Gain[];
+      /** What comes before crit for this character, if anything. */
+      first?: string;
       /** Changing the 4-cost main stat, when we know the one worn now. */
       main4?: Gain;
       /** Energy Regen above what the guide asks for, when it's enough to trade. */
@@ -95,14 +104,16 @@ export function advise(m: Member, team: Member[]): Advice | undefined {
   let rate = critRate + setRate + ownRate;
   let dmg = critDmg + setDmg + ownDmg;
   let buffUnknown = false;
+  // Includes the character: a team buff covers its giver too, and the stats
+  // page, read outside a fight, doesn't show it. So nothing is counted twice.
   for (const mate of team) {
     const buff = TEAM_CRIT[mate.characterKey];
-    if (!buff || !mate.owned || mate === m) continue;
-    if (mate.answers.energyRegen === undefined) buffUnknown = true;
+    if (!buff || !mate.owned) continue;
+    const given = buff(mate.answers);
+    if (!given) buffUnknown = true;
     else {
-      const [r, d] = buff(mate.answers.energyRegen);
-      rate += r;
-      dmg += d;
+      rate += given[0];
+      dmg += given[1];
     }
   }
 
@@ -135,7 +146,12 @@ export function advise(m: Member, team: Member[]): Advice | undefined {
     rate,
     dmg,
     subs,
-    main4,
+    // A main stat the guide doesn't list is not a suggestion.
+    main4:
+      main4 && m.agreed.mainStats.cost4.includes(main4.stat)
+        ? main4
+        : undefined,
+    first: numbers.first,
     spareEnergy: spare >= ENERGY_ROLL ? spare : undefined,
     energyTarget: spare < 0 ? target : undefined,
     weapons:
