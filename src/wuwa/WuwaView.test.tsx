@@ -114,9 +114,7 @@ describe('WuWa tab', () => {
     );
     expect(worth.getByText(/keep your main stat/)).toBeVisible();
     expect(worth.getByText(/15% more than you need/)).toBeVisible();
-    expect(
-      worth.getByText('Blooming Jadehaven: about 45% more damage'),
-    ).toBeVisible();
+    expect(worth.getByText('Blooming Jadehaven')).toBeVisible();
   });
 
   it('ignores a level the game does not have', async () => {

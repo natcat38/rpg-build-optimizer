@@ -6,11 +6,11 @@ A number is trusted when it matches the game itself. Agreement between calculato
 
 ## Where each game stands
 
-| Game    | In the app?     | Compared with real damage numbers                                 | Still missing                                            |
-| ------- | --------------- | ----------------------------------------------------------------- | -------------------------------------------------------- |
-| Genshin | Yes             | 14 player readings match and 4 do not (ADR-0027)                  | A reading from the current version, from the owner       |
-| WuWa    | No damage maths | The published formula matches 3 readings from versions 1.x to 3.x | Any reading from 4.0                                     |
-| HSR     | No damage maths | The published formula matches 11 readings from 2023               | Any crit, any level 80 character, any reading since 2023 |
+| Game    | In the app?                               | Compared with real damage numbers                                                                                                                                                 | Still missing                                            |
+| ------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Genshin | Yes                                       | 14 player readings match and 4 do not (ADR-0027)                                                                                                                                  | A reading from the current version, from the owner       |
+| WuWa    | Upgrade estimates only, no damage numbers | The published formula matches 3 readings from versions 1.x to 3.x. Upgrade estimates are [compared with a simulation](../research/wuwa-guide-check.md#compared-with-a-simulation) | Any reading from 4.0                                     |
+| HSR     | No damage maths                           | The published formula matches 11 readings from 2023                                                                                                                               | Any crit, any level 80 character, any reading since 2023 |
 
 `npm run readings:check` replays the WuWa and HSR readings. They become the first tests when that code is written.
 

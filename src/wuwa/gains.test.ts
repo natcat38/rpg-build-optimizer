@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { TEAMS } from './data';
 import { advise, nextEcho, type Advice } from './gains';
 import { lineup, type Account } from './rank';
-import { describe as describeStep } from './words';
+import { describe as describeStep, echoLines } from './words';
 
 /** Made-up stats for a well-built team. */
 const account = (): Account => ({
@@ -199,5 +199,31 @@ describe('what the next upgrade is worth', () => {
       'Second 4-cost echo, and no 3-cost: CRIT DMG or HP%',
       'All three 1-cost echoes: HP%',
     ]);
+  });
+
+  it('gives the order but no percentage when the simulation disagrees', () => {
+    const [aemeath, ...rest] = other('aemeath-rupture', {
+      characters: {
+        aemeath: {
+          skills: {},
+          weapon: 'Feather Edge',
+          critRate: 60,
+          critDmg: 270,
+          energyRegen: 125,
+        },
+      },
+      gear: { aemeath: { set: true, cost4: 'CRIT DMG' } },
+    });
+    const a = advise(aemeath, [aemeath, ...rest]) as Extract<
+      Advice,
+      { kind: 'damage' }
+    >;
+    expect(echoLines(a).slice(0, 2)).toEqual([
+      'CRIT Rate substat: helps most.',
+      'CRIT DMG substat: helps, but less.',
+    ]);
+    expect(echoLines(a).join(' ')).not.toContain('about');
+    // Compared, but not from this 4-star.
+    expect(a.weapons.every((w) => !w.checked)).toBe(true);
   });
 });

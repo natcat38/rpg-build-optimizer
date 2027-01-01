@@ -10,6 +10,7 @@
  * ponytail: crit only. ATK% and skill damage substats need the character's full
  * stat sheet, so they get no number until that is asked for.
  */
+import { CRIT_CHECKED, WEAPONS_CHECKED } from './checked';
 import type { Member } from './rank';
 import type { Answers, CritBonus } from './types';
 
@@ -41,11 +42,14 @@ export interface Gain {
   stat: Crit;
   /** Percent more damage for this character alone. */
   percent: number;
+  /** Close enough to the simulation to show `percent`. */
+  checked: boolean;
 }
 
 export interface Upgrade {
   weapon: string;
   percent: number;
+  checked: boolean;
 }
 
 export type Advice =
@@ -120,9 +124,18 @@ export function advise(m: Member, team: Member[]): Advice | undefined {
   const now = average(rate, dmg);
   const gain = (addRate: number, addDmg: number) =>
     (average(rate + addRate, dmg + addDmg) / now - 1) * 100;
+  const checked = CRIT_CHECKED.has(m.build.id);
   const subs: Gain[] = [
-    { stat: 'CRIT Rate' as const, percent: gain(ROLL['CRIT Rate'], 0) },
-    { stat: 'CRIT DMG' as const, percent: gain(0, ROLL['CRIT DMG']) },
+    {
+      stat: 'CRIT Rate' as const,
+      percent: gain(ROLL['CRIT Rate'], 0),
+      checked,
+    },
+    {
+      stat: 'CRIT DMG' as const,
+      percent: gain(0, ROLL['CRIT DMG']),
+      checked,
+    },
   ].sort((a, b) => b.percent - a.percent);
 
   const { cost4 } = m.gear;
@@ -131,15 +144,18 @@ export function advise(m: Member, team: Member[]): Advice | undefined {
       ? {
           stat: 'CRIT DMG',
           percent: gain(-MAIN_4['CRIT Rate'], MAIN_4['CRIT DMG']),
+          checked,
         }
       : cost4 === 'CRIT DMG'
         ? {
             stat: 'CRIT Rate',
             percent: gain(MAIN_4['CRIT Rate'], -MAIN_4['CRIT DMG']),
+            checked,
           }
         : undefined;
 
   const spare = (energyRegen ?? target) - target;
+  const known = WEAPONS_CHECKED[m.build.id] ?? [];
   const score = weapon === undefined ? undefined : weaponScores[weapon];
   return {
     kind: 'damage',
@@ -160,7 +176,11 @@ export function advise(m: Member, team: Member[]): Advice | undefined {
         : Object.entries(weaponScores)
             .filter(([, s]) => s > score)
             .sort((a, b) => a[1] - b[1])
-            .map(([w, s]) => ({ weapon: w, percent: (s / score - 1) * 100 })),
+            .map(([w, s]) => ({
+              weapon: w,
+              percent: (s / score - 1) * 100,
+              checked: known.includes(weapon!) && known.includes(w),
+            })),
     buffUnknown,
   };
 }

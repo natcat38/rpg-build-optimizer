@@ -223,11 +223,13 @@ export function describeEcho(m: Member, gain: Gain, best?: Upgrade): Words {
     action: `Find an echo with more ${gain.stat} for ${name}.`,
     hint: [
       ...(m.build.numbers?.first ? [m.build.numbers.first] : []),
-      `One more ${gain.stat} substat is worth ${about(gain.percent)} more damage for ${name}.`,
+      gain.checked
+        ? `One more ${gain.stat} substat is worth ${about(gain.percent)} more damage for ${name}.`
+        : `${gain.stat} is the crit substat that helps ${name} most right now.`,
       'Keep the same set and main stat, or you can lose more than you gain.',
       ...(best
         ? [
-            `The bigger jump is a weapon: ${best.weapon}, ${about(best.percent)} more, if you ever get it.`,
+            `The bigger jump is a weapon: ${best.weapon}${best.checked ? `, ${about(best.percent)} more` : ''}, if you ever get it.`,
           ]
         : []),
     ],
@@ -238,16 +240,18 @@ export function describeEcho(m: Member, gain: Gain, best?: Upgrade): Words {
 /** Plain lines for the "what each upgrade is worth" list. */
 export function echoLines(a: Extract<Advice, { kind: 'damage' }>): string[] {
   const lines = a.first ? [a.first] : [];
-  const subs = a.subs.map(({ stat, percent }) =>
+  const subs = a.subs.map(({ stat, percent, checked }, i) =>
     percent < 0.5
       ? `${stat} substat: wasted. You already reach ${Math.round(a.rate)}% CRIT Rate in a fight, and 100% is the most that counts.`
-      : `${stat} substat: ${about(percent)} more damage each.`,
+      : checked
+        ? `${stat} substat: ${about(percent)} more damage each.`
+        : `${stat} substat: ${i ? 'helps, but less' : 'helps most'}.`,
   );
   lines.push(...subs);
   if (a.main4)
     lines.push(
       a.main4.percent >= 0.5
-        ? `4-cost echo: a ${a.main4.stat} main stat would be ${about(a.main4.percent)} better, if its substats are as good as yours.`
+        ? `4-cost echo: a ${a.main4.stat} main stat would be ${a.main4.checked ? `${about(a.main4.percent)} ` : ''}better, if its substats are as good as yours.`
         : `4-cost echo: keep your main stat. ${a.main4.stat} would not be better.`,
     );
   if (a.spareEnergy !== undefined)
