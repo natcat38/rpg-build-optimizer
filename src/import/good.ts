@@ -158,6 +158,26 @@ const ASCENSION_CAP = BUILD_LEVELS.slice(1) as BuildLevel[];
 // Same wedge-guard rationale as MAX_ARTIFACTS; real accounts are ~100/150.
 const MAX_ROSTER = 1000;
 
+/** Weapons nobody wears: weapon key -> the highest level owned. */
+export function parseGOODSpares(json: unknown): Record<string, number> {
+  const obj = json as Record<string, unknown> | null;
+  if (obj?.format !== 'GOOD' || !Array.isArray(obj.weapons)) return {};
+  const byNorm = new Map(
+    genshinAdapter.weapons().map((w) => [normalizeKey(w.key), w.key]),
+  );
+  const spares: Record<string, number> = {};
+  for (const raw of obj.weapons.slice(0, MAX_ROSTER) as unknown[]) {
+    if (typeof raw !== 'object' || raw === null) continue;
+    const { key, location, level } = raw as Record<string, unknown>;
+    // A wearer we can't resolve, such as the Traveler, still wears it.
+    if (typeof key !== 'string' || location) continue;
+    const ours = byNorm.get(normalizeKey(key));
+    if (ours)
+      spares[ours] = Math.max(spares[ours] ?? 1, intInRange(level, 1, 90) ?? 1);
+  }
+  return spares;
+}
+
 /** Owned-roster extraction from a GOOD export: which characters the player
  *  owns, what weapon each has equipped, and the build level implied by their
  *  ascension. GOOD keys ("RaidenShogun") and dataset keys ("raiden_shogun",

@@ -9,9 +9,14 @@ import type { RosterEntry } from '../import/good';
 interface RosterState {
   /** characterKey -> roster entry; key presence = the player owns them. */
   entries: Record<string, RosterEntry>;
+  /** Weapons nobody wears: weapon key -> level. */
+  spares: Record<string, number>;
   /** Replace wholesale: a GOOD export is a full account snapshot, so the
    *  latest import wins (no merge). */
-  setRoster: (entries: Record<string, RosterEntry>) => void;
+  setRoster: (
+    entries: Record<string, RosterEntry>,
+    spares?: Record<string, number>,
+  ) => void;
   clear: () => void;
 }
 
@@ -40,8 +45,9 @@ export const useRoster = create<RosterState>()(
   persist(
     (set) => ({
       entries: {},
-      setRoster: (entries) => set({ entries }),
-      clear: () => set({ entries: {} }),
+      spares: {},
+      setRoster: (entries, spares = {}) => set({ entries, spares }),
+      clear: () => set({ entries: {}, spares: {} }),
     }),
     {
       name: 'rpg-build-optimizer/roster',
@@ -58,8 +64,16 @@ export const useRoster = create<RosterState>()(
       merge: (persisted, current) => {
         const rows = (persisted as { entries?: unknown })?.entries;
         if (typeof rows !== 'object' || rows === null) return { ...current };
+        const spares = (persisted as { spares?: unknown }).spares;
         return {
           ...current,
+          spares: Object.fromEntries(
+            Object.entries(
+              typeof spares === 'object' && spares !== null ? spares : {},
+            ).filter(
+              ([k, v]) => genshinAdapter.weapon(k) && Number.isInteger(v),
+            ),
+          ) as Record<string, number>,
           entries: Object.fromEntries(
             Object.entries(rows as Record<string, unknown>).filter(([k, v]) =>
               isRosterEntry(k, v),

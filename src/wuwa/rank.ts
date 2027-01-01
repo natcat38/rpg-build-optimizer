@@ -112,6 +112,25 @@ export function nextStop(
   }
 }
 
+/** Listed weapons the guide scores above the one worn, best first. */
+export function betterWeapons({ build, answers }: Member): string[] {
+  const scores = build.numbers?.weaponScores ?? {};
+  const worn = scores[answers.weapon ?? ''];
+  return worn === undefined
+    ? []
+    : Object.keys(scores)
+        .filter((w) => scores[w] > worn)
+        .sort((a, b) => scores[b] - scores[a]);
+}
+
+/** Owns a better weapon that is not equipped. */
+export const hasSpare = (m: Member) => {
+  const { weapon, spareWeapon: spare } = m.answers;
+  return weapon === 'other'
+    ? !!spare && spare !== 'none'
+    : betterWeapons(m).some((w) => w === spare);
+};
+
 /** The first unmet step for one character. A blank stops here and is asked for. */
 export function firstStep(m: Member): Step {
   const { answers: a, gear, agreed } = m;
@@ -125,8 +144,7 @@ export function firstStep(m: Member): Step {
   if (a.weapon === undefined) return ask('weapon');
   const offList = a.weapon === 'other';
   if (offList && a.spareWeapon === undefined) return ask('spareWeapon');
-  if (offList && a.spareWeapon && a.spareWeapon !== 'none')
-    return { kind: 'equip', weapon: a.spareWeapon };
+  if (hasSpare(m)) return { kind: 'equip', weapon: a.spareWeapon! };
 
   const blank = agreed.skills.find((k) => a.skills[k] === undefined);
   if (blank) return { kind: 'ask', part: 'skill', skill: blank };

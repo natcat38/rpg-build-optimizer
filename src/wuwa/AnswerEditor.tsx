@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { SourceLink } from '../components/ui/SourceLink';
 import { STAT_LIMITS } from './data';
-import type { Member, Part } from './rank';
+import { betterWeapons, type Member, type Part } from './rank';
 import type { Answers, GearAnswers, SkillKey } from './types';
 import { mainStatLines, nameOf, setNames, SKILL_NAME } from './words';
 
@@ -158,6 +158,7 @@ export function AnswerEditor({
   const name = nameOf(member);
   const guides = build.guides.filter((g) => g !== undefined);
   const weapons = agreed.weapons.map((w): [string, string] => [w, w]);
+  const better = betterWeapons(member);
   const setSkill = (k: SkillKey, v?: string) => {
     const skills = { ...a.skills };
     if (v) skills[k] = Number(v);
@@ -215,6 +216,17 @@ export function AnswerEditor({
               label="Do you own one of these, not in use?"
               value={a.spareWeapon}
               options={[['none', 'No, none of them'], ...weapons]}
+              onChange={(spareWeapon) => onAnswers({ ...a, spareWeapon })}
+            />
+          )}
+          {better.length > 0 && (
+            <Choice
+              label="Do you own a better one, not in use?"
+              value={a.spareWeapon}
+              options={[
+                ['none', 'No, none of them'],
+                ...better.map((w): [string, string] => [w, w]),
+              ]}
               onChange={(spareWeapon) => onAnswers({ ...a, spareWeapon })}
             />
           )}

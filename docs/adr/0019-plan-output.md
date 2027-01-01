@@ -37,6 +37,19 @@ meta objective, else `crit_value`; the damage profile's ER floor is merged in
 only when the meta recipe didn't set one. A member with no equipped weapon in
 the export yields an infeasible result and a farming line — never a throw.
 
+**A member who cannot meet the guide still gets a build** (added 2027-01-02). The
+plan runs in two passes. Everyone who can meet their full recipe goes first, in
+priority order. The rest then get the closest build from what is left: first with
+less Energy Recharge, then with other main stats, then without the set. Two
+passes, because a closest build made early could use up the set a later member
+needs for a complete one. The cost is that a carry without a complete set picks
+after a support with one. Closest builds are ranked by crit value instead of
+average damage, which barely prunes once those rules are dropped.
+
+**The weapon is the guide's first pick when one is owned and nobody wears it**,
+otherwise the one worn. The list says what the first pick is and who has it. It
+gives no damage difference, because weapon passives are not modelled.
+
 **Nothing runs on mount.** Eight solves are not free, so the plan runs on an
 explicit button press, reporting `n/8` as it goes.
 

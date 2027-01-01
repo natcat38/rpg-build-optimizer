@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { SourceLink } from '../components/ui/SourceLink';
 import { CHARACTERS } from './data';
 import { MODES, planMode, ready, sharedWeapons, type Planned } from './modes';
-import type { Account } from './rank';
-import { longDate, nameOf } from './words';
+import { firstStep, type Account } from './rank';
+import { describe, longDate, nameOf, weakWeapon } from './words';
 
 /** Pick the mode you are stuck in, get a team for each fight. */
 export function ModePlan({
@@ -51,7 +51,10 @@ export function ModePlan({
           </ul>
           <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {plan.map((p) => {
-              const todo = p.members.filter((m) => !ready(m)).map(nameOf);
+              const missing = p.members.flatMap((m) => [
+                ...(ready(m) ? [] : [describe(m, firstStep(m)).action]),
+                ...weakWeapon(m),
+              ]);
               return (
                 <li
                   key={p.fight.name}
@@ -66,12 +69,15 @@ export function ModePlan({
                   <p className="text-sm text-muted">
                     Equip: {mode.picks[p.team.id]}
                   </p>
-                  <p className="mt-1 mb-3 text-sm text-paper/85">
+                  <p className="mt-1 text-sm text-paper/85">
                     {p.fight.note}{' '}
-                    {todo.length
-                      ? `Still to build: ${todo.join(', ')}.`
-                      : 'Builds are done.'}
+                    {missing.length ? 'Still missing:' : 'Builds are done.'}
                   </p>
+                  <ul className="mb-3 list-disc pl-5 text-sm text-paper/85">
+                    {missing.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
                   <button
                     type="button"
                     className="mt-auto btn-ghost self-start"

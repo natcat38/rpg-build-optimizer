@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseGOOD, parseGOODRoster } from './good';
+import { parseGOOD, parseGOODRoster, parseGOODSpares } from './good';
 
 const goodFile = {
   format: 'GOOD',
@@ -232,6 +232,30 @@ describe('parseGOOD', () => {
     const arr = out as import('../game/types').Artifact[];
     expect(arr.length).toBe(1);
     expect(arr[0].setKey).toBe('EmblemOfSeveredFate');
+  });
+});
+
+describe('parseGOODSpares', () => {
+  it('keeps the highest level of each weapon nobody wears', () => {
+    const w = (key: string, level: unknown, location = '') => ({
+      key,
+      level,
+      location,
+    });
+    expect(
+      parseGOODSpares({
+        format: 'GOOD',
+        weapons: [
+          w('StaffOfHoma', 1),
+          w('StaffOfHoma', 90),
+          w('TheCatch', 90, 'RaidenShogun'),
+          w('BlackTassel', 90, 'TravelerAnemo'),
+          w('NotAWeapon', 90),
+          null,
+        ],
+      }),
+    ).toEqual({ staff_of_homa: 90 });
+    expect(parseGOODSpares(null)).toEqual({});
   });
 });
 

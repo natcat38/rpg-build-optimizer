@@ -101,7 +101,7 @@ describe('PlanView', () => {
       screen.getByRole('button', { name: /Build my Abyss plan/i }),
     );
 
-    expect(await screen.findByText('What to Farm')).toBeInTheDocument();
+    expect(await screen.findByText("What's Missing")).toBeInTheDocument();
     // The plan leads with a summary: one row per member across two halves,
     // every card collapsed until asked for.
     const rows = screen.getAllByTestId('plan-summary-row');
@@ -123,9 +123,7 @@ describe('PlanView', () => {
     const rows = await screen.findAllByTestId('plan-summary-row');
     expect(rows).toHaveLength(8);
     for (const row of rows)
-      expect(row).toHaveTextContent(
-        /no build: recommended loadout not met · see What to Farm/i,
-      );
+      expect(row).toHaveTextContent(/no build · see What's Missing/i);
   });
 
   it('expands one member’s full card from its summary row', async () => {
@@ -135,7 +133,7 @@ describe('PlanView', () => {
     await user.click(
       screen.getByRole('button', { name: /Build my Abyss plan/i }),
     );
-    await screen.findByText('What to Farm');
+    await screen.findByText("What's Missing");
 
     const first = screen.getAllByTestId('plan-summary-row')[0];
     const details = within(first).getByRole('group');
@@ -166,7 +164,7 @@ describe('PlanView', () => {
       name: /Build my Abyss plan/i,
     });
     await user.click(button);
-    await screen.findByText('What to Farm');
+    await screen.findByText("What's Missing");
 
     const summary = screen
       .getAllByTestId('plan-summary-row')[0]
@@ -175,7 +173,7 @@ describe('PlanView', () => {
     expect(screen.getAllByTestId('plan-member')).toHaveLength(1);
 
     await user.click(button);
-    await screen.findByText('What to Farm');
+    await screen.findByText("What's Missing");
     expect(
       screen
         .getAllByTestId('plan-summary-row')
@@ -191,12 +189,12 @@ describe('PlanView', () => {
     await user.click(
       screen.getByRole('button', { name: /Build my Abyss plan/i }),
     );
-    await screen.findByText('What to Farm');
+    await screen.findByText("What's Missing");
 
     const order = [...container.querySelectorAll('h3')].map(
       (h) => h.textContent ?? '',
     );
-    const farm = order.findIndex((t) => t.includes('What to Farm'));
+    const farm = order.findIndex((t) => t.includes("What's Missing"));
     const summary = order.findIndex((t) => t.includes('First Half'));
     expect(summary).toBeGreaterThanOrEqual(0);
     expect(farm).toBeGreaterThan(summary);
@@ -226,7 +224,7 @@ describe('PlanView', () => {
     await user.click(
       screen.getByRole('button', { name: /Build my Abyss plan/i }),
     );
-    await screen.findByText('What to Farm');
+    await screen.findByText("What's Missing");
 
     const link = screen.getByRole('link', { name: /source/i });
     expect(link).toHaveAttribute('href', 'https://example.test/The_Catch');
@@ -242,7 +240,7 @@ describe('PlanView', () => {
     await user.click(
       screen.getByRole('button', { name: /Build my Abyss plan/i }),
     );
-    await screen.findByText('What to Farm');
+    await screen.findByText("What's Missing");
     // The seeded roster is eight characters, so plenty of archetypes are one
     // character short and yield advice.
     expect(screen.getByText('Worth Investing In')).toBeInTheDocument();
@@ -286,10 +284,15 @@ describe('PlanView', () => {
 
     await act(async () => {
       release();
-      await waitFor(() => expect(solved).toBe(8));
+      await waitFor(() => expect(solved).toBeGreaterThanOrEqual(8));
+      // Members short of the guide are solved again, so wait for it to stop.
+      for (let last = -1; last !== solved;) {
+        last = solved;
+        await new Promise((r) => setTimeout(r, 50));
+      }
     });
     // The superseded run commits nothing: no plan, no progress, no error.
-    expect(screen.queryByText('What to Farm')).toBeNull();
+    expect(screen.queryByText("What's Missing")).toBeNull();
     expect(screen.queryByText(/Optimising member/i)).toBeNull();
     // The alert region is persistent (see Finding 1 fix), so it stays
     // mounted with empty text rather than disappearing.
@@ -303,7 +306,7 @@ describe('PlanView', () => {
     await user.click(
       screen.getByRole('button', { name: /Build my Abyss plan/i }),
     );
-    await screen.findByText('What to Farm');
+    await screen.findByText("What's Missing");
     expect(screen.queryByText('Worth Investing In')).not.toBeInTheDocument();
   });
 });
