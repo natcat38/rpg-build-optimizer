@@ -1,9 +1,9 @@
 # HSR Tab: Tech Scope (phases 0 and 1)
 
-Status: **built: every listed team in all four endgame modes** (2027-01-01). The owner's decisions are in section 3.
+Status: **built: every listed team in all four endgame modes, with relic advice for the light cone worn** (2027-01-01). The owner's decisions are in section 3.
 Product scope: [Next_Upgrade_Product_Scope.md](Next_Upgrade_Product_Scope.md). Model: the [WuWa tech scope](Next_Upgrade_Tech_Scope.md).
 
-Covers the Honkai: Star Rail tab only, without damage numbers. The live version is 4.8, out since 22 or 23 December 2026 depending on region ([GachaFans](https://gachafans.com/hsr/versions/4.8)).
+Covers the Honkai: Star Rail tab only. Damage numbers are limited to the estimates in section 2.7. The live version is 4.8, out since 22 or 23 December 2026 depending on region ([GachaFans](https://gachafans.com/hsr/versions/4.8)).
 
 ## 1. Overview
 
@@ -26,9 +26,16 @@ Sizes: S is one or two files, M is a few files with tests, L is mostly data entr
 | 6     | Pick teams for the other three modes  | `data.ts`, `TeamPicker.tsx`      | Done   |
 | 7     | Rely on it next patch                 | `docs/runbooks/patch-refresh.md` | Done   |
 
-**Next:** the owner fills in her real account and says whether the advice makes sense.
+**Phase 2: get more out of the light cone you have**
 
-HSR was built on top of WuWa's unmerged branch, because both edit the game tabs. WuWa merges first.
+| Slice | What the owner can do after it                           | Main files                                    | Status |
+| ----- | -------------------------------------------------------- | --------------------------------------------- | ------ |
+| 8     | See five boxes: level, light cone, skills, relics, stats | `rank.ts`, `words.ts`, `Checklist.tsx`        | Done   |
+| 9     | Know which relic stats to look for, and why              | `targets.ts`, `optimise.ts`, `GearAdvice.tsx` | Done   |
+
+**Next:** the owner uses it with her real account and says whether the advice makes sense.
+
+HSR was built on top of the WuWa branch, which merged first (#181).
 
 ## 2. Core rules
 
@@ -73,7 +80,8 @@ Same order as WuWa: main damage dealer first, first unmet step wins, a blank ans
 for each owned character in the team, in slot order:
   take the FIRST that applies:
     1  level below 80                                     -> raise level
-    2  light cone not on either guide's list, listed one owned -> equip it
+    2  a better light cone is owned: a listed one when the worn one is not,
+       or one every guide scores higher                   -> equip it
     3  none owned, a free one exists, and it can be had now -> get it
     4a a bonus ability is locked                          -> unlock all three
     4b a top skill is below its stop                      -> raise them together
@@ -82,7 +90,8 @@ for each owned character in the team, in slot order:
     5b ornament set wrong, then its main stats            -> same, with sphere and rope
     5c Speed misses the target in 2.4                     -> fix Speed
     6  light cone still not listed, one is buyable        -> get it, battle pass included
-    7  nothing above                                      -> smaller stats
+    7  nothing above, for the WHOLE team                  -> fill in stats, then what relics should add (2.7)
+    8  every stat target met                              -> smaller stats
 ```
 
 | Skills now (pet skill, Ultimate) | Step shown                              |
@@ -116,6 +125,19 @@ See `src/hsr/types.ts`. What differs from WuWa: a light cone has a Path and a pl
 
 No ADR conflict. HSR saves relics, ornaments and Speed per build, as WuWa does for gear.
 
+### 2.7 Relic advice for the light cone worn
+
+The character page already counts what the light cone gives. So the gap between that page and the guide's stat targets is what relics have to add, and it changes with the light cone.
+
+- **Targets** are Icy Veins' recommended endgame stats. Two characters have a target that holds for some light cones only.
+- **Look for** the first target that is short, in the guide's order. If both crit stats are short, the one worth more wins.
+- **Worth** is average crit, `1 + CRIT Rate x CRIT DMG`, for that character alone. Bonuses gained in a fight are not counted. It is shown only for characters whose targets include both crit stats.
+- **Change the crit body piece** when the guides accept the other one and it gains 3% or more. The 3% is ours.
+- **No rush** is said when the guides want the other crit body piece and the numbers show less than 3%.
+- **Change to Effect Hit Rate (body) or Break Effect (rope)** when a guide accepts it and the gap is at least half of that main stat. Half is ours.
+- **Better light cones** use each guide's own scores. Guides are never mixed, and if they disagree the light cone is left out.
+- New relics clear the stats. A new light cone clears them too, except Speed.
+
 ## 3. Decisions (owner, 2027-01-01)
 
 **Q1. Which teams? All of them, in every mode, in no order.** Read as every team on the lists in 2.2.
@@ -135,7 +157,7 @@ Terms read on 2027-01-01:
 | [HSR Build](https://www.hsr-build.com/terms)                                            | Quoting with credit is fine, bulk copying is not. `robots.txt` allows Claude by name                                                       | Teams, skill caps, and guide 1 for the other 23. Its builds are Prydwen's guide, reworded |
 | [Eneba](https://www.eneba.com/hub/honkai-star-rail/best-trailblazer-harmony-build-hsr/) | `robots.txt` allows its guide pages. Terms not read                                                                                        | Guide 2 for Trailblazer (Harmony) only, because Icy Veins has no guide yet                |
 | [KQM](https://hsr.keqingmains.com/)                                                     | No terms looked for. Its latest guide news is from version 3.7                                                                             | Backup for older characters                                                               |
-| [All Things How](https://allthings.how/terms-and-conditions/)                           | Bars copying any part without permission                                                                                                   | Season dates                                                                              | Set by hand | Each mode has its own end date, in section 2.2 | GachaFans [4.7](https://gachafans.com/hsr/versions/4.7) and [4.8](https://gachafans.com/hsr/versions/4.8), [Icy Veins](https://www.icy-veins.com/honkai-star-rail/anomaly-arbitration) |
+| [All Things How](https://allthings.how/terms-and-conditions/)                           | Bars copying any part without permission                                                                                                   | Link only                                                                                 |
 | Mobalytics, HoYoLAB                                                                     | Barred, see the product scope and WuWa scope                                                                                               | Link only, never read by an agent                                                         |
 
 - No sign was found that Prydwen and Icy Veins copy each other. They have different authors, and they disagree on some Speed targets, skill orders and sets.
@@ -146,11 +168,12 @@ Terms read on 2027-01-01:
 
 - **Data.** Two guides for each of 35 characters, kept as separate lists in `builds.ts`. Checked against the pages in [hsr-guide-check.md](../research/hsr-guide-check.md).
 - **Ranking.** Same function names as WuWa, so a later extraction is easy to judge. Tests cover every step in 2.3, and walk all 25 teams from nothing to "in good shape".
+- **Relic advice.** `targets.ts` holds the guide numbers, `optimise.ts` the rules in 2.7.
 - **Picker.** One mode at a time, most used first. It folds away once a team is picked.
 - **One build per character.** Gear answers are shared by every team a character is on. Nobody needed a second build.
-- **New gear clears the Speed answer.** Changing relics or ornaments changes Speed, so the app asks again.
+- **New gear clears the Speed answer.** Changing relics or ornaments changes Speed, so the app asks again. The other stats are cleared too.
 - **Season end.** From its end date a mode's list says it is out of date. Its teams can still be picked.
-- **Still repeated from WuWa:** the form fields, the saved-answer checks and most of the view. Extract them once both branches are merged, so the two sessions do not edit the same files.
+- **Still repeated from WuWa:** the form fields, the saved-answer checks and most of the view. Both tabs are now in one place, so extracting them is the next clean-up.
 
 ## Implementation notes
 
@@ -159,4 +182,5 @@ Terms read on 2027-01-01:
 - Light cones get stronger with duplicates, and some guides rank those separately. Phase 1 ignores this, and also ignores light cone level.
 - Two teammates can be told to use the same spare light cone. The app does not know how many copies she owns.
 - The level target and skill costs rest on older pages (2023 to 2025). Re-check them next patch.
-- No damage percentages, including the ones both guides print. Datamined files are not shipped.
+- ⚠️ The crit estimate can rate CRIT Rate too high for a character who gains a lot of it in a fight. The screen says so.
+- Datamined files are not shipped.

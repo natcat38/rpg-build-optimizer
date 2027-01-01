@@ -96,6 +96,8 @@ These apply to the HSR tab only. **Build**, **step** and **skill stop** mean the
 - **Relics** — the four gear pieces: head, hands, body and feet.
 - **Ornaments** — the two planar gear pieces: sphere and rope. They have their own sets.
 - **Speed target** — the Speed the guides accept, as a minimum or a ceiling. Missing when a guide advises against one.
+- **Stat target** — a number a guide wants on the character page, such as 60% CRIT Rate. Speed has its own term above.
+- **Light cone score** — a guide's relative damage for one light cone on one character. Compare within one guide only.
 - **Mode** — one of the four endgame modes. Each has its own team list, season and end date.
 
 ### Five things called "score"

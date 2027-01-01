@@ -22,6 +22,21 @@ Terms, checked the same day: Icy Veins has nothing against automated reading. HS
 quoting with credit. No terms page was found on Prydwen, and it refused further pages after about 15
 in one sitting, so we stopped there. Stop when refused.
 
+## Stat targets and light cone scores
+
+Typed into `src/hsr/targets.ts` from the same pages, read 2027-01-01.
+
+- **Targets:** Icy Veins' "Recommended Endgame Stats". Trailblazer (Harmony) has no page there, so no
+  number.
+- **Scores:** relative damage per light cone, from HSR Build and Icy Veins, kept apart. Each was
+  worked out in the guide's own test team.
+- **Check:** a throwaway script looked up all 254 numbers in the saved pages, each score against its
+  own light cone. All 254 match, one of them by eye.
+- **Relic stat sizes** (average small stat 2.916% CRIT Rate or 5.832% CRIT DMG; main stats 32.4%,
+  64.8%, Effect Hit Rate 43.2%, Break Effect 64.8%):
+  [fribbels' HSR optimizer](https://github.com/fribbels/hsr-optimizer), source files read 2027-01-01.
+- **Not checked:** the advice against real fights.
+
 ## Where we had to choose
 
 | Character                                      | What the guides say                                                                              | What we did                                                        |

@@ -70,7 +70,9 @@ version.
    light cones and sets to `data.ts`. No second guide means the team stays out.
 3. **Changed guides.** For each build, compare the guide's own date with `updatedOn`. Retype the
    ones that moved.
-4. **Check the typing** against the saved pages, and record any choice you had to make in
+4. **Targets and light cone scores.** Update `src/hsr/targets.ts` from the same pages. A new character
+   needs an entry, and `optimise.test.ts` fails without one.
+5. **Check the typing** against the saved pages, and record any choice you had to make in
    [hsr-guide-check.md](../research/hsr-guide-check.md).
 
 Wait 2 seconds between pages on HSR Build. If a site refuses, stop.

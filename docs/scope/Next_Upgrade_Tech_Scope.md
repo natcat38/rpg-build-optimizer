@@ -162,7 +162,7 @@ const GenshinApp = lazy(() => import('./App'));
 
 - A game stays mounted (hidden) after its first visit, so switching tabs does not lose a finished optimiser run.
 - Reuse `Segmented` for the tabs. It already handles arrow keys and focus.
-- HSR shows `HSR is coming soon`. WuWa shows the same until Slice 5.
+- HSR showed `HSR is coming soon` until its own tab was built. WuWa showed the same until Slice 5.
 
 ### 1.2 Which tab opens
 
