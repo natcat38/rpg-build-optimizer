@@ -148,7 +148,7 @@ Weapons carry `type` and, where it applies, `buyable: 'battle-pass' | 'craft'` w
 
 **Update, 2027-01-01.** New characters use Prydwen alone. Mobalytics needs a person to read it, and the owner should not have to. The other sites we checked copy Prydwen, block software, or rank skills for another role. The first three characters keep both guides.
 
-**Update, 2027-01-02.** ⚠️ [Prydwen's terms](https://www.prydwen.gg/terms) exist after all. They allow personal, non-commercial use and say you may not "scrape, crawl, or otherwise extract data in bulk". The 22 characters already in the app and the nine in batch 3 were read by an agent, batch 3 with a script. **No more Prydwen batches until the owner decides:** ask contact@prydwen.gg for permission, have a person read the pages, or stop adding characters.
+**Update, 2027-01-02.** ⚠️ [Prydwen's terms](https://www.prydwen.gg/terms) exist after all. They allow personal, non-commercial use and say you may not "scrape, crawl, or otherwise extract data in bulk". The 22 characters already in the app and the nine in batch 3 were read by an agent, batch 3 with a script. **The owner decided the same day** that reading single character pages for the build facts is not bulk extraction. So: one page at a time in Chrome, character pages only, build facts in our words, a link on each, and stop if the site refuses. This is the owner's reading of the terms. Prydwen has not been asked.
 
 - Level target (owner, 2027-01-01): 80 for everyone, then 90 for the main damage dealer only, once nobody on the team has another step. 80 is our own rule of thumb and is labelled so.
 
