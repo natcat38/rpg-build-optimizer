@@ -1,0 +1,1470 @@
+<!doctype html>
+<!--
+  PROTOTYPE, throwaway. Question: does the HSR tab tell a casual player which
+  character to improve next, and what one thing to do?
+  Layout: the checklist the owner picked for WuWa, so there is one version.
+  Nothing is saved: a reload resets it. Not part of the app build.
+  Facts were typed in by hand from the Prydwen and Icy Veins pages linked on
+  screen, read 2027-01-01. The account answers are a made-up sample.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>HSR tab mock-up</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Spline+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Hallmark · app screen (no macrostructure) · tone: utilitarian, friendly
+         · palette and fonts: this repo's docs/design-system.md */
+      :root {
+        color-scheme: dark;
+        --bg: #0f1116;
+        --surface: #1b1e27;
+        --surface-2: #242833;
+        --line: #3a4152;
+        --paper: #e9e7e0;
+        --muted: #a3a9b8;
+        --gold: #f5ba51;
+        --gold-bright: #fccf83;
+        --ink: #17130a;
+        --ink-soft: #463613;
+        --blue: #9dc0ff;
+        --green: #6fd39a;
+        --amber: #f0b432;
+        --Physical: #cfd3dc;
+        --Fire: #f0a283;
+        --Ice: #8fe0ef;
+        --Wind: #6fdcb9;
+        --Quantum: #aeb1f7;
+        --Imaginary: #f2d469;
+        --display: 'Space Grotesk', system-ui, sans-serif;
+        --body: 'Spline Sans', system-ui, sans-serif;
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        overflow-x: clip;
+      }
+      body {
+        margin: 0;
+        padding-bottom: 2rem;
+        background: var(--bg);
+        color: var(--paper);
+        font: 400 1rem/1.5 var(--body);
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ul,
+      dl,
+      dd {
+        margin: 0;
+        padding: 0;
+      }
+      ul {
+        list-style: none;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--display);
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+      }
+      h2 {
+        font-size: 1.25rem;
+      }
+      h3 {
+        font-size: 1.125rem;
+      }
+      a {
+        color: var(--blue);
+        text-underline-offset: 3px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 2px;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .small {
+        font-size: 0.875rem;
+      }
+      .wrap {
+        max-width: 72rem;
+        margin-inline: auto;
+        padding-inline: 1rem;
+      }
+
+      /* game tabs */
+      .top {
+        border-bottom: 1px solid var(--line);
+      }
+      .tabs {
+        display: flex;
+        gap: 0.25rem;
+      }
+      .tabs button {
+        min-height: 3.5rem;
+        padding: 0 1rem;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        background: none;
+        color: var(--muted);
+        font: 700 1.0625rem var(--display);
+        white-space: nowrap;
+      }
+      .tabs button:hover {
+        color: var(--paper);
+      }
+      .tabs [aria-selected='true'] {
+        color: var(--gold);
+        border-color: var(--gold);
+      }
+
+      main {
+        display: grid;
+        gap: 2rem;
+        padding-top: 1.5rem;
+      }
+      main > * {
+        min-width: 0;
+      }
+      .stack {
+        display: grid;
+        gap: 1rem;
+        align-content: start;
+      }
+      .stack > * {
+        min-width: 0;
+      }
+      .tight {
+        gap: 0.375rem;
+      }
+
+      /* teams */
+      .teams {
+        display: grid;
+        gap: 0.75rem;
+      }
+      .teams.grid {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+      }
+      .team {
+        display: grid;
+        gap: 0.625rem;
+        width: 100%;
+        padding: 1rem;
+        text-align: left;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+        transition: background 0.15s var(--ease-out);
+      }
+      .team:hover {
+        background: var(--surface-2);
+      }
+      .team[aria-pressed='true'] {
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px var(--gold);
+      }
+      .team strong {
+        font: 700 1.0625rem/1.25 var(--display);
+      }
+      .faces {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.375rem 0.875rem;
+      }
+      .face {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .mono {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 8px;
+        background: var(--el);
+        color: var(--ink);
+        font: 700 1.125rem var(--display);
+      }
+      .mono.big {
+        width: 3rem;
+        height: 3rem;
+        font-size: 1.5rem;
+      }
+      .off .mono {
+        background: none;
+        color: var(--muted);
+        box-shadow: inset 0 0 0 2px var(--line);
+      }
+      .ok {
+        color: var(--green);
+      }
+      .miss {
+        color: var(--amber);
+      }
+
+      /* the answer */
+      .next {
+        padding: clamp(1.25rem, 4vw, 2rem);
+        border-radius: 16px;
+        background: var(--gold);
+        color: var(--ink);
+      }
+      .next:focus {
+        outline: none;
+      }
+      .next h2 {
+        font-size: 1rem;
+      }
+      .next .act {
+        margin: 0.375rem 0 0;
+        font: 700 clamp(1.5rem, 5.2vw, 2.375rem) / 1.15 var(--display);
+        overflow-wrap: anywhere;
+        text-wrap: balance;
+      }
+      .next .hint {
+        margin-top: 0.5rem;
+        color: var(--ink-soft);
+      }
+      .next a {
+        color: var(--ink);
+      }
+      .next :focus-visible {
+        outline-color: var(--ink);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.625rem;
+        margin-top: 1rem;
+      }
+      .btn {
+        min-height: 2.75rem;
+        padding: 0 1.125rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface-2);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        border-color: var(--muted);
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .btn.dark {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--gold-bright);
+      }
+      .btn.clear {
+        background: none;
+        border-color: var(--ink-soft);
+      }
+      .btn.clear:hover,
+      .btn.dark:hover {
+        opacity: 0.85;
+      }
+      .why {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--ink-soft);
+        max-width: 62ch;
+      }
+      .why p + p {
+        margin-top: 0.5rem;
+      }
+      .ph {
+        display: inline-block;
+        padding: 0 0.4rem;
+        border: 1px dashed currentColor;
+        border-radius: 4px;
+        font: 500 0.75rem/1.4 var(--body);
+        white-space: nowrap;
+        vertical-align: middle;
+      }
+
+      /* character cards */
+      .who {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .st {
+        font-size: 0.875rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .st.done {
+        color: var(--green);
+      }
+      .st.change {
+        color: var(--amber);
+      }
+      .st.none,
+      .st.ask {
+        color: var(--muted);
+      }
+      .st.now {
+        padding: 0 0.5rem;
+        border-radius: 4px;
+        background: var(--gold);
+        color: var(--ink);
+      }
+
+      /* form */
+      .form {
+        display: grid;
+        gap: 1rem;
+      }
+      .f {
+        display: grid;
+        gap: 0.375rem;
+        min-width: 0;
+        border: 0;
+        margin: 0;
+        padding: 0;
+      }
+      .f > label,
+      .f > legend {
+        padding: 0;
+        font-weight: 600;
+      }
+      .f > legend + * {
+        margin-top: 0.375rem;
+      }
+      input[type='text'],
+      select {
+        width: 100%;
+        min-width: 0;
+        min-height: 2.75rem;
+        padding: 0 0.75rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--bg);
+      }
+      .blank {
+        border-color: var(--amber) !important;
+      }
+      .sk {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 5.5rem;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .yn {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+      }
+      .yn label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        padding: 0 0.75rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--bg);
+        cursor: pointer;
+      }
+      .yn label:has(:checked) {
+        border-color: var(--gold);
+        background: var(--surface-2);
+      }
+      .yn input {
+        accent-color: var(--gold);
+      }
+
+      /* checklist */
+      .pick {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .pick .btn[aria-pressed='true'] {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      .board {
+        display: grid;
+        gap: 1.25rem;
+      }
+      .line {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+      .line .who {
+        grid-column: 1 / -1;
+      }
+      .cell {
+        display: grid;
+        align-content: start;
+        gap: 0.125rem;
+        min-height: 5.5rem;
+        padding: 0.75rem;
+        text-align: left;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        overflow-wrap: anywhere;
+      }
+      .cell:hover {
+        background: var(--surface-2);
+      }
+      .cell[aria-expanded='true'] {
+        border-color: var(--blue);
+      }
+      .cell.now {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: var(--ink);
+      }
+      .cell.now .st,
+      .cell.now .muted {
+        padding: 0;
+        color: var(--ink);
+      }
+      .edit {
+        grid-column: 1 / -1;
+        padding: 1rem;
+        border: 1px solid var(--blue);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+      @media (min-width: 60rem) {
+        .line {
+          grid-template-columns: 10rem 5.5rem repeat(4, minmax(0, 1fr)) 6.5rem;
+        }
+        .line .who {
+          grid-column: auto;
+        }
+        .edit {
+          grid-column: 2 / -1;
+          max-width: 34rem;
+        }
+      }
+
+      footer {
+        margin-top: 2.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--line);
+      }
+      footer p + p {
+        margin-top: 0.5rem;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="live" class="sr" role="status"></div>
+    <script>
+      const P = 'https://www.prydwen.gg/star-rail/';
+      const IV = 'https://www.icy-veins.com/honkai-star-rail/';
+      const MOC = P + 'memory-of-chaos';
+      const SEASON =
+        'https://allthings.how/honkai-star-rail-4-8-memory-of-chaos/';
+      const CAPS = 'https://hsr-build.com/characters/castorice';
+      const OFFICIAL = 'https://hsr.hoyoverse.com/en-us/home';
+
+      // The level cap. Prydwen rates characters at level 80, so it is the target.
+      const LEVEL_TARGET = 80;
+      // Skill caps before extra character copies: 6 for Basic ATK and the
+      // memosprite (pet) skills, 10 for the rest. The steps are our own pacing.
+      // A skill that stops at 6 uses the second number.
+      const STOPS = [
+        [6, 4],
+        [8, 6],
+        [10, 6],
+      ];
+      const SIX = ['Basic ATK', 'Pet Skill', 'Pet Talent'];
+      const cap = (skill) => (SIX.includes(skill) ? 6 : 10);
+
+      // Where Icy Veins or Prydwen say a light cone comes from.
+      const SHOP = {
+        'Victory In a Blink': 'Forgotten Hall shop',
+        "Mushy Shroomy's Adventures": 'Forgotten Hall shop',
+        'The Day The Cosmos Fell': 'Forgotten Hall shop',
+        'The Seriousness of Breakfast': 'Forgotten Hall shop',
+        'Past and Future': 'Forgotten Hall shop',
+        'We Are Wildfire': 'Forgotten Hall shop',
+        "Memory's Curtain Never Falls": "Herta's Store",
+        'Texture of Memories': "Herta's Store",
+      };
+      const BATTLE_PASS = [
+        'The Flower Remembers',
+        'Sweat Now, Cry Less',
+        "Today's Good Luck",
+        'Today Is Another Peaceful Day',
+        'Journey, Forever Peaceful',
+      ];
+
+      // lc: light cones from either guide, Prydwen's order first.
+      // skills: the top skills BOTH guides name, best first (two or three).
+      // set, orn and main: what both guides accept.
+      // speed: { min } or { under }. none = why there is no single number.
+      // p and i: each guide's own "last updated" date.
+      const C = {
+        castorice: {
+          n: 'Castorice',
+          el: 'Quantum',
+          lc: [
+            'Make Farewells More Beautiful',
+            'The Flower Remembers',
+            'Sweat Now, Cry Less',
+            'Time Waits for No One',
+            "The Story's Next Page",
+            'Post-Op Conversation',
+            'Victory In a Blink',
+            "To Evernight's Stars",
+            'Flames Afar',
+          ],
+          skills: ['Pet Skill', 'Pet Talent', 'Ultimate'],
+          set: 'Poet of Mourning Collapse',
+          orn: "Bone Collection's Serene Demesne or Arcadia of Woven Dreams",
+          main: ['CRIT DMG', 'HP%', 'HP% or Quantum DMG', 'HP%'],
+          speed: { under: 95 },
+          speedWhy:
+            "Her relic set gives its biggest CRIT Rate bonus when her Speed is under 95 as the fight starts. Most characters want more Speed. She doesn't.",
+          sub: 'CRIT DMG and CRIT Rate, then HP%',
+          iv: 'castorice',
+          p: '31 May 2026',
+          i: '14 April 2026',
+        },
+        'march-7th-evernight': {
+          n: 'Evernight',
+          el: 'Ice',
+          lc: [
+            "To Evernight's Stars",
+            'Make Farewells More Beautiful',
+            'Sweat Now, Cry Less',
+            'The Flower Remembers',
+            "The Story's Next Page",
+            'Time Waits for No One',
+            "Memory's Curtain Never Falls",
+            'Long May Rainbows Adorn the Sky',
+          ],
+          skills: ['Pet Skill', 'Ultimate', 'Skill'],
+          set: 'World-Remaking Deliverer',
+          orn: "Bone Collection's Serene Demesne or Arcadia of Woven Dreams",
+          main: [
+            'CRIT DMG',
+            'HP% or Speed',
+            'Ice DMG or HP%',
+            'HP% or Energy Regen',
+          ],
+          none: 'Guides differ (99+ or 110+)',
+          sub: 'CRIT Rate, then CRIT DMG and HP%',
+          iv: 'evernight',
+          p: '31 May 2026',
+          i: '22 September 2025',
+        },
+        cyrene: {
+          n: 'Cyrene',
+          el: 'Ice',
+          lc: [
+            'This Love, Forever',
+            'Long May Rainbows Adorn the Sky',
+            "Memory's Curtain Never Falls",
+            'Time Woven Into Gold',
+            "To Evernight's Stars",
+            'Sweat Now, Cry Less',
+            'The Flower Remembers',
+            'Make Farewells More Beautiful',
+          ],
+          skills: ['Pet Skill', 'Skill', 'Ultimate'],
+          set: 'World-Remaking Deliverer',
+          also: 'Both guides also accept a two-piece mix of Speed sets.',
+          orn: 'Sprightly Vonwacq or Amphoreus, The Eternal Land',
+          main: ['HP% or CRIT DMG', 'Speed', 'HP% or Ice DMG', 'HP%'],
+          speed: { min: 180 },
+          sub: 'Speed, then CRIT Rate and CRIT DMG',
+          iv: 'cyrene',
+          p: '31 May 2026',
+          i: '4 November 2025',
+        },
+        hyacine: {
+          n: 'Hyacine',
+          el: 'Wind',
+          lc: [
+            'Long May Rainbows Adorn the Sky',
+            "Memory's Curtain Never Falls",
+            "The Story's Next Page",
+            "To Evernight's Stars",
+            'This Love, Forever',
+            'Make Farewells More Beautiful',
+          ],
+          skills: ['Pet Talent', 'Ultimate', 'Skill'],
+          set: 'Warrior Goddess of Sun and Thunder',
+          orn: 'Giant Tree of Rapt Brooding',
+          main: ['Outgoing Healing or HP%', 'Speed', 'HP%', 'Energy Regen'],
+          speed: { min: 200, battle: true },
+          sub: 'Speed, then HP%',
+          iv: 'hyacine',
+          p: '31 May 2026',
+          i: '3 November 2025',
+        },
+        'silver-wolf-lv-999': {
+          n: 'Silver Wolf LV.999',
+          el: 'Imaginary',
+          lc: [
+            'Welcome to the Cosmic City',
+            "Today's Good Luck",
+            "Mushy Shroomy's Adventures",
+          ],
+          skills: ['Basic ATK', 'Elation Skill', 'Talent'],
+          set: 'Ever-Glorious Magical Girl',
+          orn: 'Punklorde Stage Zero',
+          main: [
+            'CRIT Rate',
+            'Speed',
+            'Anything (one guide prefers HP% or DEF%)',
+            'Anything (one guide prefers HP% or DEF%)',
+          ],
+          speed: { min: 160 },
+          sub: 'Speed, then CRIT Rate and CRIT DMG',
+          iv: 'silver-wolf-lv-999',
+          p: '26 November 2026',
+          i: '3 December 2026',
+        },
+        aha: {
+          n: 'Aha',
+          el: 'Quantum',
+          lc: [
+            'Upon the First Echo of "Aha"',
+            "Mushy Shroomy's Adventures",
+            'Elation Brimming With Blessings',
+            "See You at the World's End!",
+          ],
+          skills: ['Skill', 'Talent', 'Elation Skill'],
+          set: 'Dreamlit Actor',
+          orn: "God's Moment of Joy",
+          main: ['CRIT Rate', 'Speed', 'HP% or DEF%', 'HP% or DEF%'],
+          none: 'Guides differ (150+ or 160+)',
+          sub: 'Speed, then CRIT Rate and CRIT DMG',
+          iv: 'aeon-aha',
+          p: '23 December 2026',
+          i: '5 October 2026',
+        },
+        'yao-guang': {
+          n: 'Yao Guang',
+          el: 'Physical',
+          lc: [
+            'When She Decided to See',
+            "Mushy Shroomy's Adventures",
+            "Today's Good Luck",
+            'Sneering',
+          ],
+          skills: ['Ultimate', 'Skill'],
+          set: 'Diviner of Distant Reach',
+          orn: 'Lushaka, the Sunken Seas',
+          main: ['CRIT Rate', 'Speed', 'HP% or DEF%', 'Energy Regen'],
+          speed: { min: 160 },
+          sub: 'Speed, then CRIT Rate and CRIT DMG',
+          iv: 'yao-guang',
+          p: '15 June 2026',
+          i: '12 February 2026',
+        },
+        pearl: {
+          n: 'Pearl',
+          el: 'Ice',
+          lc: [
+            'Colors for Tomorrow',
+            'When She Decided to See',
+            'Until the Flowers Bloom Again',
+            "Mushy Shroomy's Adventures",
+          ],
+          skills: ['Ultimate', 'Elation Skill'],
+          set: 'Dreamlit Actor',
+          orn: 'Sprightly Vonwacq or Broken Keel',
+          main: ['Outgoing Healing or DEF%', 'Speed', 'DEF%', 'Energy Regen'],
+          speed: { min: 160 },
+          sub: 'Speed, then DEF%',
+          iv: 'pearl',
+          p: '26 November 2026',
+          i: '27 September 2026',
+        },
+        'himeko-nova': {
+          n: 'Himeko Nova',
+          el: 'Fire',
+          lc: [
+            'A Star That Lights the Night',
+            'Into the Unreachable Veil',
+            'Night on the Milky Way',
+            'Today Is Another Peaceful Day',
+            'The Day The Cosmos Fell',
+            'The Seriousness of Breakfast',
+            'Before Dawn',
+            "Geniuses' Repose",
+          ],
+          skills: ['Talent', 'Ultimate'],
+          set: 'As Navigator Isee Sees It',
+          orn: 'Fallen Star Anchorage or The Wondrous BananAmusement Park',
+          main: [
+            'CRIT Rate or CRIT DMG',
+            'ATK% or Speed',
+            'ATK% or Fire DMG',
+            'ATK%',
+          ],
+          none: 'Guides differ (base Speed or 111+)',
+          sub: 'CRIT Rate, then CRIT DMG',
+          iv: 'himeko-nova',
+          p: '24 July 2026',
+          i: '2 June 2026',
+        },
+        sparkle: {
+          n: 'Sparkle',
+          el: 'Quantum',
+          lc: [
+            'Shine Bright Like Her',
+            'Dance! Dance! Dance!',
+            'A Grounded Ascent',
+            'Earthly Escapade',
+            "But the Battle Isn't Over",
+            'Planetary Rendezvous',
+            'Past and Future',
+          ],
+          skills: ['Skill', 'Ultimate', 'Talent'],
+          set: "Sacerdos' Relived Ordeal",
+          orn: 'Lushaka, the Sunken Seas or Broken Keel',
+          main: ['CRIT DMG', 'Speed', 'HP% or DEF%', 'Energy Regen'],
+          none: 'Depends on her light cone and relics',
+          sub: 'Speed, then CRIT DMG',
+          iv: 'sparkle',
+          p: '31 May 2026',
+          i: '19 July 2025',
+        },
+        sunday: {
+          n: 'Sunday',
+          el: 'Imaginary',
+          lc: [
+            'A Grounded Ascent',
+            "But the Battle Isn't Over",
+            'Past and Future',
+            'Dance! Dance! Dance!',
+          ],
+          skills: ['Talent', 'Ultimate', 'Skill'],
+          set: "Sacerdos' Relived Ordeal",
+          orn: 'Lushaka, the Sunken Seas or Broken Keel',
+          main: ['CRIT DMG', 'Speed', 'HP% or DEF%', 'Energy Regen'],
+          none: 'One less than the main damage dealer',
+          sub: 'Speed, then CRIT DMG',
+          iv: 'sunday',
+          p: '31 May 2026',
+          i: '7 July 2025',
+        },
+        'dan-heng-permansor-terrae': {
+          n: 'Dan Heng (Permansor Terrae)',
+          el: 'Physical',
+          lc: [
+            'Though Worlds Apart',
+            'Journey, Forever Peaceful',
+            'Thus Burns the Dawn',
+            'Day One of My New Life',
+            'Trend of the Universal Market',
+            'Moment of Victory',
+            'We Are Wildfire',
+            'Texture of Memories',
+          ],
+          skills: ['Talent', 'Ultimate', 'Skill'],
+          set: 'Self-Enshrouded Recluse',
+          orn: 'Lushaka, the Sunken Seas or Penacony, Land of the Dreams',
+          main: ['ATK%', 'Speed or ATK%', 'ATK%', 'Energy Regen'],
+          speed: { min: 134 },
+          sub: 'Speed and ATK%',
+          iv: 'dan-heng-permansor-terrae',
+          p: '31 May 2026',
+          i: '1 October 2025',
+        },
+      };
+
+      // The most used team in each fight of Memory of Chaos stage 12, sorted by
+      // Prydwen's default: appearance rate (E0). Main damage dealer first.
+      const TEAMS = [
+        {
+          id: 'castorice',
+          n: 'Castorice team',
+          use: 'Most used in fight 2',
+          m: ['castorice', 'march-7th-evernight', 'cyrene', 'hyacine'],
+        },
+        {
+          id: 'silver-wolf',
+          n: 'Silver Wolf LV.999 team',
+          use: 'Most used in fight 3, the bonus Starward fight',
+          m: ['silver-wolf-lv-999', 'aha', 'yao-guang', 'pearl'],
+        },
+        {
+          id: 'himeko',
+          n: 'Himeko Nova team',
+          use: 'Most used in fight 1',
+          m: ['himeko-nova', 'sparkle', 'sunday', 'dan-heng-permansor-terrae'],
+        },
+      ];
+
+      const OTHER = 'other',
+        NONE = 'none';
+      const a = (
+        level = '',
+        lc = '',
+        unused = '',
+        bonus = '',
+        skills = ['', '', ''],
+        set = '',
+        setMain = '',
+        orn = '',
+        ornMain = '',
+        speed = '',
+      ) => ({
+        level,
+        lc,
+        unused,
+        bonus,
+        skills,
+        set,
+        setMain,
+        orn,
+        ornMain,
+        speed,
+      });
+      const blank = () => a();
+      // SAMPLE account, made up for the mock-up.
+      // prettier-ignore
+      const sample = () => ({
+        castorice: a(80, 'Sweat Now, Cry Less', '', 'yes', [4, 3, 6], 'yes', 'yes', 'no', 'no', 104),
+        'march-7th-evernight': a(80, OTHER, 'The Flower Remembers', 'yes', [4, 6, 6], 'yes', 'no', 'yes', 'yes'),
+        cyrene: a(70, "Memory's Curtain Never Falls", '', 'no', [3, 5, 4], 'no', 'no', 'no', 'no', 148),
+        hyacine: a(80, "Memory's Curtain Never Falls", '', 'yes', [6, 8, 8], 'yes', 'yes', 'yes', 'yes', 186),
+        aha: a(80, "Mushy Shroomy's Adventures", '', 'yes', [8, 8, 8], 'yes', 'yes', 'no', 'no'),
+        'yao-guang': a(80, OTHER, NONE, 'yes', [6, 6, ''], 'yes', 'yes', 'yes', 'yes', 152),
+        pearl: a(60, "Mushy Shroomy's Adventures", '', 'no', [4, 4, ''], 'no', 'no', 'no', 'no', 130),
+        'himeko-nova': a(80, OTHER, NONE, 'yes', [8, 8, ''], 'yes', 'yes', 'yes', 'no'),
+        sparkle: a(80, 'Dance! Dance! Dance!', '', 'yes', [8, 6, 6], 'yes', 'yes', 'yes', 'yes'),
+      });
+      const S = {
+        game: 'HSR',
+        team: null,
+        why: false,
+        open: null,
+        undo: null,
+        isSample: true,
+        own: new Set(Object.keys(sample())),
+        ans: sample(),
+      };
+      // Owned but never filled in, to show the questions. Silver Wolf and Sunday
+      // are not owned.
+      S.own.add('dan-heng-permansor-terrae');
+      const get = (id) => S.ans[id] ?? blank();
+
+      /* ---------- ranking: product scope section 4, phase 1 ---------- */
+      // The lowest stop not every listed skill has reached, and what to raise.
+      function nextStop(skills, levels) {
+        for (const [ten, six] of STOPS) {
+          const up = skills
+            .map((k, i) => ({
+              k,
+              i,
+              from: levels[i],
+              to: cap(k) === 6 ? six : ten,
+            }))
+            .filter((u) => u.from < u.to);
+          if (up.length) return up;
+        }
+      }
+      const speedOk = (c, v) =>
+        c.speed.under ? v < c.speed.under : v >= c.speed.min;
+      const speedText = (c) =>
+        c.speed.under ? `under ${c.speed.under}` : String(c.speed.min);
+      // Free light cones come before the battle pass.
+      const buyable = (c) =>
+        c.lc.find((w) => SHOP[w]) ?? c.lc.find((w) => BATTLE_PASS.includes(w));
+
+      // First unmet step for one character. A blank answer is asked for, never
+      // treated as zero.
+      function firstStep(id, x = get(id)) {
+        const c = C[id];
+        const s = (rank, part, kind, more) => ({
+          id,
+          rank,
+          part,
+          kind,
+          ...more,
+        });
+        if (x.level === '') return s(1, 'level', 'ask', { q: 'level' });
+        if (x.level < LEVEL_TARGET) return s(1, 'level', 'do');
+        if (x.lc === '') return s(2, 'lc', 'ask', { q: 'light cone' });
+        if (x.lc === OTHER && x.unused === '')
+          return s(2, 'lc', 'ask', { q: 'spare light cones' });
+        if (x.lc === OTHER && x.unused !== NONE)
+          return s(2, 'lc', 'do', { w: x.unused });
+        if (x.bonus === '')
+          return s(3, 'skills', 'ask', { q: 'bonus abilities' });
+        if (x.bonus === 'no') return s(3, 'skills', 'do', { bonus: true });
+        const gap = c.skills.findIndex((_, i) => x.skills[i] === '');
+        if (gap >= 0)
+          return s(3, 'skills', 'ask', { q: c.skills[gap] + ' level' });
+        const up = nextStop(c.skills, x.skills);
+        if (up) return s(3, 'skills', 'do', { up });
+        // New pieces are needed anyway, so a set and its main stats are one
+        // step. Relics and ornaments come from different places, so they are two.
+        for (const [part, q] of [
+          ['set', 'relic set'],
+          ['orn', 'ornament set'],
+        ]) {
+          if (x[part] === '') return s(4, part, 'ask', { q });
+          if (x[part] === 'no') return s(4, part, 'do', { fix: 'set' });
+          if (x[part + 'Main'] === '')
+            return s(4, part, 'ask', { q: q + ' main stats' });
+          if (x[part + 'Main'] === 'no')
+            return s(4, part, 'do', { fix: 'main' });
+        }
+        if (c.speed && x.speed === '')
+          return s(4, 'speed', 'ask', { q: 'Speed' });
+        if (c.speed && !speedOk(c, x.speed)) return s(4, 'speed', 'do');
+        const buy = buyable(c);
+        if (x.lc === OTHER && buy) return s(5, 'lc', 'do', { w: buy, buy });
+        return s(6, 'set', 'small');
+      }
+      // Main damage dealer first, then the rest in team order.
+      function nextFor(members) {
+        const all = members
+          .filter((id) => S.own.has(id))
+          .map((id) => firstStep(id));
+        return all.find((s) => s.rank < 6) ?? all[0];
+      }
+
+      /* ---------- words ---------- */
+      const pace = '<span class="ph">our own pacing</span>';
+      const setMains = (c) => `Body: ${c.main[0]}<br>Feet: ${c.main[1]}`;
+      const ornMains = (c) => `Sphere: ${c.main[2]}<br>Rope: ${c.main[3]}`;
+      const link = (href, t) =>
+        `<a href="${href}" target="_blank" rel="noreferrer">${t}<span class="sr"> (opens in new tab)</span></a>`;
+      const esc = (t) => t.replace(/&/g, '&amp;');
+      const attr = (t) => esc(t).replace(/"/g, '&quot;');
+      const list = (w) =>
+        w.length < 3
+          ? w.join(' and ')
+          : w.slice(0, -1).join(', ') + ' and ' + w.at(-1);
+      const upLines = (up) =>
+        up.map((u) => `${u.k}: ${u.from} to ${u.to}`).join('<br>');
+      const petNote = (skills) =>
+        skills.some((k) => k.startsWith('Pet'))
+          ? 'Pet skills are called memosprite skills in the game.'
+          : '';
+      const battleNote =
+        'The guide counts Speed during a fight. The character page can show less, so treat this as a rough check.';
+
+      function words(s) {
+        const c = C[s.id],
+          x = get(s.id),
+          n = c.n;
+        if (s.kind === 'ask')
+          return {
+            act: `Tell us ${n}'s ${s.q}.`,
+            hint: 'We need this answer before we can pick the next step.',
+            why: `We never guess a missing answer, because a wrong guess gives you wrong advice.`,
+          };
+        if (s.part === 'level')
+          return {
+            act: `Raise ${n} from level ${x.level} to ${LEVEL_TARGET}.`,
+            hint: '80 is the highest level.',
+            why: `Prydwen's ratings assume level 80. The last bonus ability also needs the final promotion, which comes at level 70.`,
+          };
+        if (s.part === 'lc' && s.buy) {
+          const shop = SHOP[s.w];
+          return {
+            act: `Get ${s.w} for ${n}.`,
+            hint: shop
+              ? `It is a light cone from the ${shop}. You pay with in-game currency, not real money.`
+              : 'This light cone comes from the battle pass, which costs real money. Skipping it is fine.',
+            why: `You own no light cone on either guide's list, and this is one you can buy. We can't say yet how much stronger it would make you.`,
+          };
+        }
+        if (s.part === 'lc')
+          return {
+            act: `Give ${n} ${s.w}.`,
+            hint: 'You already own this light cone, so this is a quick win.',
+            why: `${s.w} is on a guide's light cone list for ${n}. The one equipped now is not.`,
+          };
+        if (s.bonus)
+          return {
+            act: `Unlock all three of ${n}'s bonus abilities.`,
+            hint: 'They are the three big extra nodes on the Traces page.',
+            why: `Each one adds a new effect to how ${n} plays. They unlock once and never need levelling. Doing them before skill levels is our own rule of thumb.`,
+          };
+        if (s.part === 'skills')
+          return {
+            act: `Raise ${n}'s ${list(s.up.map((u) => u.k))}${s.up.every((u) => u.to === s.up[0].to) ? ` to ${s.up[0].to}` : ''}.`,
+            hint: `${upLines(s.up)}<br>${petNote(s.up.map((u) => u.k))} ${pace}`,
+            why: `Both guides put these among ${n}'s most important skills. We raise them together, so none is left behind. Basic ATK and pet skills stop at 6. The others stop at 10, and their last two levels cost a rare item, so we leave those for last.`,
+          };
+        if (s.part === 'speed')
+          return c.speed.under
+            ? {
+                act: `Bring ${n}'s Speed down to ${speedText(c)}.`,
+                hint: `It is ${x.speed} now. Swap out a relic that has Speed as one of its small stats.`,
+                why: c.speedWhy,
+              }
+            : {
+                act: `Raise ${n}'s Speed from ${x.speed} to ${speedText(c)}.`,
+                hint: `Look for relics with Speed as a small stat.${c.speed.battle ? '<br>' + battleNote : ''}`,
+                why: `Speed decides how often a character gets a turn. ${speedText(c)} is the lowest target both guides accept as enough for ${n}.`,
+              };
+        if (s.part === 'set' || s.part === 'orn') {
+          const orn = s.part === 'orn',
+            name = orn ? c.orn : c.set,
+            stats = orn ? ornMains(c) : setMains(c);
+          if (s.fix === 'set')
+            return {
+              act: `Switch ${n} to ${name}.`,
+              hint: `${orn ? 'This is the two-piece ornament set: sphere and rope.' : 'This is the four-piece relic set: head, hands, body and feet.'} Look for these main stats:<br>${stats}`,
+              why: `Both guides recommend it for ${n}. You need new pieces anyway, so get the right main stats at the same time. The main stat is the big number at the top of each piece.`,
+            };
+          if (s.fix === 'main')
+            return {
+              act: `Fix the main stats on ${n}'s ${orn ? 'sphere and rope' : 'body and feet relics'}.`,
+              hint: stats,
+              why: `The main stat is the big number at the top of each piece. These are the ones both guides accept for ${n}.`,
+            };
+        }
+        return {
+          act: `This team is in good shape.`,
+          hint: `Only small gains are left. If you want more, start with ${n}'s smaller relic stats: ${c.sub}.`,
+          why: `Everyone you own on this team passes every check. Smaller stats come last.`,
+        };
+      }
+
+      function item(id, part) {
+        const c = C[id],
+          x = get(id),
+          now = nextFor(team().m);
+        let st, t;
+        if (part === 'level') {
+          [st, t] =
+            x.level === ''
+              ? ['ask', 'What level?']
+              : x.level < LEVEL_TARGET
+                ? ['change', `${x.level}, raise to ${LEVEL_TARGET}`]
+                : ['done', `Level ${x.level}`];
+        } else if (part === 'lc') {
+          const buy = buyable(c);
+          if (x.lc === '' || (x.lc === OTHER && x.unused === ''))
+            [st, t] = ['ask', 'Which light cone?'];
+          else if (x.lc !== OTHER) [st, t] = ['done', x.lc];
+          else if (x.unused !== NONE)
+            [st, t] = ['change', `Swap to ${x.unused}`];
+          else
+            [st, t] = buy
+              ? ['change', `Later: ${buy} (${SHOP[buy] ?? 'battle pass'})`]
+              : ['none', 'Keep yours. You own nothing on the list.'];
+        } else if (part === 'skills') {
+          const gap = c.skills.some((_, i) => x.skills[i] === '');
+          const up = gap ? null : nextStop(c.skills, x.skills);
+          if (x.bonus === '' || gap) [st, t] = ['ask', 'Skills and bonuses'];
+          else if (x.bonus === 'no')
+            [st, t] = ['change', 'Unlock the three bonus abilities first'];
+          else if (up) [st, t] = ['change', upLines(up) + '<br>' + pace];
+          else [st, t] = ['done', 'Top skills are at their cap'];
+        } else if (part === 'speed') {
+          if (!c.speed) [st, t] = ['none', c.none];
+          else if (x.speed === '') [st, t] = ['ask', 'What Speed?'];
+          else if (speedOk(c, x.speed)) [st, t] = ['done', String(x.speed)];
+          else [st, t] = ['change', `${x.speed}, needs ${speedText(c)}`];
+        } else {
+          const orn = part === 'orn',
+            name = orn ? c.orn : c.set,
+            stats = orn ? ornMains(c) : setMains(c);
+          if (x[part] === 'no')
+            [st, t] = ['change', `Use ${name}, with:<br>${stats}`];
+          else if (x[part] === '' || x[part + 'Main'] === '')
+            [st, t] = ['ask', 'Set and main stats'];
+          else if (x[part + 'Main'] === 'no')
+            [st, t] = ['change', `Right set. Fix the main stats:<br>${stats}`];
+          else [st, t] = ['done', name];
+        }
+        const isNow = now && now.rank < 6 && now.id === id && now.part === part;
+        const label = isNow
+          ? 'Do this next'
+          : {
+              done: '✓ Done',
+              change: 'Change',
+              none: part === 'speed' ? 'No target' : 'Nothing to do',
+              ask: 'Not filled in',
+            }[st];
+        return {
+          t: esc(t),
+          isNow,
+          tag: `<span class="st ${isNow ? 'now' : st}">${label}</span>`,
+        };
+      }
+
+      /* ---------- pieces ---------- */
+      const team = () => TEAMS.find((t) => t.id === S.team);
+      const mono = (id, big) =>
+        `<span class="mono ${big ? 'big' : ''}" style="--el:var(--${C[id].el})" aria-hidden="true">${C[id].n[0]}</span>`;
+      const missing = (t) => t.m.filter((id) => !S.own.has(id));
+
+      const sorted = () =>
+        [...TEAMS].sort((p, q) => missing(p).length - missing(q).length);
+      const teamCards = () =>
+        `<div class="teams grid">${sorted()
+          .map((t) => {
+            const miss = missing(t);
+            return `<button class="team" id="t-${t.id}" data-do="team" data-v="${t.id}" aria-pressed="${S.team === t.id}">
+            <strong>${t.n}</strong>
+            <span class="faces">${t.m.map((id) => `<span class="face ${S.own.has(id) ? '' : 'off muted'}">${mono(id)}${C[id].n}</span>`).join('')}</span>
+            <span class="small ${miss.length ? 'miss' : 'ok'}">${miss.length ? 'You are missing ' + miss.map((id) => C[id].n).join(', ') : 'You have everyone'}</span>
+            <span class="small muted">${t.use}.</span>
+          </button>`;
+          })
+          .join('')}</div>`;
+      const teamHead = `<div class="stack tight"><h2>Teams for the current endgame</h2>
+        <p class="small muted">Used by players: 15,026 shared their results. Memory of Chaos stage 12, season Echo of Darkness, updated 30 December 2026. ${link(MOC, 'Prydwen player data')}</p>
+        <p class="small muted">Each fight needs its own team. The season ends on 25 January 2027. ${link(SEASON, 'Season dates')}</p></div>`;
+
+      function nextCard() {
+        const s = nextFor(team().m);
+        if (!s)
+          return `<section class="next" id="next" tabindex="-1"><h2>Do this next</h2><p class="act">You don't have anyone on this team yet.</p><p class="hint">Pick another team, or mark who you have below.</p></section>`;
+        const w = words(s),
+          c = C[s.id];
+        return `<section class="next" id="next" tabindex="-1">
+          <h2>${s.kind === 'small' ? 'Nothing urgent' : 'Do this next'}</h2>
+          <p class="act">${esc(w.act)}</p>
+          ${w.hint ? `<p class="hint">${w.hint}</p>` : ''}
+          <div class="row">
+            ${s.kind === 'do' ? `<button class="btn dark" id="did" data-do="did">I did this</button>` : ''}
+            ${s.kind === 'ask' ? `<button class="btn dark" id="fill" data-do="fill" data-v="${s.id}" data-p="${s.part}">Fill it in</button>` : ''}
+            <button class="btn clear" id="why" data-do="why" aria-expanded="${S.why}">Why?</button>
+            ${S.undo ? `<button class="btn clear" id="undo" data-do="undo">Undo</button>` : ''}
+          </div>
+          ${
+            S.why
+              ? `<div class="why"><p>${esc(w.why)}</p>
+            <p>We look at your main damage dealer first, then the rest of the team. This is a rule of thumb, not a damage calculation.</p>
+            <p>Two guides checked, both expert opinion: ${link(P + 'characters/' + s.id, `Prydwen's ${c.n} guide`)} (updated ${c.p}) and ${link(IV + c.iv + '-guide-best-builds', 'Icy Veins')} (updated ${c.i}).${s.part === 'skills' && !s.bonus ? ` Skill limits: ${link(CAPS, 'HSR Build')}.` : ''}</p></div>`
+              : ''
+          }
+        </section>`;
+      }
+
+      const opt = (v, t, cur) =>
+        `<option value="${attr(String(v))}" ${String(cur) === String(v) ? 'selected' : ''}>${t}</option>`;
+      const yn = (id, k, x) =>
+        `<div class="yn">${['yes', 'no'].map((v) => `<label><input type="radio" id="${id}-${k}-${v}" name="${id}-${k}" data-f="${k}" data-id="${id}" value="${v}" ${x[k] === v ? 'checked' : ''}>${v === 'yes' ? 'Yes' : 'No'}</label>`).join('')}</div>`;
+      function form(id, part) {
+        const c = C[id],
+          x = get(id),
+          d = `data-id="${id}"`,
+          b = (v) => (v === '' ? 'class="blank"' : '');
+        const num = (k, label, note) =>
+          `<div class="f"><label for="${id}-${k}">${label}</label>${note ? `<p class="small muted">${note}</p>` : ''}
+            <input type="text" inputmode="numeric" autocomplete="off" id="${id}-${k}" data-f="${k}" ${d} value="${x[k]}" ${b(x[k])}></div>`;
+        const gear = (k, name, stats, pieces) =>
+          `<fieldset class="f"><legend>Wearing ${name}?</legend><p class="small muted">${pieces}</p>${yn(id, k, x)}</fieldset>
+            ${
+              x[k] === 'no'
+                ? `<div><p>Then you need new pieces. Look for these main stats:</p><p class="small muted">${stats}</p></div>`
+                : `<fieldset class="f"><legend>Do the main stats match?</legend><p class="small muted">The big number at the top of each piece.<br>${stats}</p>${yn(id, k + 'Main', x)}</fieldset>`
+            }`;
+        const parts = {
+          level: () => num('level', 'Level (1 to 80)'),
+          lc: () => `<div class="f"><label for="${id}-lc">Light cone equipped now</label>
+            <select id="${id}-lc" data-f="lc" ${d} ${b(x.lc)}>${opt('', 'Choose one', x.lc)}${c.lc.map((w) => opt(w, esc(w), x.lc)).join('')}${opt(OTHER, 'Something else', x.lc)}</select></div>
+            ${
+              x.lc === OTHER
+                ? `<div class="f"><label for="${id}-unused">Do you own one of these, not in use?</label>
+            <select id="${id}-unused" data-f="unused" ${d} ${b(x.unused)}>${opt('', 'Choose one', x.unused)}${opt(NONE, 'No, none of them', x.unused)}${c.lc.map((w) => opt(w, esc(w), x.unused)).join('')}</select></div>`
+                : ''
+            }`,
+          skills:
+            () => `<fieldset class="f"><legend>All three bonus abilities unlocked?</legend><p class="small muted">The three big extra nodes on the Traces page.</p>${yn(id, 'bonus', x)}</fieldset>
+            <fieldset class="f"><legend>Skill levels</legend><p class="small muted">Only the ones both guides put first. ${petNote(c.skills)}</p>
+            ${c.skills
+              .map(
+                (k, i) => `<div class="sk"><label for="${id}-s${i}">${k}</label>
+            <select id="${id}-s${i}" data-f="skills" data-i="${i}" ${d} ${b(x.skills[i])}>${opt('', '?', x.skills[i])}${Array.from({ length: cap(k) }, (_, l) => opt(l + 1, l + 1 === cap(k) ? `${l + 1}+` : l + 1, x.skills[i])).join('')}</select></div>`,
+              )
+              .join('')}</fieldset>`,
+          set: () =>
+            gear(
+              'set',
+              c.set,
+              setMains(c),
+              `Head, hands, body and feet. ${c.also ?? ''}`,
+            ),
+          orn: () =>
+            gear('orn', c.orn, ornMains(c), 'Planar sphere and link rope.'),
+          speed: () =>
+            c.speed
+              ? num(
+                  'speed',
+                  'Speed on the character page',
+                  `Target: ${speedText(c)}.${c.speed.battle ? ' ' + battleNote : ''}`,
+                )
+              : `<p>There is no single Speed number for ${c.n}. ${c.none}.</p>`,
+        };
+        return `<div class="form">${parts[part]()}
+          <p class="small muted">Not sure? Open the character's page in the game, or the ${link(OFFICIAL, 'official HSR site')}.</p></div>`;
+      }
+      const notOwned = (
+        id,
+      ) => `<p class="muted">You don't have ${C[id].n}, so there is no advice for them.</p>
+        <button class="btn" id="own-${id}" data-do="own" data-v="${id}">I have ${C[id].n}</button>`;
+      const who = (id) =>
+        `<div class="who ${S.own.has(id) ? '' : 'off'}">${mono(id, true)}<div><h3>${C[id].n}</h3><p class="small muted">${id === team().m[0] ? 'Main damage dealer' : 'Teammate'}</p></div></div>`;
+      const sampleNote =
+        () => `<div class="stack tight"><p class="small muted">${S.isSample ? 'These answers are a made-up sample account, not yours.' : 'You started from empty answers.'}</p>
+        <div><button class="btn" id="sample" data-do="sample">${S.isSample ? 'Clear the sample and use mine' : 'Bring the sample back'}</button></div></div>`;
+
+      /* ---------- the screen ---------- */
+      const BOXES = [
+        ['level', 'Level'],
+        ['lc', 'Light cone'],
+        ['skills', 'Skills'],
+        ['set', 'Relics'],
+        ['orn', 'Ornaments'],
+        ['speed', 'Speed'],
+      ];
+      function screen() {
+        const t = team();
+        const cell = (id, p, name) => {
+          const r = item(id, p),
+            key = id + ':' + p;
+          return `<button class="cell ${r.isNow ? 'now' : ''}" id="cell-${id}-${p}" data-do="open" data-v="${key}" aria-expanded="${S.open === key}"><strong>${name}</strong>${r.tag}<span class="small muted">${r.t}</span></button>`;
+        };
+        return `<main class="wrap">${t ? nextCard() : ''}<section class="stack">${teamHead}
+          ${
+            t
+              ? `<div class="pick">${sorted()
+                  .map(
+                    (q) =>
+                      `<button class="btn" id="t-${q.id}" data-do="team" data-v="${q.id}" aria-pressed="${S.team === q.id}">${q.n}</button>`,
+                  )
+                  .join('')}</div>`
+              : teamCards()
+          }</section>
+          ${
+            t
+              ? `<section class="stack"><h2>Tap a box to change your answer</h2><div class="board">${t.m
+                  .map((id) => {
+                    const [oid, part] = (S.open ?? '').split(':');
+                    return `<div class="line">${who(id)}${S.own.has(id) ? BOXES.map(([p, name]) => cell(id, p, name)).join('') + (oid === id && part ? `<div class="edit">${form(id, part)}</div>` : '') : `<div class="edit">${notOwned(id)}</div>`}</div>`;
+                  })
+                  .join('')}</div>${sampleNote()}</section>`
+              : ''
+          }</main>`;
+      }
+
+      /* ---------- render and events ---------- */
+      const app = document.getElementById('app');
+      let said = '';
+      function render(focusId) {
+        const el = document.activeElement,
+          id = focusId ?? el?.id,
+          caret = el?.selectionStart;
+        app.innerHTML = `<header class="top"><div class="wrap tabs" role="tablist" aria-label="Game">${['WuWa', 'HSR', 'Genshin'].map((g) => `<button role="tab" id="g-${g}" data-do="game" data-v="${g}" aria-selected="${S.game === g}">${g}</button>`).join('')}</div></header>
+          ${S.game === 'HSR' ? screen() : `<main class="wrap"><div class="stack tight"><h1>${S.game} is not in this mock-up</h1><p class="muted">This one only shows the HSR tab.</p></div></main>`}
+          <footer class="wrap small muted"><p>Mock-up. Teams come from ${link(MOC, 'Prydwen')}. Light cones, skills, relics, main stats and Speed were typed in from ${link(P + 'characters', 'Prydwen')} and ${link(IV, 'Icy Veins')} on 1 January 2027, when the game was on version 4.8. Account answers are a sample. The skill steps (${STOPS.map((s) => s[0]).join(', ')}, or 4 then 6) are our own pacing.</p><p>Not made or endorsed by HoYoverse, Prydwen or Icy Veins.</p></footer>`;
+        const to = id && document.getElementById(id);
+        if (to) {
+          to.focus({ preventScroll: !focusId });
+          if (to.type === 'text' && caret != null)
+            to.setSelectionRange(caret, caret);
+        }
+        const s = S.game === 'HSR' && team() && nextFor(team().m);
+        const say = s
+          ? (s.kind === 'small' ? '' : 'Do this next: ') + words(s).act
+          : '';
+        if (say !== said)
+          document.getElementById('live').textContent = said = say;
+      }
+      const edit = (id) => (S.ans[id] ??= blank());
+      // Writes the answer that makes a step done.
+      function complete(s, x = edit(s.id)) {
+        const c = C[s.id];
+        if (s.part === 'level') x.level = LEVEL_TARGET;
+        else if (s.part === 'lc') x.lc = s.w;
+        else if (s.bonus) x.bonus = 'yes';
+        else if (s.part === 'skills')
+          s.up.forEach((u) => (x.skills[u.i] = u.to));
+        else if (s.part === 'speed')
+          x.speed = c.speed.under ? c.speed.under - 1 : c.speed.min;
+        else x[s.part] = x[s.part + 'Main'] = 'yes';
+      }
+
+      const DO = {
+        game: (v) => {
+          S.game = v;
+          render();
+        },
+        team: (v) => {
+          S.team = v;
+          S.open = null;
+          S.undo = null;
+          S.why = false;
+          render('next');
+        },
+        why: () => {
+          S.why = !S.why;
+          render();
+        },
+        open: (v) => {
+          S.open = S.open === v ? null : v;
+          render();
+        },
+        own: (v) => {
+          S.own.add(v);
+          S.open = v + ':level';
+          render(v + '-level');
+        },
+        fill: (v, p) => {
+          S.open = v + ':' + p;
+          render();
+          const f = app.querySelector(
+            `[data-id="${v}"].blank, .yn:not(:has(:checked)) [data-id="${v}"]`,
+          );
+          f?.scrollIntoView({ block: 'center' });
+          f?.focus({ preventScroll: true });
+        },
+        sample: () => {
+          S.isSample = !S.isSample;
+          S.ans = S.isSample ? sample() : {};
+          S.undo = null;
+          render();
+        },
+        undo: () => {
+          S.ans = S.undo;
+          S.undo = null;
+          render('next');
+        },
+        did: () => {
+          S.undo = structuredClone(S.ans);
+          complete(nextFor(team().m));
+          render();
+          if (!document.getElementById('did'))
+            document.getElementById('next').focus({ preventScroll: true });
+        },
+      };
+      app.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-do]');
+        if (b) DO[b.dataset.do](b.dataset.v, b.dataset.p);
+      });
+      app.addEventListener('input', (e) => {
+        const { f, id, i } = e.target.dataset;
+        if (!f) return;
+        const x = edit(id),
+          v = e.target.value;
+        S.undo = null;
+        if (f === 'level' || f === 'speed') {
+          const n = parseInt(v.replace(/\D/g, ''), 10);
+          x[f] = n ? Math.min(f === 'level' ? 80 : 999, n) : '';
+        } else if (f === 'skills') x.skills[i] = v === '' ? '' : +v;
+        else x[f] = v;
+        render();
+      });
+
+      // Self-check of the data and the ranking. Look for red lines in the console.
+      {
+        const same = (got, want, what) =>
+          console.assert(got === want, `${what}: got ${got}, want ${want}`);
+        const full = () =>
+          // prettier-ignore
+          a(80, 'Sweat Now, Cry Less', '', 'yes', [6, 6, 10], 'yes', 'yes', 'yes', 'yes', 94);
+        const r = (patch) => {
+          const s = firstStep('castorice', { ...full(), ...patch });
+          return s.rank + s.part + s.kind;
+        };
+        const spare = { lc: OTHER, unused: 'Victory In a Blink' };
+        const nothing = { lc: OTHER, unused: NONE };
+        same(r({ level: 40, ...spare }), '1leveldo', 'level first');
+        same(r({ level: '' }), '1levelask', 'blank level');
+        same(r({ ...spare, skills: [1, 1, 1] }), '2lcdo', 'owned cone');
+        same(r({ bonus: 'no', skills: [1, 1, 1] }), '3skillsdo', 'bonus');
+        same(r({ ...nothing, skills: [6, 6, 9] }), '3skillsdo', 'skills');
+        same(r({ ...nothing, set: 'no', orn: 'no' }), '4setdo', 'relics');
+        same(r({ orn: 'no', speed: 120 }), '4orndo', 'ornaments');
+        same(r({ ...nothing, speed: 95 }), '4speeddo', '95 is not under 95');
+        same(r({ speed: '' }), '4speedask', 'blank speed');
+        same(r(nothing), '5lcdo', 'free cone last');
+        same(r({}), '6setsmall', 'all done');
+        const up = (k, l) =>
+          (nextStop(k, l) ?? []).map((u) => u.k + u.to).join();
+        const k = ['Pet Skill', 'Ultimate'];
+        same(up(k, [3, 6]), 'Pet Skill4', 'first stop');
+        same(up(k, [4, 6]), 'Pet Skill6,Ultimate8', 'second stop');
+        same(up(k, [6, 8]), 'Ultimate10', 'last stop');
+        same(up(k, [6, 10]), '', 'at cap');
+        for (const t of TEAMS) {
+          same(new Set(t.m).size, 4, t.id + ' has four characters');
+          for (const id of t.m) {
+            const c = C[id],
+              x = a(
+                1,
+                OTHER,
+                NONE,
+                'no',
+                [1, 1, 1],
+                'no',
+                'no',
+                'no',
+                'no',
+                999,
+              );
+            if (!c.speed?.under) x.speed = 1;
+            same(new Set(c.lc).size, c.lc.length, id + ' light cones');
+            same(!!c.speed !== !!c.none, true, id + ' speed or a reason');
+            // Doing every step must end at "in good shape".
+            let n = 0;
+            for (let s; (s = firstStep(id, x)).rank < 6 && n < 30; n++) {
+              words(s);
+              complete(s, x);
+            }
+            console.assert(n < 30, id + ' never finishes');
+          }
+        }
+      }
+      render();
+    </script>
+  </body>
+</html>
