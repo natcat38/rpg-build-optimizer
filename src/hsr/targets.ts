@@ -41,6 +41,27 @@ const EHR = 'Effect Hit Rate';
 const BE = 'Break Effect';
 
 export const TARGETS: Record<string, Targets> = {
+  arlan: { goals: goals([CR, 90], [CD, 124], ['ATK', 2700]) },
+  clara: { goals: goals([CR, 90], [CD, 150], ['ATK', 4000]) },
+  'dan-heng': { goals: goals([CR, 95], [CD, 130], ['ATK', 2400]) },
+  guinaifen: { goals: goals([EHR, 70], ['ATK', 2500]) },
+  hook: { goals: goals([CR, 80], [CD, 120], ['ATK', 2500]) },
+  luka: { goals: goals(['ATK', 2500], [BE, 150], [EHR, 70]) },
+  lynx: { goals: goals(['HP', 6000], ['DEF', 1000]) },
+  'march-7th-preservation': {
+    goals: goals([EHR, 70], ['DEF', 2600], ['HP', 3000]),
+  },
+  misha: { goals: goals([CR, 90], [CD, 120], ['ATK', 3000]) },
+  qingque: { goals: goals([CR, 80], [CD, 125], ['ATK', 3000]) },
+  sampo: { goals: goals([EHR, 75], ['ATK', 2900]) },
+  // HP and DEF are left out: they only suit Icy Veins' Break build.
+  sushang: { goals: goals([BE, 150]) },
+  'trailblazer-destruction': {
+    goals: goals([CR, 70], [CD, 130], ['ATK', 3000]),
+  },
+  'trailblazer-preservation': { goals: goals(['DEF', 3000], ['HP', 2000]) },
+  xueyi: { goals: goals([CR, 70], [CD, 120], [BE, 150], ['ATK', 2500]) },
+  yanqing: { goals: goals([CR, 30], [CD, 170], ['ATK', 2500]) },
   argenti: { goals: goals([CR, 70], [CD, 160], ['ATK', 3000]) },
   boothill: { goals: goals([BE, 240], ['HP', 3400], ['DEF', 1000]) },
   'dr-ratio': { goals: goals([CR, 70], [CD, 140], ['ATK', 3000]) },
@@ -68,6 +89,9 @@ export const TARGETS: Record<string, Targets> = {
   feixiao: { goals: goals([CR, 80, 100], [CD, 110], ['ATK', 2600]) },
   // No stat table on either page.
   robin: { goals: [] },
+  bronya: { goals: [] },
+  bailu: { goals: [] },
+  gepard: { goals: [] },
   'the-herta': { goals: goals([CR, 90], [CD, 120], ['ATK', 3500]) },
   'topaz-numby': { goals: goals([CR, 90], [CD, 150], ['ATK', 2900]) },
   acheron: { goals: goals([CR, 70], [CD, 180], ['ATK', 3650]) },
@@ -194,6 +218,66 @@ export const TARGETS: Record<string, Targets> = {
  * tested them. A warp one that was only tested at five copies is left out.
  */
 export const CONE_SCORES: Record<string, Record<string, number>[]> = {
+  arlan: [
+    {
+      'On the Fall of an Aeon': 100,
+      'The Unreachable Side': 98.2,
+      'A Secret Vow': 94.4,
+    },
+  ],
+  'trailblazer-destruction': [
+    {
+      'On the Fall of an Aeon': 100,
+      'A Secret Vow': 90.5,
+      'Indelible Promise': 85.86,
+    },
+  ],
+  'dan-heng': [
+    {
+      'In the Night': 108.54,
+      Swordplay: 106.67,
+      'Only Silence Remains': 100.04,
+      'Cruising in the Stellar Sea': 100,
+      'Sleep Like the Dead': 95.16,
+      'Return to Darkness': 94.13,
+    },
+  ],
+  yanqing: [
+    {
+      'In the Night': 109.89,
+      Swordplay: 107.65,
+      'Only Silence Remains': 100.65,
+      'Cruising in the Stellar Sea': 100,
+      'Sleep Like the Dead': 98.31,
+    },
+  ],
+  hook: [
+    {
+      'On the Fall of an Aeon': 100,
+      'Woof! Walk Time!': 92.36,
+      'A Secret Vow': 87.62,
+    },
+  ],
+  qingque: [
+    {
+      'Yet Hope Is Priceless': 105.66,
+      'Night on the Milky Way': 104.7,
+      "Geniuses' Repose": 103.62,
+      'Eternal Calculus': 103.26,
+      'Before Dawn': 102.89,
+      'Today Is Another Peaceful Day': 100,
+      'The Seriousness of Breakfast': 93.7,
+    },
+  ],
+  sushang: [
+    {
+      'Sailing Towards a Second Life': 109.04,
+      Swordplay: 100,
+      'Cruising in the Stellar Sea': 96.12,
+      'Only Silence Remains': 95.37,
+    },
+  ],
+  xueyi: [{ 'Indelible Promise': 102.12, 'On the Fall of an Aeon': 100 }],
   // Herta and Moze have no scores: HSR Build does not rank by them.
   jade: [
     {
