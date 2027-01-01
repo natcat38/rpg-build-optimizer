@@ -1,0 +1,107 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import HsrView from './HsrView';
+import { useHsrAccount } from '../state/hsrAccount';
+
+const click = (name: string | RegExp) =>
+  userEvent.click(screen.getByRole('button', { name }));
+const step = () =>
+  within(screen.getByRole('region', { name: /Do This Next|Nothing Urgent/ }));
+const choose = (label: string, option: string) =>
+  userEvent.selectOptions(screen.getByLabelText(label), option);
+const answer = (question: RegExp, label: 'Yes' | 'No') =>
+  userEvent.click(
+    within(screen.getByRole('group', { name: question })).getByLabelText(label),
+  );
+
+describe('HSR tab', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    useHsrAccount.setState({ characters: {}, gear: {}, lastTeam: undefined });
+  });
+
+  it('goes from a first visit to a finished character, and remembers it', async () => {
+    const { unmount } = render(<HsrView />);
+    await click(/^Castorice team/);
+    await click('I Have Castorice');
+    expect(screen.getByLabelText("Castorice's level")).toHaveFocus();
+    await userEvent.keyboard('80');
+
+    await click('Fill It In');
+    await choose('Light cone equipped now', 'Something else');
+    await choose('Do you own one of these, not in use?', 'Victory In a Blink');
+    expect(
+      step().getByText('Give Castorice Victory In a Blink.'),
+    ).toBeVisible();
+    await click('I Did This');
+
+    await click('Fill It In');
+    await answer(/bonus abilities/, 'Yes');
+    await choose('Pet Skill', '6');
+    await choose('Pet Talent', '4');
+    await choose('Ultimate', '10');
+    expect(
+      step().getByText("Raise Castorice's Pet Talent to 6."),
+    ).toBeVisible();
+    await click('I Did This');
+
+    await click('Fill It In');
+    await answer(/Poet of Mourning Collapse/, 'Yes');
+    await answer(/main stats match/, 'Yes');
+    await click('Fill It In');
+    await answer(/Serene Demesne or Arcadia/, 'No');
+    await click('I Did This');
+
+    await click('Fill It In');
+    await userEvent.keyboard('104');
+    expect(
+      step().getByText("Bring Castorice's Speed down to under 95."),
+    ).toBeVisible();
+    await click('I Did This');
+    expect(step().getByText('This team is in good shape.')).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent('in good shape');
+
+    unmount();
+    await useHsrAccount.persist.rehydrate();
+    render(<HsrView />);
+    expect(step().getByText('This team is in good shape.')).toBeVisible();
+  });
+
+  it('undoes a step and a removed character', async () => {
+    useHsrAccount.setState({
+      lastTeam: 'himeko-nova',
+      characters: { sunday: { level: 70, skills: {} } },
+    });
+    render(<HsrView />);
+    await click('I Did This');
+    await click('Undo');
+    expect(step().getByText('Raise Sunday from level 70 to 80.')).toBeVisible();
+    await click(/^Sunday\s*Level/);
+    await click("I Don't Have Sunday");
+    await click('Undo');
+    expect(useHsrAccount.getState().characters.sunday.level).toBe(70);
+  });
+
+  it('shows both guides on Speed, and says when there is no number', async () => {
+    useHsrAccount.setState({
+      lastTeam: 'silver-wolf',
+      characters: { aha: { skills: {} } },
+    });
+    const { unmount } = render(<HsrView />);
+    await click(/^Aha\s*Speed/);
+    expect(screen.getByText('Prydwen: 150 or more')).toBeVisible();
+    expect(screen.getByText('Icy Veins: 160 or more')).toBeVisible();
+    unmount();
+
+    useHsrAccount.setState({
+      lastTeam: 'himeko-nova',
+      characters: { sunday: { skills: {} } },
+    });
+    render(<HsrView />);
+    await click(/^Sunday\s*Speed/);
+    expect(screen.getByText(/no number to check/)).toHaveTextContent(
+      'Aim for 1 less than your main damage dealer.',
+    );
+  });
+});

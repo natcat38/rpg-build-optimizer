@@ -1,7 +1,7 @@
 # HSR Tab: Tech Scope (phases 0 and 1)
 
-Status: **draft** (2027-01-01). Waiting for the owner to try the mock-up and answer section 3. No app code exists yet.
-Product scope: [Next_Upgrade_Product_Scope.md](Next_Upgrade_Product_Scope.md), already approved. Model: the [WuWa tech scope](Next_Upgrade_Tech_Scope.md). Design reference: `prototypes/hsr/index.html`, thrown away after Slice 4.
+Status: **approved and built up to Slice 4 for three teams** (2027-01-01). The owner's decisions are in section 3.
+Product scope: [Next_Upgrade_Product_Scope.md](Next_Upgrade_Product_Scope.md). Model: the [WuWa tech scope](Next_Upgrade_Tech_Scope.md).
 
 Covers the Honkai: Star Rail tab only, without damage numbers. The live version is 4.8, out since 22 or 23 December 2026 depending on region ([GachaFans](https://gachafans.com/hsr/versions/4.8)).
 
@@ -9,26 +9,26 @@ Covers the Honkai: Star Rail tab only, without damage numbers. The live version 
 
 Sizes: S is one or two files, M is a few files with tests, L is mostly data entry and checking. Each slice is one pull request.
 
-**Phase 0: one HSR team, end to end, with real data**
+**Phase 0: three HSR teams, end to end, with real data**
 
-| Slice | What the owner can do after it           | Main files                                       | Size | Needs             |
-| ----- | ---------------------------------------- | ------------------------------------------------ | ---- | ----------------- |
-| 1     | Nothing visible: checked data for a team | `src/hsr/types.ts`, `src/hsr/data/`, data tests  | M    | Q1                |
-| 2     | Nothing visible: the ranking, tested     | `src/hsr/compare.ts`, `rank.ts`, `words.ts`      | M    | 1, Q2, Q3         |
-| 3     | Nothing visible: answers that are saved  | `src/state/hsrAccount.ts`                        | S    | 1                 |
-| 4     | Use the whole screen for that team       | `src/hsr/HsrView.tsx` and parts, `GameShell.tsx` | M    | 2, 3, WuWa merged |
+| Slice | What the owner can do after it          | Main files                                       | Status |
+| ----- | --------------------------------------- | ------------------------------------------------ | ------ |
+| 1     | Nothing visible: checked data, 3 teams  | `src/hsr/types.ts`, `data.ts`, `data.test.ts`    | Done   |
+| 2     | Nothing visible: the ranking, tested    | `src/hsr/compare.ts`, `rank.ts`, `words.ts`      | Done   |
+| 3     | Nothing visible: answers that are saved | `src/state/hsrAccount.ts`                        | Done   |
+| 4     | Use the whole screen                    | `src/hsr/HsrView.tsx` and parts, `GameShell.tsx` | Done   |
 
 **Stop here.** The owner fills in her real account and says whether the advice makes sense.
 
 **Phase 1: HSR ready for every current team**
 
-| Slice | What the owner can do after it                            | Main files                                         | Size | Needs |
-| ----- | --------------------------------------------------------- | -------------------------------------------------- | ---- | ----- |
-| 5     | Pick the top teams for each Memory of Chaos fight         | `src/hsr/data/`                                    | L    | 4     |
-| 6     | Pick teams for the other modes, and see out-of-date teams | `src/hsr/teams.ts`, `HsrView.tsx`, `src/hsr/data/` | M    | 5     |
-| 7     | Rely on it next patch                                     | `docs/runbooks/patch-refresh.md`, docs             | S    | 6     |
+| Slice | What the owner can do after it                 | Main files                                         | Size | Needs |
+| ----- | ---------------------------------------------- | -------------------------------------------------- | ---- | ----- |
+| 5     | Pick more teams for each Memory of Chaos fight | `src/hsr/data/`                                    | L    | 4     |
+| 6     | Pick teams for the other modes                 | `src/hsr/teams.ts`, `HsrView.tsx`, `src/hsr/data/` | M    | 5     |
+| 7     | Rely on it next patch                          | `docs/runbooks/patch-refresh.md`, docs             | S    | 6     |
 
-Slices 1 to 3 touch no shared file, so they can go ahead while WuWa is still moving. Slice 4 edits the shell, so it waits until WuWa's branch is merged.
+HSR was built on top of WuWa's unmerged branch, because both edit the game tabs. WuWa merges first.
 
 ## 2. Core rules
 
@@ -78,7 +78,7 @@ for each owned character in the team, in slot order:
     4a relic set wrong                                    -> switch set, with body and feet stats
        relic set right, main stats wrong                  -> fix main stats
     4b ornament set wrong, then its main stats            -> same, with sphere and rope
-    4c Speed misses the target both guides share          -> fix Speed
+    4c Speed misses the easier of the two targets         -> fix Speed
     5  light cone not listed, none owned, one is buyable  -> get it, free shop before battle pass
     6  nothing above                                      -> smaller stats
 ```
@@ -95,75 +95,12 @@ for each owned character in the team, in slot order:
 WuWa's rules apply unchanged to light cones, top skills and main stats. HSR adds:
 
 - Relic set and ornament set are compared separately. One can disagree while the other still counts.
-- Speed has a target only when both guides accept the same number. Otherwise the box shows `No target` and both answers. Targets that depend on another character ("one less than the main damage dealer") have no number.
+- Speed has a target only when both guides give a number. If the numbers differ, the easier one is used, because missing it fails both guides. The screen shows both. Otherwise the box gives the advice in words and nothing is checked.
 - Guides use different names for one character: "March 7th • Evernight" and "Evernight". Match on our key, never on the name.
 
 ### 2.5 Data shapes
 
-```ts
-type Path =
-  | 'hunt'
-  | 'destruction'
-  | 'erudition'
-  | 'harmony'
-  | 'nihility'
-  | 'preservation'
-  | 'abundance'
-  | 'remembrance'
-  | 'elation';
-
-type SkillKey =
-  | 'basic'
-  | 'skill'
-  | 'ultimate'
-  | 'talent'
-  | 'memoSkill'
-  | 'memoTalent' // Remembrance only
-  | 'elation'; // Elation only
-
-const SKILL_CAP: Record<SkillKey, 6 | 10>; // 6 for basic, memoSkill, memoTalent
-
-type SpeedTarget = ({ min: number } | { under: number }) & {
-  inBattle?: true; // the guide counts fight bonuses, so the character page shows less
-};
-
-interface GuideBuild {
-  source: Source; // same fields as WuWa
-  lightCones: { key: string; statsOnly?: true }[]; // statsOnly: wrong Path, listed for its stats
-  topSkills: SkillKey[]; // one to three, best first
-  relicSets: string[]; // four pieces, any of these is right
-  ornamentSets: string[]; // two pieces
-  mainStats: {
-    body: Stat[];
-    feet: Stat[];
-    sphere: Stat[] | 'any';
-    rope: Stat[] | 'any';
-  };
-  speed?: SpeedTarget;
-  subStats: Stat[];
-}
-
-interface Build {
-  id: string; // 'castorice'
-  characterKey: string;
-  label?: string; // only when a character has several builds
-  guides: [GuideBuild, GuideBuild];
-}
-
-interface Team {
-  id: string;
-  name: string;
-  mode: 'chaos' | 'fiction' | 'shadow' | 'arbitration';
-  fight: 1 | 2 | 3;
-  season: string; // 'Echo of Darkness'
-  reviewBy: string; // YYYY-MM-DD, the season's end
-  source: Source;
-  evidence: { kind: 'players'; sample: number; rank: number };
-  members: { characterKey: string; buildId: string }[]; // four, damage dealer first
-}
-```
-
-Light cones carry `path` and, where it applies, `buyable: 'battle-pass' | 'shop'` with its own `Source`. Member lists are fixed line-ups, unlike WuWa's slots with options, because the source counts exact teams.
+See `src/hsr/types.ts`. What differs from WuWa: a light cone has a Path and a place to get it, skills have two caps (`SKILL_CAP` in `rank.ts`), gear is two sets, Speed is a minimum or a ceiling, and a team is four fixed builds with a player count and a season end.
 
 ### 2.6 What can be shared with WuWa
 
@@ -176,17 +113,13 @@ Light cones carry `path` and, where it applies, `buyable: 'battle-pass' | 'shop'
 
 No ADR conflict. HSR saves relics, ornaments and Speed per build, as WuWa does for gear.
 
-## 3. Questions for the owner
+## 3. Decisions (owner, 2027-01-01)
 
-**Q1. Which team first?** Recommended: **Castorice, Evernight, Cyrene, Hyacine**. It is the clear first choice in a regular fight, and both guides agree on the best light cone, the top three skills and at least one relic and ornament set for all four. It also tests everything new in HSR: pet skills, two gear sets, and a Speed ceiling. If she does not own them, use the Silver Wolf LV.999 or Himeko Nova team, whichever she owns.
+**Q1. Which team first? All three.** Castorice, Silver Wolf LV.999 and Himeko Nova, in no order of priority.
 
-⚠️ The weak point is age: Icy Veins last updated Evernight, Cyrene and Hyacine between September and November 2025. Prydwen updated all four on 31 May 2026. The Silver Wolf team's guides are newer, but that team is for the bonus fight.
+**Q2. Speed is its own step, based on the guides.** It comes after both gear sets, with the rule in 2.4.
 
-**Q2. Should Speed be its own step?** The mock-up puts it after both gear sets. It stops the app calling a character finished when her Speed breaks the build, as with Castorice. Without it, Speed becomes a note under smaller stats and the form has one question less.
-
-**Q3. Should a free light cone come earlier?** The approved order puts "buy a weapon" after all gear. In HSR the shop ones cost only in-game currency, so waiting for finished relics is slow advice. Recommended: move free ones up to step 2 and leave the battle pass at step 5. The mock-up keeps the approved order until she decides.
-
-Also open to change after trying the mock-up: the skill stops, and bonus abilities before skill levels.
+**Q3. Should a free light cone come earlier? Not decided, so the approved order stays:** after all gear. In HSR the shop ones cost only in-game currency, so moving them up to step 2 is still our recommendation.
 
 ### Recommended guides: Prydwen and Icy Veins
 
@@ -205,92 +138,21 @@ Terms read on 2027-01-01:
 - ⚠️ Prydwen refused further pages after about 15 in one sitting, even at its own pace. So data entry goes one team per sitting. A refusal means stop, not try another way.
 - No terms does not mean permission. We type in facts by hand and link back. We do not copy text, scores or artwork.
 
-# Phase 0: One team, end to end
+# Phase 0: what was built
 
-## Slice 1: One team's data
-
-**Files:** `src/hsr/types.ts`, `src/hsr/data/{characters,lightCones,sets,builds,teams}.ts`, `src/hsr/data/data.test.ts` · **Size:** M
-
-Re-read both guides and record `checkedOn`. Do not copy the mock-up's lists across: they already merge the two guides.
-
-| Check that blocks bad data                                                         | Product scope rule |
-| ---------------------------------------------------------------------------------- | ------------------ |
-| Every fact has an https source and both dates; teams also a season and sample size | 1, 3               |
-| Every build has two guides from different websites                                 | 2                  |
-| Every key points at something that exists                                          | 4                  |
-| Light cone Path matches the character's Path, unless marked `statsOnly`            | 4                  |
-| Memosprite skills only on Remembrance, Elation Skill only on Elation               | 4                  |
-| Stops rise and never pass the cap for that skill                                   | 4                  |
-| Relic sets and ornament sets are not mixed up                                      | 4                  |
-| Each main stat is one that slot can have                                           | 4                  |
-| Four different characters, and each build belongs to its character                 | 4                  |
-| `reviewBy` is later than the team source's `checkedOn`                             | 5                  |
-
-A second reader compares the file with both sites before merge, as in WuWa Slice 2.3. Here a fresh agent can read both, in the small batches above.
-
-⚠️ The list of main stats per slot needs a page we can actually open. Prydwen's relics page refused us, so find a second source in this slice.
-
-## Slice 2: Ranking
-
-**Files:** `src/hsr/compare.ts`, `src/hsr/rank.ts`, `src/hsr/words.ts`, tests beside each · **Size:** M
-
-Same function names as WuWa, so a later extraction is easy to judge. No React or storage. Tests first:
-
-- One per row of 2.3, one per rule in 2.4, and a blank at every question.
-- A skill that stops at 6 is never asked to go to 8.
-- Speed 95 fails "under 95". Speed 180 passes "at least 180".
-- Doing each step over and over always ends at "in good shape". The mock-up already checks this for all 12 characters.
-
-## Slice 3: Saved answers
-
-**File:** `src/state/hsrAccount.ts` · **Size:** S
-
-```ts
-interface HsrAccount {
-  characters: Record<
-    string,
-    {
-      level?: number;
-      lightCone?: string; // light cone key, or 'other'
-      spareLightCone?: string; // light cone key, or 'none'
-      bonusAbilities?: boolean; // all three
-      skills: Partial<Record<SkillKey, number>>;
-    }
-  >;
-  gear: Record<
-    string,
-    {
-      // by build id
-      relicSet?: boolean;
-      relicStats?: boolean;
-      ornamentSet?: boolean;
-      ornamentStats?: boolean;
-      speed?: number;
-    }
-  >;
-  lastTeam?: string;
-}
-```
-
-Same `persist` and `safeStorage` pattern as WuWa, with its own storage key.
-
-## Slice 4: The screen
-
-**Files:** `src/hsr/HsrView.tsx` and parts, `src/components/GameShell.tsx` · **Size:** M
-
-- Rebuild the mock-up in React. Six boxes per character: level, light cone, skills, relics, ornaments, Speed. Two columns on a phone, one row from 960 px.
-- Leave out the sample account. Keep the `our own pacing` label.
-- Reuse WuWa's states for `Guides disagree`, missing guides and old guides.
-- HSR loads as its own chunk. Run `npm run size:check`, and check 320, 375, 768 and 1440 px.
-- Replace `HSR is coming soon` in the shell, delete `prototypes/hsr`, and add the HSR words to `CONTEXT.md`.
+- **Data.** Both guides for 12 characters, each kept as its own list. Checked against the pages in [hsr-guide-check.md](../research/hsr-guide-check.md).
+- **Ranking.** Same function names as WuWa, so a later extraction is easy to judge. Tests cover every step in 2.3, and walk all three teams from nothing to "in good shape".
+- **New gear clears the Speed answer.** Changing relics or ornaments changes Speed, so the app asks again.
+- **Season end.** From 25 January 2027 each team says it is out of date. It can still be picked.
+- **Still repeated from WuWa:** the form fields, the saved-answer checks and most of the view. Extract them once both branches are merged, so the two sessions do not edit the same files.
 
 # Phase 1: Every current team
 
 - **Slice 5, more teams (L).** The top few teams for each Memory of Chaos fight, teams she can field first. One team per pull request.
-- **Slice 6, other modes and expiry (M).** Pure Fiction, Apocalyptic Shadow and Anomaly Arbitration, from Prydwen's sister pages. Each mode has its own season dates. After `reviewBy`, a team is marked out of date and no longer recommended.
+- **Slice 6, other modes and expiry (M).** Pure Fiction, Apocalyptic Shadow and Anomaly Arbitration, from Prydwen's sister pages. Each mode has its own season dates.
 - **Slice 7, keep it fresh (S).** An HSR section in the patch runbook.
 
-**Cut line:** if time runs short, stop after Slice 4 plus the teams she actually plays.
+**Cut line:** if time runs short, stop after the teams the owner actually plays.
 
 ## Implementation notes
 
@@ -298,5 +160,5 @@ Same `persist` and `safeStorage` pattern as WuWa, with its own storage key.
 - ⚠️ Hyacine's 200 Speed is counted during a fight, and the character page can show less. The screen says it is a rough check.
 - Light cones get stronger with duplicates, and some guides rank those separately. Phase 1 ignores this, and also ignores light cone level.
 - Two teammates can be told to use the same spare light cone. The app does not know how many copies she owns.
-- The level target and skill costs rest on older pages (2023 to 2025). Re-check them in Slice 1.
+- The level target and skill costs rest on older pages (2023 to 2025). Re-check them next patch.
 - No damage percentages, including the ones both guides print. Datamined files are not shipped.

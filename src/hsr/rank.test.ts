@@ -1,0 +1,204 @@
+import { describe, it, expect } from 'vitest';
+import { agree } from './compare';
+import { BUILDS, TEAMS } from './data';
+import {
+  applyStep,
+  firstStep,
+  isOutOfDate,
+  lineup,
+  nextRaise,
+  nextStep,
+  type Account,
+  type Member,
+} from './rank';
+import type { Answers, GearAnswers } from './types';
+import { boxOf, describe as words, type Status } from './words';
+
+const [TEAM] = TEAMS;
+const DONE: Answers = {
+  level: 80,
+  lightCone: 'Sweat Now, Cry Less',
+  bonus: true,
+  skills: { memoSkill: 6, memoTalent: 6, ultimate: 10 },
+};
+const RIGHT = { set: true, mainStats: true };
+const GOOD: GearAnswers = { relics: RIGHT, ornaments: RIGHT, speed: 94 };
+const NO_CONE = { lightCone: 'other', spareLightCone: 'none' };
+
+const castorice = (a: Partial<Answers> = {}, g: GearAnswers = {}): Member =>
+  lineup(TEAM, {
+    characters: { castorice: { ...DONE, ...a } },
+    gear: { castorice: { ...GOOD, ...g } },
+  })[0];
+
+describe('first step for one character', () => {
+  const WRONG = { set: false };
+  it.each<[string, Partial<Answers>, GearAnswers, string]>([
+    ['blank level', { level: undefined }, {}, 'ask level'],
+    ['low level first', { level: 79, bonus: false }, {}, 'level level'],
+    ['blank light cone', { lightCone: undefined }, {}, 'ask lightCone'],
+    ['blank spare light cone', { lightCone: 'other' }, {}, 'ask lightCone'],
+    [
+      'owned light cone before skills',
+      {
+        lightCone: 'other',
+        spareLightCone: 'Victory In a Blink',
+        bonus: false,
+      },
+      {},
+      'equip lightCone',
+    ],
+    ['blank bonus', { bonus: undefined }, {}, 'ask skills'],
+    [
+      'bonus abilities before levels',
+      { bonus: false, skills: {} },
+      {},
+      'bonus skills',
+    ],
+    ['blank skill', { skills: { memoSkill: 6 } }, {}, 'ask skills'],
+    [
+      'skills before relics',
+      { skills: { ...DONE.skills, ultimate: 9 } },
+      { relics: WRONG },
+      'skills skills',
+    ],
+    [
+      'relics before ornaments',
+      {},
+      { relics: WRONG, ornaments: WRONG },
+      'set relics',
+    ],
+    [
+      'relic stats',
+      {},
+      { relics: { set: true, mainStats: false } },
+      'mains relics',
+    ],
+    ['blank relics', {}, { relics: {} }, 'ask relics'],
+    [
+      'ornaments before Speed',
+      {},
+      { ornaments: WRONG, speed: 120 },
+      'set ornaments',
+    ],
+    ['blank Speed', {}, { speed: undefined }, 'ask speed'],
+    ['95 is not under 95', NO_CONE, { speed: 95 }, 'speed speed'],
+    ['a light cone to buy comes last', NO_CONE, {}, 'buy lightCone'],
+    ['nothing left', {}, {}, 'small undefined'],
+  ])('%s', (_, a, g, want) => {
+    const step = firstStep(castorice(a, g));
+    expect(`${step.kind} ${step.part}`).toBe(want);
+  });
+
+  it('offers the free light cone before the battle pass one', () => {
+    expect(castorice().forSale).toBe('Victory In a Blink');
+  });
+
+  it('asks for Speed again after new gear', () => {
+    const m = castorice({}, { ornaments: { set: false } });
+    expect(applyStep(m, firstStep(m)).gear).toEqual({
+      relics: RIGHT,
+      ornaments: RIGHT,
+      speed: undefined,
+    });
+  });
+});
+
+describe('skill stops', () => {
+  it.each([
+    [3, 6, { memoSkill: 4 }],
+    [4, 6, { memoSkill: 6, ultimate: 8 }],
+    [6, 8, { ultimate: 10 }],
+    [6, 10, {}],
+  ])('pet skill %i and Ultimate %i', (memoSkill, ultimate, want) => {
+    const raise = nextRaise(['memoSkill', 'ultimate'], { memoSkill, ultimate });
+    expect(Object.fromEntries(raise.map((r) => [r.skill, r.to]))).toEqual(want);
+  });
+});
+
+describe('what the two guides agree on', () => {
+  const speed = (id: string) => agree(BUILDS[id]).speed;
+
+  it('uses the Speed both guides accept as a minimum', () => {
+    expect(speed('cyrene')).toMatchObject({ min: 180 });
+    expect(speed('aha')).toMatchObject({ min: 150 }); // 150+ and 160+
+    expect(speed('castorice')).toMatchObject({ under: 95 });
+    expect(speed('hyacine')).toMatchObject({ min: 200, inBattle: true });
+  });
+
+  it('has no Speed target unless both give a number', () => {
+    expect(speed('himeko-nova')).toBeUndefined();
+    expect(speed('sunday')).toBeUndefined();
+  });
+
+  it('accepts any main stat when one guide does', () => {
+    expect(agree(BUILDS['silver-wolf-lv-999']).mainStats.rope).toBe('any');
+  });
+});
+
+describe('next step for a team', () => {
+  it('has nothing to say about a team you have nobody on', () => {
+    expect(
+      nextStep(lineup(TEAM, { characters: {}, gear: {} })),
+    ).toBeUndefined();
+  });
+
+  it('skips missing characters and finished ones', () => {
+    const account: Account = {
+      characters: { castorice: DONE, hyacine: { level: 60, skills: {} } },
+      gear: { castorice: GOOD },
+    };
+    expect(nextStep(lineup(TEAM, account))).toMatchObject({
+      member: { characterKey: 'hyacine' },
+      step: { kind: 'level' },
+    });
+  });
+
+  it.each(TEAMS)('finishes $id by doing every step', (team) => {
+    const account: Account = { characters: {}, gear: {} };
+    for (const m of lineup(team, account)) {
+      account.characters[m.characterKey] = {
+        level: 1,
+        ...NO_CONE,
+        bonus: false,
+        skills: Object.fromEntries(m.agreed.skills.map((k) => [k, 1])),
+      };
+      account.gear[m.build.id] = {
+        relics: { set: false },
+        ornaments: { set: false },
+      };
+    }
+    for (let i = 0; i < 100; i++) {
+      const { member, step } = nextStep(lineup(team, account))!;
+      const text = Object.values(words(member, step)).flat().join(' ');
+      expect(text).not.toMatch(/undefined|null|NaN|\[object/);
+      if (step.kind === 'small') break;
+      const after = applyStep(member, step);
+      // A wrong Speed, so the Speed step is walked through too.
+      if (step.kind === 'ask')
+        after.gear.speed = member.agreed.speed?.min ? 1 : 200;
+      account.characters[member.characterKey] = after.answers;
+      account.gear[member.build.id] = after.gear;
+    }
+    const status = new Set<Status>();
+    for (const m of lineup(team, account)) {
+      expect(firstStep(m).kind).toBe('small');
+      for (const part of [
+        'level',
+        'lightCone',
+        'skills',
+        'relics',
+        'ornaments',
+        'speed',
+      ] as const)
+        status.add(boxOf(m, part).status);
+    }
+    status.delete('none'); // no Speed number, or no light cone to buy
+    expect([...status]).toEqual(['done']);
+  });
+});
+
+it('marks a team out of date from the day its season ends', () => {
+  expect(isOutOfDate(TEAM, new Date(2027, 0, 24))).toBe(false);
+  expect(isOutOfDate(TEAM, new Date(2027, 0, 25))).toBe(true);
+});

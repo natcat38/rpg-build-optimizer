@@ -20,6 +20,7 @@ const open = (url: string) => {
 };
 
 vi.mock('../wuwa/WuwaView', () => ({ default: () => <p>WuWa screen</p> }));
+vi.mock('../hsr/HsrView', () => ({ default: () => <p>HSR screen</p> }));
 
 describe('GameShell', () => {
   beforeEach(() => {
@@ -44,9 +45,7 @@ describe('GameShell', () => {
     unmount();
     open('/');
     expect(selected()).toBe('HSR');
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'HSR is coming soon' }),
-    ).toBeVisible();
+    expect(await screen.findByText('HSR screen')).toBeVisible();
   });
 
   it.each(['/?b=anything', '/?game=genshin'])(
