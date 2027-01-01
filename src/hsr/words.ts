@@ -86,26 +86,10 @@ export const amount = (stat: GoalStat, n: number) =>
     ? n.toLocaleString('en-GB')
     : `${n}%`;
 
-const about = (percent: number) =>
-  percent < 1 ? 'under 1%' : `about ${Math.round(percent)}%`;
-
 export function betterText({ low, high }: BetterCone) {
   const [a, b] = [Math.round(low), Math.round(high)];
   return `${a === b ? `about ${a}%` : `${a}% to ${b}%`} more damage`;
 }
-
-const noRushLine = ({ noRush }: Advice) =>
-  noRush
-    ? [
-        `The guides want a ${noRush.to} body piece, not ${noRush.from}. By your numbers that is ${
-          noRush.percent <= -1
-            ? `${about(-noRush.percent)} less damage`
-            : noRush.percent < 1
-              ? 'almost no change'
-              : `only ${about(noRush.percent)} more damage`
-        } right now, so there is no rush.`,
-      ]
-    : [];
 
 const SLOT = { body: 'body piece', rope: 'rope' };
 
@@ -115,18 +99,9 @@ export function relicLines(a: Advice): string[] {
   const { swap, next } = a;
   if (swap)
     lines.push(
-      `Change the ${SLOT[swap.slot]} from ${swap.from} to ${swap.to}${
-        swap.percent ? `: ${about(swap.percent)} more damage` : ''
-      }.`,
+      `Change the ${SLOT[swap.slot]} from ${swap.from} to ${swap.to}.`,
     );
-  if (next)
-    lines.push(
-      `Look for ${next.stat} as a small stat${
-        next.percent ? `: ${about(next.percent)} more damage each time` : ''
-      }.`,
-    );
-  lines.push(...noRushLine(a));
-  if (a.keep) lines.push(`Keep the ${a.keep} body piece.`);
+  if (next) lines.push(`Look for ${next} as a small stat.`);
   for (const { goal, value } of a.short)
     lines.push(
       `${goal.stat} is short: ${amount(goal.stat, value)}, and the guide asks for ${amount(goal.stat, goal.min!)}${
@@ -140,6 +115,10 @@ export function relicLines(a: Advice): string[] {
           ? ', and more does nothing'
           : ''
       }.`,
+    );
+  if (a.short.some(({ goal }) => goal.inBattle))
+    lines.push(
+      'The character page leaves out bonuses gained during a fight, so you may already be there.',
     );
   if (a.note) lines.push(a.note);
   return lines;
@@ -261,11 +240,7 @@ export function describe(m: Member, step: Step): Words {
         action: `Fix the main stats on ${name}'s ${
           step.gear === 'relics' ? 'body and feet relics' : 'sphere and rope'
         }.`,
-        hint: [
-          ...mainStatLines(m, step.gear),
-          ...noteFor(m, step.gear),
-          ...(step.gear === 'relics' ? noRushLine(advise(m)) : []),
-        ],
+        hint: [...mainStatLines(m, step.gear), ...noteFor(m, step.gear)],
         why: `The main stat is the big number at the top of each piece. These are the ones the guides accept for ${name}.`,
       };
     case 'speed': {
@@ -293,7 +268,7 @@ export function describe(m: Member, step: Step): Words {
       return {
         action: swap
           ? `Get ${name} a ${SLOT[swap.slot]} with ${swap.to}.`
-          : `Look for ${next!.stat} on ${name}'s relics.`,
+          : `Look for ${next!} on ${name}'s relics.`,
         hint: [
           `${withCone(m)}, this is what the relics need to add:`,
           ...relicLines(step.advice),
@@ -303,7 +278,7 @@ export function describe(m: Member, step: Step): Words {
               ]
             : []),
         ],
-        why: `The character page already counts what the light cone gives. So what is missing from Icy Veins' targets has to come from relics. Update the numbers when you change a relic or the light cone. Damage numbers are estimates from crit alone, without bonuses gained during a fight.`,
+        why: `The character page already counts what the light cone gives. So what is missing from Icy Veins' targets has to come from relics. Update the numbers when you change a relic or the light cone.`,
       };
     }
     case 'small': {
@@ -311,7 +286,7 @@ export function describe(m: Member, step: Step): Words {
       return {
         action: 'This team is in good shape.',
         hint: [
-          `Only small gains are left. If you want more, look for ${next?.stat ?? agreed.subStats.join(', ')} on ${name}'s relics.`,
+          `Only small gains are left. If you want more, look for ${next ?? agreed.subStats.join(', ')} on ${name}'s relics.`,
         ],
         why: 'Everyone you have on this team passes every check, and meets the stat targets in the guide.',
       };

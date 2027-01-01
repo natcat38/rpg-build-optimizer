@@ -70,52 +70,37 @@ describe('relic advice', () => {
     expect(a.next).toBeUndefined();
   });
 
-  it('looks for the stat below its target, with its worth', () => {
-    const a = advise(
-      member('acheron', 'other', {
-        ...stats(40, 200, { ATK: 3700 }),
-        body: 'CRIT Rate',
-      }),
-    );
-    expect(a.short.map((g) => g.goal.stat)).toEqual(['CRIT Rate']);
-    // 1 + 0.42916 x 2 over 1 + 0.4 x 2
-    expect(a.next!.stat).toBe('CRIT Rate');
-    expect(a.next!.percent).toBeCloseTo(3.24, 2);
-    expect(a.keep).toBe('CRIT Rate');
+  it('looks for the first stat below its target, in the guide order', () => {
+    const next = (rate: number, dmg: number) =>
+      advise(member('archer', 'other', stats(rate, dmg, { ATK: 2800 })));
+    expect(next(60, 90).short.map((g) => g.goal.stat)).toEqual([
+      'CRIT Rate',
+      'CRIT DMG',
+    ]);
+    expect(next(60, 90).next).toBe('CRIT Rate');
+    expect(next(85, 90).next).toBe('CRIT DMG');
   });
 
-  it('suggests the other crit body piece when it is clearly better', () => {
-    const a = advise(
-      member('saber', 'other', {
-        ...stats(20, 200, { ATK: 2400 }),
-        body: 'CRIT DMG',
-      }),
-    );
-    // 1 + 0.524 x 1.352 over 1 + 0.2 x 2
-    expect(a.swap).toMatchObject({ slot: 'body', to: 'CRIT Rate' });
-    expect(a.swap!.percent).toBeCloseTo(22.03, 2);
+  it('never looks for CRIT Rate past the top the guide gives', () => {
+    const a = advise(member('archer', 'other', stats(100, 300, { ATK: 2800 })));
+    expect(a.next).toBe('CRIT DMG');
   });
 
-  it('does not rush a body piece the guides want but the numbers do not', () => {
-    const a = advise(
-      member('gilgamesh', 'other', {
-        ...stats(60, 156, { ATK: 3000 }),
-        body: 'CRIT DMG',
-      }),
-    );
-    expect(a.keep).toBeUndefined();
-    expect(a.swap).toBeUndefined();
-    // 1 + 0.924 x 0.912 over 1 + 0.6 x 1.56
-    expect(a.noRush!.percent).toBeCloseTo(-4.82, 1);
-  });
-
-  it('never values CRIT Rate past the top the guide gives', () => {
-    const a = advise(member('archer', 'other', stats(99, 90, { ATK: 2800 })));
-    expect(a.next!.stat).toBe('CRIT DMG');
-    const full = advise(
-      member('archer', 'other', stats(100, 300, { ATK: 2800 })),
-    );
-    expect(full.next!.stat).toBe('CRIT DMG');
+  // Page crit and the better small stat in fribbels' optimizer, read 2027-01-01
+  // (docs/research/hsr-guide-check.md).
+  it.each([
+    ['archer', 80.2, 141.1, 'CRIT Rate'],
+    ['himeko-nova', 93.2, 136.9, 'CRIT Rate'],
+    ['evanescia', 71.6, 221.6, 'CRIT DMG'],
+    ['evanescia', 72.3, 359.2, 'CRIT DMG'],
+    ['saber', 80.7, 164.2, 'CRIT DMG'],
+    ['saber', 80, 309.3, 'CRIT DMG'],
+    ['cyrene', 50.5, 166.8, 'CRIT DMG'],
+    ['cyrene', 51.8, 255.7, 'CRIT DMG'],
+    ['yao-guang', 88.5, 266.8, 'CRIT DMG'],
+  ])('agrees with a simulation: %s at %d / %d', (id, rate, dmg, better) => {
+    const gear = stats(rate, dmg, { ATK: 9999, HP: 9999 });
+    expect(advise(member(id, 'other', gear)).next).toBe(better);
   });
 
   it('changes its targets with the light cone', () => {

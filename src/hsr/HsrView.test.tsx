@@ -64,7 +64,6 @@ describe('HSR tab', () => {
     await userEvent.type(screen.getByLabelText('CRIT DMG %'), '190.5');
     await userEvent.type(screen.getByLabelText('CRIT Rate %'), '60');
     await userEvent.type(screen.getByLabelText('HP'), '9100');
-    await choose('Main stat on the body piece', 'CRIT DMG');
     expect(
       step().getByText("Bring Castorice's Speed down to under 95."),
     ).toBeVisible();

@@ -3,7 +3,7 @@
 Status: **built: every listed team in all four endgame modes, with relic advice for the light cone worn** (2027-01-01). The owner's decisions are in section 3.
 Product scope: [Next_Upgrade_Product_Scope.md](Next_Upgrade_Product_Scope.md). Model: the [WuWa tech scope](Next_Upgrade_Tech_Scope.md).
 
-Covers the Honkai: Star Rail tab only. Damage numbers are limited to the estimates in section 2.7. The live version is 4.8, out since 22 or 23 December 2026 depending on region ([GachaFans](https://gachafans.com/hsr/versions/4.8)).
+Covers the Honkai: Star Rail tab only. The only damage numbers are the guides' own light cone scores (section 2.7). The live version is 4.8, out since 22 or 23 December 2026 depending on region ([GachaFans](https://gachafans.com/hsr/versions/4.8)).
 
 ## 1. Overview
 
@@ -130,10 +130,8 @@ No ADR conflict. HSR saves relics, ornaments and Speed per build, as WuWa does f
 The character page already counts what the light cone gives. So the gap between that page and the guide's stat targets is what relics have to add, and it changes with the light cone.
 
 - **Targets** are Icy Veins' recommended endgame stats. Two characters have a target that holds for some light cones only.
-- **Look for** the first target that is short, in the guide's order. If both crit stats are short, the one worth more wins.
-- **Worth** is average crit, `1 + CRIT Rate x CRIT DMG`, for that character alone. Bonuses gained in a fight are not counted. It is shown only for characters whose targets include both crit stats.
-- **Change the crit body piece** when the guides accept the other one and it gains 3% or more. The 3% is ours.
-- **No rush** is said when the guides want the other crit body piece and the numbers show less than 3%.
+- **Look for** the first target that is short, in the guide's order. Once all are met, CRIT Rate is left alone unless the guide gives a higher top.
+- **No damage percentage for relics.** An estimate from crit alone failed for all ten builds [compared with a simulation](../research/hsr-guide-check.md#compared-with-a-simulation), so it was removed.
 - **Change to Effect Hit Rate (body) or Break Effect (rope)** when a guide accepts it and the gap is at least half of that main stat. Half is ours.
 - **Better light cones** use each guide's own scores. Guides are never mixed, and if they disagree the light cone is left out.
 - New relics clear the stats. A new light cone clears them too, except Speed.
@@ -182,5 +180,4 @@ Terms read on 2027-01-01:
 - Light cones get stronger with duplicates, and some guides rank those separately. Phase 1 ignores this, and also ignores light cone level.
 - Two teammates can be told to use the same spare light cone. The app does not know how many copies she owns.
 - The level target and skill costs rest on older pages (2023 to 2025). Re-check them next patch.
-- ⚠️ The crit estimate can rate CRIT Rate too high for a character who gains a lot of it in a fight. The screen says so.
 - Datamined files are not shipped.

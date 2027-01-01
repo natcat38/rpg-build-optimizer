@@ -418,7 +418,7 @@ export function AnswerEditor({
               />
             );
           })}
-          {(has('CRIT Rate', 'CRIT DMG') || has('Effect Hit Rate')) && (
+          {has('Effect Hit Rate') && (
             <Choice
               label="Main stat on the body piece"
               value={gear.body}

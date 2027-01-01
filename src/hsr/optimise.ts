@@ -5,26 +5,19 @@
  * with a guide's targets shows what the relics still have to add, and the
  * answer changes with the light cone.
  *
- * ponytail: the only damage estimate is average crit, 1 + rate x damage, from
- * the character page (docs/research/2026-12-31-hsr-damage-verification.md).
- * Bonuses gained during a fight need every character's kit, so they are not
- * counted.
+ * No damage estimate here. Average crit from the character page was compared
+ * with a simulation and failed for all ten builds tried: bonuses gained during
+ * a fight change which stat is worth more (docs/research/hsr-guide-check.md).
  */
 import type { Member } from './rank';
 import { CONE_SCORES, TARGETS, type Goal } from './targets';
 import type { GoalStat, Stat } from './types';
 
-/** An average small stat on a five-star relic. */
-const ROLL = { 'CRIT Rate': 2.916, 'CRIT DMG': 5.832 };
 /** The main stat of a level 15, five-star relic. */
 const MAIN: Partial<Record<Stat, number>> = {
-  'CRIT Rate': 32.4,
-  'CRIT DMG': 64.8,
   'Effect Hit Rate': 43.2,
   'Break Effect': 64.8,
 };
-/** Our own rule: a smaller gain is not worth farming a new main stat for. */
-const WORTH_IT = 3;
 
 export interface Gap {
   goal: Goal;
@@ -45,15 +38,10 @@ export interface Advice {
   short: Gap[];
   /** At the guide's target. */
   enough: Gap[];
-  /** The small stat to look for. `percent` is missing when we can't tell. */
-  next?: { stat: GoalStat; percent?: number };
+  /** The small stat to look for. */
+  next?: GoalStat;
   /** A main stat worth changing. */
-  swap?: { slot: 'body' | 'rope'; from: Stat; to: Stat; percent?: number };
-  /** The crit body piece worn now is the right one. */
-  keep?: Stat;
-  /** The guides want the other crit body piece, but by these numbers it gains
-   *  little or nothing. */
-  noRush?: { from: Stat; to: Stat; percent: number };
+  swap?: { slot: 'body' | 'rope'; from: Stat; to: Stat };
   better: BetterCone[];
   note?: string;
 }
@@ -85,12 +73,6 @@ export function betterCones({ build, agreed, answers }: Member): BetterCone[] {
     .sort((a, b) => b.high - a.high);
 }
 
-const average = (rate: number, dmg: number) =>
-  1 + (Math.min(Math.max(rate, 0), 100) / 100) * (dmg / 100);
-
-const isCrit = (s?: string): s is 'CRIT Rate' | 'CRIT DMG' =>
-  s === 'CRIT Rate' || s === 'CRIT DMG';
-
 export function advise(m: Member): Advice {
   const { build, agreed, answers, gear } = m;
   const stats = gear.stats ?? {};
@@ -116,39 +98,17 @@ export function advise(m: Member): Advice {
   advice.short = all.filter(({ goal, value }) => value < (goal.min ?? 0));
   advice.enough = all.filter(({ goal, value }) => value >= (goal.min ?? 1e9));
 
-  // Crit damage only means something for a character who wants both.
-  const rate = stats['CRIT Rate'];
-  const dmg = stats['CRIT DMG'];
-  const deals = goals.filter((g) => isCrit(g.stat)).length === 2;
-  const top = goals.find((g) => g.stat === 'CRIT Rate')?.max ?? 100;
-  const gain = (addRate: number, addDmg: number) =>
-    (average(Math.min(rate! + addRate, Math.max(top, rate!)), dmg! + addDmg) /
-      average(rate!, dmg!) -
-      1) *
-    100;
-  const roll = (s: GoalStat) =>
-    !deals || !isCrit(s)
-      ? undefined
-      : s === 'CRIT Rate'
-        ? gain(ROLL[s], 0)
-        : gain(0, ROLL[s]);
-
-  const open = advice.short.length
-    ? advice.short
-    : all.filter(
-        ({ goal, value }) =>
-          value < (goal.max ?? (goal.stat === 'CRIT Rate' ? 100 : Infinity)),
-      );
-  let next = open[0]?.goal.stat;
-  if (isCrit(next)) {
-    const other = next === 'CRIT Rate' ? 'CRIT DMG' : 'CRIT Rate';
-    if (
-      open.some((g) => g.goal.stat === other) &&
-      (roll(other) ?? 0) > (roll(next) ?? 0)
+  // The guide's order. Once the targets are met, CRIT Rate only goes on to a top
+  // the guide gives: a fight usually adds the rest.
+  advice.next = (
+    advice.short[0] ??
+    all.find(
+      ({ goal, value }) =>
+        value <
+        (goal.max ??
+          (goal.stat === 'CRIT Rate' ? (goal.min ?? 100) : Infinity)),
     )
-      next = other;
-  }
-  if (next) advice.next = { stat: next, percent: roll(next) };
+  )?.goal.stat;
 
   const first = advice.short[0];
   const slot =
@@ -166,18 +126,7 @@ export function advise(m: Member): Advice {
     agreed.mainStats[slot] !== 'any' &&
     agreed.mainStats[slot].includes(to) &&
     first.goal.min! - first.value >= MAIN[to]! / 2
-  ) {
+  )
     advice.swap = { slot, from, to };
-  } else if (deals && isCrit(gear.body)) {
-    const other = gear.body === 'CRIT Rate' ? 'CRIT DMG' : 'CRIT Rate';
-    const sign = other === 'CRIT Rate' ? 1 : -1;
-    const percent = gain(sign * 32.4, sign * -64.8);
-    const { body } = agreed.mainStats;
-    const change = { from: gear.body, to: other as Stat, percent };
-    if (percent >= WORTH_IT && body.includes(other))
-      advice.swap = { slot: 'body', ...change };
-    else if (body.includes(gear.body)) advice.keep = gear.body;
-    else if (body.includes(other)) advice.noRush = change;
-  }
   return advice;
 }
