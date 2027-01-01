@@ -212,6 +212,10 @@ export const ELEMENT: Record<string, Element> = {
   mydei: 'Imaginary',
   phainon: 'Physical',
   'aventurine-waveflair': 'Quantum',
+  'the-herta': 'Ice',
+  anaxa: 'Wind',
+  aglaea: 'Lightning',
+  feixiao: 'Wind',
 };
 
 /** The Trailblazer is one character, whatever the Path. */

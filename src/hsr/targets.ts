@@ -41,6 +41,22 @@ const EHR = 'Effect Hit Rate';
 const BE = 'Break Effect';
 
 export const TARGETS: Record<string, Targets> = {
+  aglaea: { goals: goals([CR, 80, 100], [CD, 130], ['ATK', 1800]) },
+  anaxa: { goals: goals([CR, 80, 100], [CD, 110], ['ATK', 2800]) },
+  aventurine: { goals: goals(['DEF', 4000], [CR, 30, 52], [CD, 100]) },
+  cipher: {
+    goals: goals([CR, 80, 100], [CD, 100], ['ATK', 2200]),
+    note: {
+      text: 'In an Acheron team with this light cone, Icy Veins wants at least 38.8% Effect Hit Rate, so use an Effect Hit Rate body piece.',
+      cones: ['Lies Dance on the Breeze'],
+      worn: false,
+    },
+  },
+  feixiao: { goals: goals([CR, 80, 100], [CD, 110], ['ATK', 2600]) },
+  // No stat table on either page.
+  robin: { goals: [] },
+  'the-herta': { goals: goals([CR, 90], [CD, 120], ['ATK', 3500]) },
+  'topaz-numby': { goals: goals([CR, 90], [CD, 150], ['ATK', 2900]) },
   acheron: { goals: goals([CR, 70], [CD, 180], ['ATK', 3650]) },
   // HSR Build: her own trace adds 50% CRIT Rate, so 100% is during a fight.
   'astra-yao': {
@@ -165,6 +181,86 @@ export const TARGETS: Record<string, Targets> = {
  * tested them. A warp one that was only tested at five copies is left out.
  */
 export const CONE_SCORES: Record<string, Record<string, number>[]> = {
+  'the-herta': [
+    {
+      'Into the Unreachable Veil': 114.35,
+      'Today Is Another Peaceful Day': 100,
+      'Night on the Milky Way': 97.42,
+      'Before Dawn': 96.95,
+      "Geniuses' Repose": 94.99,
+      'Eternal Calculus': 93.31,
+      'The Seriousness of Breakfast': 89.19,
+    },
+  ],
+  anaxa: [
+    {
+      'Life Should Be Cast to Flames': 117,
+      'Into the Unreachable Veil': 115.12,
+      'The Great Cosmic Enterprise': 100,
+      'Today Is Another Peaceful Day': 99.57,
+      'Before Dawn': 98.68,
+    },
+    {
+      'Life Should Be Cast to Flames': 120,
+      'Into the Unreachable Veil': 104,
+      'The Great Cosmic Enterprise': 100,
+      'Today Is Another Peaceful Day': 100,
+      'Eternal Calculus': 93,
+      'Night on the Milky Way': 92.6,
+      "Geniuses' Repose": 91,
+      'The Seriousness of Breakfast': 89,
+      Sagacity: 86.5,
+    },
+  ],
+  aglaea: [
+    {
+      'Time Woven Into Gold': 121.94,
+      'Sweat Now, Cry Less': 108.85,
+      Reminiscence: 100.9,
+      "Geniuses' Greetings": 97.82,
+    },
+    {
+      'Time Woven Into Gold': 124.1,
+      'Sweat Now, Cry Less': 107.2,
+      "Memory's Curtain Never Falls": 98.2,
+      "Geniuses' Greetings": 97.8,
+      Reminiscence: 93,
+    },
+  ],
+  cipher: [
+    {
+      'Lies Dance on the Breeze': 114.8,
+      'Holiday Thermae Escapade': 101.5,
+      'Resolution Shines As Pearls of Sweat': 100,
+      'Good Night and Sleep Well': 95,
+    },
+  ],
+  // Icy Veins gives Swordplay a range, 98 to 101, so it has no score there.
+  feixiao: [
+    {
+      'I Venture Forth to Hunt': 121.84,
+      'Baptism of Pure Thought': 115.07,
+      'Worrisome, Blissful': 106.62,
+      Swordplay: 100.23,
+      'Cruising in the Stellar Sea': 100,
+    },
+    {
+      'I Venture Forth to Hunt': 111.6,
+      'Baptism of Pure Thought': 110.6,
+      'Cruising in the Stellar Sea': 100,
+      'Return to Darkness': 97.8,
+      'Final Victor': 95.6,
+    },
+  ],
+  'topaz-numby': [
+    {
+      'Worrisome, Blissful': 112,
+      Swordplay: 103.14,
+      'Cruising in the Stellar Sea': 100,
+      'Only Silence Remains': 98.55,
+      'Final Victor': 93.88,
+    },
+  ],
   'dan-heng-imbibitor-lunae': [
     {
       'Brighter Than the Sun': 110.73,

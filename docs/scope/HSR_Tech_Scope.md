@@ -61,7 +61,7 @@ HSR was built on top of the WuWa branch, which merged first (#181).
 
 ### 2.2 The most used teams
 
-HSR Build lists the 21 most used teams for each mode. The app has all of them: 25 different teams, 35 characters. Another 16 teams and 15 characters come from guides, without a usage rate. Usage rates cover whole modes, not single fights. Popular does not mean strongest.
+HSR Build lists the 21 most used teams for each mode. The app has all of them: 25 different teams, 35 characters. Another 25 teams and 23 characters come from guides, without a usage rate. Usage rates cover whole modes, not single fights. Popular does not mean strongest.
 
 | Mode                | Season counted         | Players | List is out of date from       |
 | ------------------- | ---------------------- | ------- | ------------------------------ |
@@ -166,7 +166,7 @@ Terms read on 2027-01-01:
 
 # What was built
 
-- **Data.** Two guides for each of 50 characters, kept as separate lists in `builds.ts`. Checked against the pages in [hsr-guide-check.md](../research/hsr-guide-check.md).
+- **Data.** Two guides for each of 58 characters, kept as separate lists in `builds.ts`. Checked against the pages in [hsr-guide-check.md](../research/hsr-guide-check.md).
 - **Ranking.** Same function names as WuWa, so a later extraction is easy to judge. Tests cover every step in 2.3, and walk every team from nothing to "in good shape".
 - **Relic advice.** `targets.ts` holds the guide numbers, `optimise.ts` the rules in 2.7.
 - **Picker.** One mode at a time, most used first. It folds away once a team is picked.
