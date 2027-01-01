@@ -13,6 +13,7 @@ export interface Agreed {
   /** Sets on both lists, then each guide's own first choice. */
   relicSets: string[];
   ornamentSets: string[];
+  /** The same: stats both accept, then each guide's own first choice. */
   mainStats: MainStats;
   /** Missing when a guide advises against a number, or neither gives one. */
   speed?: SpeedTarget;
@@ -22,13 +23,13 @@ export interface Agreed {
 const shared = <T>(a: T[], b: T[]) => a.filter((x) => b.includes(x));
 
 /** Nobody wearing a guide's first choice should be told to change it. */
-const sharedOrFirst = (a: string[], b: string[]) => [
+const sharedOrFirst = <T>(a: T[], b: T[]) => [
   ...new Set([...shared(a, b), a[0], b[0]]),
 ];
 
 /** One guide says anything works, so nothing is wrong. */
 const sharedOrAny = (a: Stat[] | 'any', b: Stat[] | 'any') =>
-  a === 'any' || b === 'any' ? 'any' : shared(a, b);
+  a === 'any' || b === 'any' ? 'any' : sharedOrFirst(a, b);
 
 export const isSilent = (s: SpeedAdvice) => !s.min && !s.under && !s.text;
 
@@ -60,7 +61,7 @@ export function agree({ guides: [a, b] }: Build): Agreed {
     relicSets: sharedOrFirst(a.relicSets, b.relicSets),
     ornamentSets: sharedOrFirst(a.ornamentSets, b.ornamentSets),
     mainStats: {
-      body: shared(a.mainStats.body, b.mainStats.body),
+      body: sharedOrFirst(a.mainStats.body, b.mainStats.body),
       feet: sharedOrAny(a.mainStats.feet, b.mainStats.feet),
       sphere: sharedOrAny(a.mainStats.sphere, b.mainStats.sphere),
       rope: sharedOrAny(a.mainStats.rope, b.mainStats.rope),

@@ -42,6 +42,16 @@ export type Stat =
   | 'Effect Hit Rate'
   | 'Break Effect';
 
+/** A number on the character page that relics can raise. Speed has its own. */
+export type GoalStat =
+  | 'CRIT Rate'
+  | 'CRIT DMG'
+  | 'Effect Hit Rate'
+  | 'Break Effect'
+  | 'ATK'
+  | 'HP'
+  | 'DEF';
+
 export interface Source {
   name: string;
   url: string;
@@ -135,8 +145,8 @@ export interface Answers {
   level?: number;
   /** A light cone name, or 'other'. */
   lightCone?: string;
-  /** A light cone name, 'none', or 'later': none, and the free one has to wait.
-   *  Only asked when `lightCone` is 'other'. */
+  /** A better light cone they own, 'none', or 'later': none, and the free one
+   *  has to wait. Has to be answered only when `lightCone` is 'other'. */
   spareLightCone?: string;
   /** All three bonus abilities unlocked. */
   bonus?: boolean;
@@ -153,4 +163,27 @@ export interface GearAnswers {
   relics?: Worn;
   ornaments?: Worn;
   speed?: number;
+  /** From the character page, outside a fight. */
+  stats?: Partial<Record<GoalStat, number>>;
+  /** Main stats worn now, where a different one could suit better. */
+  body?: Stat;
+  rope?: Stat;
 }
+
+/** Main stats worth asking about, because advice depends on the one worn. */
+export const BODY: Stat[] = [
+  'CRIT Rate',
+  'CRIT DMG',
+  'Effect Hit Rate',
+  'ATK%',
+  'HP%',
+  'DEF%',
+  'Outgoing Healing',
+];
+export const ROPE: Stat[] = [
+  'Energy Regen',
+  'Break Effect',
+  'ATK%',
+  'HP%',
+  'DEF%',
+];
