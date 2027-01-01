@@ -18,6 +18,7 @@ Changes on `main` since the `v1.0.0` tag (#71–#119).
 - Honkai: Star Rail: Ellen and Astra Yao, with three teams. Mode plans send Ellen where the guide does.
 - Honkai: Star Rail: 13 more characters the mode guides name, with 13 teams: Imbibitor Lunae, Phainon, Mydei, Cerydra, Luocha, Aventurine Waveflair, Trailblazer (Remembrance), Asta, Jiaoqiu, Gallagher, Natasha, Yukong and Hanya.
 - Honkai: Star Rail: eight more characters, with nine teams: The Herta, Anaxa, Aglaea, Cipher, Robin, Aventurine, Feixiao and Topaz & Numby. Mode plans can now use teams led by The Herta, Anaxa, Aglaea or Feixiao.
+- Honkai: Star Rail: 12 more characters, with 18 teams: Jade, Jing Yuan, Boothill, Rappa, Dr. Ratio, Herta, Seele, Silver Wolf, Fu Xuan, Argenti, March 7th (The Hunt), Moze. Six of them can lead a team in mode plans, and so can Ashveil.
 - Honkai: Star Rail mode plans: pick one of the four endgame modes and get a team for each fight from the characters you own, with the boss, its weaknesses, why that team, and what each character still lacks.
 - Plan now grades the currently-equipped build alongside the optimizer's best, so a
   player can see how much headroom their existing loadout has left (#89).

@@ -216,6 +216,13 @@ export const ELEMENT: Record<string, Element> = {
   anaxa: 'Wind',
   aglaea: 'Lightning',
   feixiao: 'Wind',
+  'jing-yuan': 'Lightning',
+  boothill: 'Physical',
+  rappa: 'Imaginary',
+  'dr-ratio': 'Imaginary',
+  seele: 'Quantum',
+  argenti: 'Physical',
+  ashveil: 'Lightning',
 };
 
 /** The Trailblazer is one character, whatever the Path. */

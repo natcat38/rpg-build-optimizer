@@ -41,6 +41,19 @@ const EHR = 'Effect Hit Rate';
 const BE = 'Break Effect';
 
 export const TARGETS: Record<string, Targets> = {
+  argenti: { goals: goals([CR, 70], [CD, 160], ['ATK', 3000]) },
+  boothill: { goals: goals([BE, 240], ['HP', 3400], ['DEF', 1000]) },
+  'dr-ratio': { goals: goals([CR, 70], [CD, 140], ['ATK', 3000]) },
+  'fu-xuan': { goals: goals(['HP', 6500], ['DEF', 1600]) },
+  herta: { goals: goals([CR, 75], [CD, 120], ['ATK', 2700]) },
+  jade: { goals: goals([CR, 80], [CD, 120], ['ATK', 3200]) },
+  'jing-yuan': { goals: goals([CR, 85], [CD, 170], ['ATK', 3400]) },
+  'march-7th-the-hunt': { goals: goals([CR, 75], [CD, 150], ['ATK', 2000]) },
+  moze: { goals: goals([CR, 80, 100], [CD, 120], ['ATK', 2400]) },
+  rappa: { goals: goals([BE, 170], ['ATK', 3200]) },
+  seele: { goals: goals([CR, 90, 100], [CD, 150], ['ATK', 3400]) },
+  // Effect Hit Rate is from HSR Build: Icy Veins puts it first without a number.
+  'silver-wolf': { goals: goals([EHR, 50, 67], [CR, 50], ['ATK', 2380]) },
   aglaea: { goals: goals([CR, 80, 100], [CD, 130], ['ATK', 1800]) },
   anaxa: { goals: goals([CR, 80, 100], [CD, 110], ['ATK', 2800]) },
   aventurine: { goals: goals(['DEF', 4000], [CR, 30, 52], [CD, 100]) },
@@ -181,6 +194,94 @@ export const TARGETS: Record<string, Targets> = {
  * tested them. A warp one that was only tested at five copies is left out.
  */
 export const CONE_SCORES: Record<string, Record<string, number>[]> = {
+  // Herta and Moze have no scores: HSR Build does not rank by them.
+  jade: [
+    {
+      'Yet Hope Is Priceless': 109.05,
+      'Before Dawn': 100.49,
+      'Today Is Another Peaceful Day': 100,
+      'Night on the Milky Way': 99.21,
+      "Geniuses' Repose": 90.45,
+      'Eternal Calculus': 88.45,
+      'The Seriousness of Breakfast': 88.16,
+      'The Birth of the Self': 87.36,
+    },
+  ],
+  'jing-yuan': [
+    {
+      'Before Dawn': 107.7,
+      'A Dream Scented in Wheat': 100.11,
+      'Today Is Another Peaceful Day': 100,
+      "Geniuses' Repose": 95.02,
+      'The Seriousness of Breakfast': 91.21,
+    },
+    {
+      'Life Should Be Cast to Flames': 119.73,
+      'A Star That Lights the Night': 116.84,
+      'Before Dawn': 106.72,
+      'Yet Hope Is Priceless': 106.43,
+      'A Dream Scented in Wheat': 105.88,
+      'An Instant Before A Gaze': 100.24,
+      'Eternal Calculus': 100,
+      'Into the Unreachable Veil': 99.69,
+      'The Day The Cosmos Fell': 99.22,
+      'Night on the Milky Way': 99.16,
+      'Today Is Another Peaceful Day': 98.73,
+      'The Seriousness of Breakfast': 94.39,
+    },
+  ],
+  boothill: [
+    {
+      'Sailing Towards a Second Life': 113.16,
+      'Shadowed by Night': 100,
+      Adversarial: 89.83,
+      'River Flows in Spring': 89.31,
+      Swordplay: 86.78,
+      'Cruising in the Stellar Sea': 86.24,
+    },
+  ],
+  rappa: [
+    {
+      'Ninjutsu Inscription: Dazzling Evilbreaker': 120.11,
+      'After the Charmony Fall': 100,
+      'Eternal Calculus': 95.38,
+      'Make the World Clamor': 83.97,
+    },
+  ],
+  'dr-ratio': [
+    {
+      'Baptism of Pure Thought': 116.12,
+      'Worrisome, Blissful': 107.17,
+      'Only Silence Remains': 101.41,
+      'Cruising in the Stellar Sea': 100,
+      'In the Night': 95.75,
+    },
+  ],
+  seele: [
+    {
+      'The Hell Where Ideals Burn': 116.16,
+      'In the Night': 106.37,
+      'Cruising in the Stellar Sea': 100,
+    },
+  ],
+  argenti: [
+    {
+      'Into the Unreachable Veil': 115.65,
+      'An Instant Before A Gaze': 106.27,
+      'Today Is Another Peaceful Day': 100,
+      'Night on the Milky Way': 97.18,
+      'Eternal Calculus': 97,
+      "Geniuses' Repose": 95.77,
+    },
+  ],
+  'march-7th-the-hunt': [
+    {
+      'In the Night': 103.11,
+      Swordplay: 100.68,
+      'Worrisome, Blissful': 100.11,
+      'Cruising in the Stellar Sea': 100,
+    },
+  ],
   'the-herta': [
     {
       'Into the Unreachable Veil': 114.35,
