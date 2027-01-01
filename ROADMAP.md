@@ -1,7 +1,7 @@
 # Roadmap — RPG Build Optimizer
 
 **Current stage: Build**
-**Next up:** Slice 8 (patch runbook; the mode plans part is written, and Whimpering Wastes needs new data after 2027-01-18), and Slice 5c (which single echo to replace) once we have a build card image, in the [WuWa tech scope](docs/scope/Next_Upgrade_Tech_Scope.md). Every tab now shows what an endgame team lacks (2027-01-02); the HSR tab also plans a team for each fight of all four modes (Pure Fiction needs new data after 2027-01-11, Memory of Chaos after 2027-01-25, Anomaly Arbitration after 2027-02-01, Apocalyptic Shadow after 2027-02-08). The HSR tab is built: 25 teams in all four endgame modes, plus relic advice for the light cone worn. Relic advice follows the guide's targets and shows no damage percentage, because our estimate [failed against a simulation](docs/research/hsr-guide-check.md#compared-with-a-simulation). The owner checks that the advice makes sense on their account (see the [HSR tech scope](docs/scope/HSR_Tech_Scope.md)).
+**Next up:** Slice 8 (patch runbook; the mode plans part is written, and Whimpering Wastes needs new data after 2027-01-18), and Slice 5c (which single echo to replace) once we have a build card image, in the [WuWa tech scope](docs/scope/Next_Upgrade_Tech_Scope.md). Every tab now shows what an endgame team lacks (2027-01-02); the HSR tab also plans a team for each fight of all four modes (Pure Fiction needs new data after 2027-01-11, Memory of Chaos after 2027-01-25, Anomaly Arbitration after 2027-02-01, Apocalyptic Shadow after 2027-02-08). The HSR tab is built: 41 teams and 50 characters across all four endgame modes, plus relic advice for the light cone worn. Relic advice follows the guide's targets and shows no damage percentage, because our estimate [failed against a simulation](docs/research/hsr-guide-check.md#compared-with-a-simulation). The owner checks that the advice makes sense on their account (see the [HSR tech scope](docs/scope/HSR_Tech_Scope.md)).
 
 Lifecycle: Define → Plan → Build → Verify → Review → Ship.
 Agents: read this file at session start, state the current stage and next unchecked item before any other work, and update this file (checkboxes + Current stage + Next up) before ending. Product and design decisions belong to the user — elicit them with questions, never decide for them.
@@ -17,7 +17,9 @@ v1.0.0 completed one full cycle (see `CHANGELOG.md`). The boxes below are for th
 - [ ] 3 · Build — WuWa slices 1 to 8: 1 to 5b, 6 and 7 merged (#181), 5d built. HSR slices 1 to 9 and the mode plans built
   - [ ] WuWa Tower of Adversity plan: the third WuWa mode, still missing. Its rotation ends 2027-01-04, so build it from Game8's next one
   - [x] HSR Ellen and Astra Yao
-  - [ ] HSR characters the current guides name and we lack: Imbibitor Lunae, Phainon, Mydei, Cerydra, Luocha, Aventurine Waveflair, Trailblazer (Remembrance), Tingyun, Asta, Jiaoqiu, Pela, Gallagher, Natasha, Yukong, Hanya. Then the other 44
+  - [x] HSR characters the mode guides name: Imbibitor Lunae, Phainon, Mydei, Cerydra, Luocha, Aventurine Waveflair, Trailblazer (Remembrance), Asta, Jiaoqiu, Gallagher, Natasha, Yukong, Hanya
+  - [ ] HSR Tingyun and Pela: no second guide we may use yet (Icy Veins has none)
+  - [ ] The other 44 HSR characters
   - [ ] WuWa second choices: Mortefi, Lupa, Sanhua, Buling, Verina, Lily, Cantarella, Roccia, Rebecca. Then everyone else
   - [ ] Genshin: Imaginarium Theater and Stygian Onslaught plans, and new characters, after the owner's fresh export (separate session)
         Exit: all slices to the cut line done, CI green. Skills: tdd, ponytail.

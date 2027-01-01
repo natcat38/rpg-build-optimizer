@@ -12,7 +12,14 @@ same way before its data merges.
   990 names, dates, main stats, skill orders, light cone Paths, line-ups and usage rates. Two were
   flagged and neither is wrong: a mislabelled heading (Ashveil, below), and a ">=" the script misread.
 - **Ellen and Astra Yao** were added on 2027-01-02, from HSR Build and Icy Veins, read in a browser.
-- **Checked by eye only:** Ellen and Astra Yao, Eneba's stats and skills, the small stats, and where light cones come from.
+- **13 characters the mode guides name** were added on 2027-01-02, read in a browser. HSR Build and
+  Icy Veins, except Trailblazer (Remembrance), whose second guide is
+  [Eneba](https://www.eneba.com/hub/honkai-star-rail/best-trailblazer-remembrance-build-hsr/). A script
+  looked up the HSR Build light cones, relics and ornaments in the open pages: 163 names, all there and
+  in the page's order.
+- **Left out:** Tingyun and Pela. Icy Veins has no build guide for them, and Game8's terms bar passing
+  on its content.
+- **Checked by eye only:** the other guide and the stats of those 13, Ellen and Astra Yao, Eneba's stats and skills, the small stats, and where light cones come from.
 - **Not checked:** the pages themselves against the live game.
 
 HSR Build says its builds are Prydwen's guide, reworded. Its pages and Icy Veins are two opinions.
@@ -100,4 +107,11 @@ was the site's own, and only builds where that is also one of our teams were rea
 | Rin Tohsaka, Gilgamesh                         | Icy Veins says "City of Myriad Forms" and describes City of Converging Stars                     | Treated as one set                                                 |
 | Astra Yao                                      | 100% CRIT Rate (Icy Veins), 50% because a trace adds the rest (HSR Build)                        | Target 100, marked as during a fight                               |
 | Ellen                                          | Talent or Skill in the top three skills                                                          | Only Basic ATK and Ultimate count, which both name                 |
+| Yukong                                         | CRIT Rate body (HSR Build), HP% body (Icy Veins), and different first relic sets                 | Both first choices count as right                                  |
+| Phainon, Cerydra                               | Icy Veins' pages are from June and September 2025                                                | Either guide's first choice counts as right                        |
+| Asta                                           | Icy Veins lists two light cones for other Paths, one described for Gepard                        | Left out                                                           |
+| Asta, Natasha                                  | Neither guide gives a stat target or a Speed                                                     | No target, the stats to look for shown in words                    |
+| Jiaoqiu                                        | 140% Effect Hit Rate, then Speed (HSR Build), 140% or more (Icy Veins)                           | Target 140, and no more after that                                 |
+| Trailblazer (Remembrance)                      | 180% to 220% CRIT DMG once Mem attacks regularly (Eneba)                                         | Target 180, marked as during a fight                               |
+| Imbibitor Lunae                                | Icy Veins also lists Fallen Star Anchorage                                                       | Left out: it needs a certain teammate                              |
 | Evanescia                                      | Icy Veins also lists See You at the World's End!                                                 | Left out: it needs Aha on the team                                 |

@@ -61,7 +61,7 @@ HSR was built on top of the WuWa branch, which merged first (#181).
 
 ### 2.2 The most used teams
 
-HSR Build lists the 21 most used teams for each mode. The app has all of them: 25 different teams, 35 characters. Usage rates cover whole modes, not single fights. Popular does not mean strongest.
+HSR Build lists the 21 most used teams for each mode. The app has all of them: 25 different teams, 35 characters. Another 16 teams and 15 characters come from guides, without a usage rate. Usage rates cover whole modes, not single fights. Popular does not mean strongest.
 
 | Mode                | Season counted         | Players | List is out of date from       |
 | ------------------- | ---------------------- | ------- | ------------------------------ |
@@ -153,10 +153,11 @@ Terms read on 2027-01-01:
 | [Prydwen](https://www.prydwen.gg/robots.txt)                                            | No terms page found, and the privacy page refused us. `robots.txt` allows all readers on guide pages and asks for 10 seconds between pages | Guide 1 for the first 12 characters                                                       |
 | [Icy Veins](https://www.icy-veins.com/terms)                                            | Nothing bars it. `robots.txt` allows guide pages                                                                                           | Guide 2                                                                                   |
 | [HSR Build](https://www.hsr-build.com/terms)                                            | Quoting with credit is fine, bulk copying is not. `robots.txt` allows Claude by name                                                       | Teams, skill caps, and guide 1 for the other 23. Its builds are Prydwen's guide, reworded |
-| [Eneba](https://www.eneba.com/hub/honkai-star-rail/best-trailblazer-harmony-build-hsr/) | `robots.txt` allows its guide pages. Terms not read                                                                                        | Guide 2 for Trailblazer (Harmony) only, because Icy Veins has no guide yet                |
+| [Eneba](https://www.eneba.com/hub/honkai-star-rail/best-trailblazer-harmony-build-hsr/) | `robots.txt` allows its guide pages. Terms not read                                                                                        | Guide 2 for Trailblazer (Harmony) and (Remembrance), because Icy Veins has no guide yet   |
 | [GachaFans](https://gachafans.com/legal/terms/global)                                   | Bars overloading the site and bulk extraction. `robots.txt` allows guide pages. Read 2027-01-02                                            | Mode plans: bosses, weaknesses, reward targets and season dates                           |
 | [KQM](https://hsr.keqingmains.com/)                                                     | No terms looked for. Its latest guide news is from version 3.7                                                                             | Backup for older characters                                                               |
 | [All Things How](https://allthings.how/terms-and-conditions/)                           | Bars copying any part without permission                                                                                                   | Link only                                                                                 |
+| [Game8](https://game8.co/terms)                                                         | Bars passing on its content. Read 2027-01-02                                                                                               | Not used for HSR                                                                          |
 | Mobalytics, HoYoLAB                                                                     | Barred, see the product scope and WuWa scope                                                                                               | Link only, never read by an agent                                                         |
 
 - No sign was found that Prydwen and Icy Veins copy each other. They have different authors, and they disagree on some Speed targets, skill orders and sets.
@@ -165,8 +166,8 @@ Terms read on 2027-01-01:
 
 # What was built
 
-- **Data.** Two guides for each of 35 characters, kept as separate lists in `builds.ts`. Checked against the pages in [hsr-guide-check.md](../research/hsr-guide-check.md).
-- **Ranking.** Same function names as WuWa, so a later extraction is easy to judge. Tests cover every step in 2.3, and walk all 25 teams from nothing to "in good shape".
+- **Data.** Two guides for each of 50 characters, kept as separate lists in `builds.ts`. Checked against the pages in [hsr-guide-check.md](../research/hsr-guide-check.md).
+- **Ranking.** Same function names as WuWa, so a later extraction is easy to judge. Tests cover every step in 2.3, and walk every team from nothing to "in good shape".
 - **Relic advice.** `targets.ts` holds the guide numbers, `optimise.ts` the rules in 2.7.
 - **Picker.** One mode at a time, most used first. It folds away once a team is picked.
 - **One build per character.** Gear answers are shared by every team a character is on. Nobody needed a second build.

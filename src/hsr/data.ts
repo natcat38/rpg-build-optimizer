@@ -68,6 +68,25 @@ export const CHARACTERS: Record<string, Character> = {
   welt: { name: 'Welt', path: 'Nihility' },
   ellen: { name: 'Ellen', path: 'Destruction' },
   'astra-yao': { name: 'Astra Yao', path: 'Harmony' },
+  'dan-heng-imbibitor-lunae': {
+    name: 'Dan Heng (Imbibitor Lunae)',
+    path: 'Destruction',
+  },
+  phainon: { name: 'Phainon', path: 'Destruction' },
+  mydei: { name: 'Mydei', path: 'Destruction' },
+  cerydra: { name: 'Cerydra', path: 'Harmony' },
+  luocha: { name: 'Luocha', path: 'Abundance' },
+  'aventurine-waveflair': { name: 'Aventurine Waveflair', path: 'Elation' },
+  'trailblazer-remembrance': {
+    name: 'Trailblazer (Remembrance)',
+    path: 'Remembrance',
+  },
+  asta: { name: 'Asta', path: 'Harmony' },
+  jiaoqiu: { name: 'Jiaoqiu', path: 'Nihility' },
+  gallagher: { name: 'Gallagher', path: 'Abundance' },
+  natasha: { name: 'Natasha', path: 'Abundance' },
+  yukong: { name: 'Yukong', path: 'Harmony' },
+  hanya: { name: 'Hanya', path: 'Harmony' },
 };
 
 const SHOP = 'the Forgotten Hall shop';
@@ -101,6 +120,8 @@ export const LIGHT_CONES: Record<string, LightCone> = {
   Sneering: { path: 'Elation' },
   'Colors for Tomorrow': { path: 'Elation' },
   'Until the Flowers Bloom Again': { path: 'Elation' },
+  'Summer Rides the Surf': { path: 'Elation' },
+  'A Little Getaway': { path: 'Elation' },
 
   'A Star That Lights the Night': { path: 'Erudition' },
   'Into the Unreachable Veil': { path: 'Erudition' },
@@ -145,6 +166,11 @@ export const LIGHT_CONES: Record<string, LightCone> = {
   'A Trail of Bygone Blood': { path: 'Destruction', ...PASS },
   'A Secret Vow': { path: 'Destruction' },
   'Something Irreplaceable': { path: 'Destruction' },
+  'Flame of Blood, Blaze My Path': { path: 'Destruction' },
+  'The Unreachable Side': { path: 'Destruction' },
+  'Ninja Record: Sound Hunt': { path: 'Destruction' },
+  'Nowhere to Run': { path: 'Destruction', ...PASS },
+  'Collapsing Sky': { path: 'Destruction' },
 
   'Long Road Leads Home': { path: 'Nihility' },
   'Lies Dance on the Breeze': { path: 'Nihility' },
@@ -178,6 +204,9 @@ export const LIGHT_CONES: Record<string, LightCone> = {
   'Night of Fright': { path: 'Abundance' },
   "Dream's Montage": { path: 'Abundance' },
   'Shared Feeling': { path: 'Abundance' },
+  'Perfect Timing': { path: 'Abundance' },
+  Multiplication: { path: 'Abundance' },
+  'Warmth Shortens Cold Nights': { path: 'Abundance' },
 
   'Past Self in Mirror': { path: 'Harmony' },
   'In Pursuit of the Wind': { path: 'Harmony', ...PASS },
@@ -204,6 +233,7 @@ export const LIGHT_CONES: Record<string, LightCone> = {
 
   'Rise and Sing': { path: 'Remembrance' },
   Shadowburn: { path: 'Remembrance' },
+  'Fly Into a Pink Tomorrow': { path: 'Remembrance', from: 'a story quest' },
 };
 
 export const RELIC_SETS = [
@@ -233,6 +263,8 @@ export const RELIC_SETS = [
   'Prisoner in Deep Confinement',
   'Band of Sizzling Thunder',
   'Champion of Streetwise Boxing',
+  'Musketeer of Wild Wheat',
+  'Wastelander of Banditry Desert',
 ];
 
 export const ORNAMENT_SETS = [
@@ -310,6 +342,31 @@ export const MODES: Record<ModeKey, Mode> = {
   },
 };
 
+const readJan2 = (name: string, url: string, updatedOn: string): Source => ({
+  name,
+  url,
+  checkedOn: '2027-01-02',
+  updatedOn,
+});
+const HB = (slug: string, updatedOn = '2026-12-19') =>
+  readJan2(
+    'HSR Build',
+    `https://hsr-build.com/characters/${slug}/build`,
+    updatedOn,
+  );
+const ICY = (slug: string, updatedOn: string) =>
+  readJan2(
+    'Icy Veins',
+    `https://www.icy-veins.com/honkai-star-rail/${slug}-best-teams`,
+    updatedOn,
+  );
+const GACHAFANS = (mode: string) =>
+  readJan2(
+    'GachaFans',
+    `https://gachafans.com/hsr/guides/${mode}-guide`,
+    '2027-01-01',
+  );
+
 const NEW_TEAM: Source = {
   name: 'HSR Build',
   url: 'https://hsr-build.com/characters/ellen/build',
@@ -317,8 +374,8 @@ const NEW_TEAM: Source = {
   updatedOn: '2027-01-01',
 };
 
-/** Every team on the source's four lists of 21, then teams too new to be
- *  counted, which have a `source` of their own. Counts only teams without extra
+/** Every team on the source's four lists of 21, then teams from guides
+ *  that are on none of them, which have a `source` of their own. Counts only teams without extra
  *  copies of limited characters, except Anomaly Arbitration, which does not say. */
 export const TEAMS: Team[] = [
   {
@@ -511,5 +568,96 @@ export const TEAMS: Team[] = [
       checkedOn: '2027-01-02',
       updatedOn: '2026-12-28',
     },
+  },
+  {
+    id: 'mydei',
+    name: 'Mydei with Robin Summeretto',
+    members: ['mydei', 'cyrene', 'robin-summeretto', 'hyacine'],
+    usage: {},
+    source: HB('mydei', '2026-12-30'),
+  },
+  {
+    id: 'mydei-cerydra',
+    name: 'Mydei with Cerydra',
+    members: ['mydei', 'cyrene', 'cerydra', 'luocha'],
+    usage: {},
+    source: GACHAFANS('pure-fiction'),
+  },
+  {
+    id: 'phainon',
+    name: 'Phainon with Sunday',
+    members: ['phainon', 'cerydra', 'sunday', 'dan-heng-permansor-terrae'],
+    usage: {},
+    source: HB('phainon'),
+  },
+  {
+    id: 'phainon-tribbie',
+    name: 'Phainon with Tribbie',
+    members: ['phainon', 'tribbie', 'cerydra', 'hyacine'],
+    usage: {},
+    source: HB('phainon'),
+  },
+  {
+    id: 'imbibitor-lunae',
+    name: 'Imbibitor Lunae with Sunday',
+    members: ['dan-heng-imbibitor-lunae', 'sparkle', 'sunday', 'huohuo'],
+    usage: {},
+    source: ICY('dan-heng-il', '2026-11-08'),
+  },
+  {
+    id: 'imbibitor-lunae-yukong',
+    name: 'Imbibitor Lunae with Yukong',
+    members: ['dan-heng-imbibitor-lunae', 'sparkle', 'yukong', 'luocha'],
+    usage: {},
+    source: HB('dan-heng-imbibitor-lunae'),
+  },
+  {
+    id: 'imbibitor-lunae-hanya',
+    name: 'Imbibitor Lunae with Hanya',
+    members: ['dan-heng-imbibitor-lunae', 'yukong', 'hanya', 'gallagher'],
+    usage: {},
+    source: GACHAFANS('anomaly-arbitration'),
+  },
+  {
+    id: 'imbibitor-lunae-asta',
+    name: 'Imbibitor Lunae with Asta',
+    members: ['dan-heng-imbibitor-lunae', 'yukong', 'asta', 'natasha'],
+    usage: {},
+    source: ICY('dan-heng-il', '2026-11-08'),
+  },
+  {
+    id: 'aventurine-waveflair',
+    name: 'Aventurine Waveflair with Ashveil',
+    members: ['aventurine-waveflair', 'ashveil', 'mortenax-blade', 'hyacine'],
+    usage: {},
+    source: HB('aventurine-waveflair'),
+  },
+  {
+    id: 'evernight-trailblazer',
+    name: 'Evernight with Trailblazer',
+    members: ['evernight', 'cyrene', 'trailblazer-remembrance', 'hyacine'],
+    usage: {},
+    source: HB('trailblazer-remembrance'),
+  },
+  {
+    id: 'firefly-asta',
+    name: 'Firefly with Asta',
+    members: ['firefly', 'trailblazer-harmony', 'asta', 'natasha'],
+    usage: {},
+    source: GACHAFANS('memory-of-chaos'),
+  },
+  {
+    id: 'firefly-gallagher',
+    name: 'Firefly with Gallagher',
+    members: ['firefly', 'fugue', 'the-dahlia', 'gallagher'],
+    usage: {},
+    source: ICY('gallagher', '2026-11-25'),
+  },
+  {
+    id: 'acheron-jiaoqiu',
+    name: 'Acheron with Jiaoqiu',
+    members: ['acheron', 'jiaoqiu', 'tribbie', 'hyacine'],
+    usage: {},
+    source: ICY('jiaoqiu', '2026-12-02'),
   },
 ];

@@ -74,7 +74,7 @@ export const MODE_PLANS: Record<ModeKey, ModePlan> = {
         name: 'Starward',
         boss: 'King Pom-Pom',
         weak: ['Fire', 'Imaginary'],
-        best: ['silver-wolf-lv-999'],
+        best: ['silver-wolf-lv-999', 'dan-heng-imbibitor-lunae'],
         starward: true,
       },
     ],
@@ -92,19 +92,19 @@ export const MODE_PLANS: Record<ModeKey, ModePlan> = {
         name: 'First half',
         boss: 'Gepard and Aurumaton Spectral Envoy',
         weak: ['Physical', 'Lightning'],
-        best: ['evanescia'],
+        best: ['evanescia', 'phainon'],
       },
       {
         name: 'Second half',
         boss: 'Cocolia and Moonlit Pegasus',
         weak: ['Fire', 'Quantum'],
-        best: ['himeko-nova', 'castorice', 'archer'],
+        best: ['himeko-nova', 'castorice', 'archer', 'aventurine-waveflair'],
       },
       {
         name: 'Starward',
         boss: 'Illwish Archlotus and Noontide Gryphon',
         weak: ['Physical', 'Imaginary'],
-        best: ['silver-wolf-lv-999'],
+        best: ['silver-wolf-lv-999', 'dan-heng-imbibitor-lunae', 'mydei'],
         starward: true,
       },
     ],
@@ -167,13 +167,13 @@ export const MODE_PLANS: Record<ModeKey, ModePlan> = {
         name: 'Knight 3',
         boss: 'Illwish Archlotus',
         weak: ['Physical', 'Imaginary'],
-        best: ['evanescia', 'silver-wolf-lv-999'],
+        best: ['evanescia', 'silver-wolf-lv-999', 'dan-heng-imbibitor-lunae'],
       },
       {
         name: 'King',
         boss: 'Divine Skull of Indulgence',
         weak: ['Physical', 'Quantum', 'Imaginary'],
-        best: ['evanescia', 'silver-wolf-lv-999'],
+        best: ['evanescia', 'silver-wolf-lv-999', 'dan-heng-imbibitor-lunae'],
         reuse: true,
       },
     ],
@@ -208,6 +208,10 @@ export const ELEMENT: Record<string, Element> = {
   evernight: 'Ice',
   saber: 'Wind',
   ellen: 'Ice',
+  'dan-heng-imbibitor-lunae': 'Imaginary',
+  mydei: 'Imaginary',
+  phainon: 'Physical',
+  'aventurine-waveflair': 'Quantum',
 };
 
 /** The Trailblazer is one character, whatever the Path. */
@@ -228,8 +232,8 @@ export function planMode(key: ModeKey, account: Account): Planned[] {
     members: lineup(team, account),
   })).filter(({ members }) => members.every((m) => m.owned));
 
-  const options = fights.map((fight) =>
-    full.map(({ team, members }) => {
+  const options = fights.map((fight) => {
+    const all = full.map(({ team, members }) => {
       const [main] = members;
       const named = fight.best.indexOf(main.characterKey);
       const reason: Reason =
@@ -248,8 +252,12 @@ export function planMode(key: ModeKey, account: Account): Planned[] {
         people: members.map((m) => person(m.characterKey)),
         value: fight.starward ? 5 + score / 100 : 1000 + score,
       };
-    }),
-  );
+    });
+    // Blocks nobody, so only its best team matters.
+    return fight.reuse
+      ? all.sort((a, b) => b.value - a.value).slice(0, 1)
+      : all;
+  });
 
   let best: { value: number; picks: (Pick | undefined)[] } = {
     value: -1,

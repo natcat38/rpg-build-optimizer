@@ -125,7 +125,7 @@ export interface Team {
   members: string[];
   /** Percent of players who used it, for each mode whose list it is on. */
   usage: Partial<Record<ModeKey, number>>;
-  /** Only for a team too new to be on a list. */
+  /** Only for a team on none of the usage lists. */
   source?: Source;
 }
 

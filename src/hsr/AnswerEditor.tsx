@@ -392,7 +392,7 @@ export function AnswerEditor({
           </p>
         ))}
 
-      {part === 'stats' && (
+      {part === 'stats' && goals.length > 0 && (
         <>
           <p className="text-sm text-muted">
             Copy these from {name}'s page in the game, outside a fight. They

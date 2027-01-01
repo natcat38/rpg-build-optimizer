@@ -284,7 +284,7 @@ export function describe(m: Member, step: Step): Words {
               ]
             : []),
         ],
-        why: `The character page already counts what the light cone gives. So what is missing from Icy Veins' targets has to come from relics. Update the numbers when you change a relic or the light cone.`,
+        why: `The character page already counts what the light cone gives. So what is missing from the guide's targets has to come from relics. Update the numbers when you change a relic or the light cone.`,
       };
     }
     case 'small': {
@@ -371,6 +371,11 @@ export function boxOf(
     }
     case 'stats': {
       const target = agreed.speed;
+      if (!target && !goalsFor(m).length)
+        return box(
+          'none',
+          `The guides give no numbers. Look for ${agreed.subStats.join(', ')}.`,
+        );
       const { missing, short } = advise(m);
       const noSpeed = !!target && gear.speed === undefined;
       const lines: string[] = [];
