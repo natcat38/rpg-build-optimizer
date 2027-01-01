@@ -9,6 +9,7 @@ import type {
   Answers,
   Build,
   GearAnswers,
+  Mode,
   SkillKey,
   Team,
   Worn,
@@ -108,6 +109,10 @@ export function nextRaise(
 export const speedOk = ({ min, under }: SpeedTarget, speed: number) =>
   speed >= (min ?? 0) && speed < (under ?? Infinity);
 
+/** Owns a listed light cone that is not equipped. */
+export const hasSpare = ({ lightCone, spareLightCone: spare }: Answers) =>
+  lightCone === 'other' && !!spare && spare !== 'none' && spare !== 'later';
+
 /** The first unmet step for one character. A blank stops here and is asked for. */
 export function firstStep(m: Member): Step {
   const { answers: a, gear, agreed } = m;
@@ -120,8 +125,16 @@ export function firstStep(m: Member): Step {
   if (a.lightCone === undefined) return ask('lightCone', 'light cone');
   if (offList && a.spareLightCone === undefined)
     return ask('lightCone', 'spare light cones');
-  if (offList && a.spareLightCone && a.spareLightCone !== 'none')
-    return { kind: 'equip', part: 'lightCone', lightCone: a.spareLightCone };
+  if (hasSpare(a))
+    return { kind: 'equip', part: 'lightCone', lightCone: a.spareLightCone! };
+  const buy: Step | undefined =
+    offList && m.forSale
+      ? { kind: 'buy', part: 'lightCone', lightCone: m.forSale }
+      : undefined;
+  // Icy Veins' levelling guide puts the light cone right after levels. One that
+  // costs real money waits until the end.
+  if (buy && a.spareLightCone === 'none' && !LIGHT_CONES[m.forSale!].paid)
+    return buy;
 
   if (a.bonus === undefined) return ask('skills', 'bonus abilities');
   if (!a.bonus) return { kind: 'bonus', part: 'skills' };
@@ -148,9 +161,7 @@ export function firstStep(m: Member): Step {
       return { kind: 'speed', part: 'speed', target: agreed.speed };
   }
 
-  if (offList && m.forSale)
-    return { kind: 'buy', part: 'lightCone', lightCone: m.forSale };
-  return { kind: 'small' };
+  return buy ?? { kind: 'small' };
 }
 
 /** Main damage dealer first, then the others in team order. */
@@ -214,7 +225,7 @@ export function applyStep(
   }
 }
 
-/** True once the season a team was ranked in has ended. */
-export const isOutOfDate = (team: Team, now = new Date()) =>
+/** True once the season a team list was counted in has ended. */
+export const isOutOfDate = (mode: Mode, now = new Date()) =>
   // Swedish dates are written YYYY-MM-DD.
-  now.toLocaleDateString('sv-SE') >= team.reviewBy;
+  now.toLocaleDateString('sv-SE') >= mode.endsOn;

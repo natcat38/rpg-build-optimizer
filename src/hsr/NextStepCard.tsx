@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 import { Disclosure } from '../components/ui/Disclosure';
 import { SourceLink } from '../components/ui/SourceLink';
-import { SKILL_SOURCE } from './data';
+import { LEVELLING_SOURCE, SKILL_SOURCE } from './data';
 import type { Member, Step } from './rank';
 import { describe, longDate, nameOf } from './words';
 
@@ -15,12 +15,15 @@ export function NextStepCard({
   cardRef,
   onDone,
   onFill,
+  onLater,
   onUndo,
 }: {
   next: { member: Member; step: Step } | undefined;
   cardRef: RefObject<HTMLElement | null>;
   onDone: () => void;
   onFill: () => void;
+  /** Only for a light cone that can wait. */
+  onLater?: () => void;
   onUndo?: () => void;
 }) {
   const words = next && describe(next.member, next.step);
@@ -54,6 +57,11 @@ export function NextStepCard({
               {kind === 'ask' ? 'Fill It In' : 'I Did This'}
             </button>
           )}
+          {onLater && (
+            <button type="button" className="btn-ghost" onClick={onLater}>
+              I Can't Get It Yet
+            </button>
+          )}
           {onUndo && (
             <button type="button" className="btn-ghost" onClick={onUndo}>
               Undo
@@ -81,6 +89,16 @@ export function NextStepCard({
                 </span>
               ))}
               . Expert opinion.
+              {(kind === 'level' || kind === 'buy') && (
+                <>
+                  {' '}
+                  Order:{' '}
+                  <SourceLink href={LEVELLING_SOURCE.url} className={LINK}>
+                    Icy Veins' levelling guide
+                  </SourceLink>
+                  .
+                </>
+              )}
               {(kind === 'skills' || kind === 'bonus') && (
                 <>
                   {' '}

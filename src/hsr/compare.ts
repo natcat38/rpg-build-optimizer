@@ -10,22 +10,33 @@ export interface Agreed {
   skills: SkillKey[];
   /** True when a guide's top skill is missing from an equally long list. */
   skillsDiffer: boolean;
+  /** Sets on both lists, then each guide's own first choice. */
   relicSets: string[];
   ornamentSets: string[];
   mainStats: MainStats;
-  /** Missing when the guides do not both give a number. */
+  /** Missing when a guide advises against a number, or neither gives one. */
   speed?: SpeedTarget;
   subStats: Stat[];
 }
 
 const shared = <T>(a: T[], b: T[]) => a.filter((x) => b.includes(x));
 
+/** Nobody wearing a guide's first choice should be told to change it. */
+const sharedOrFirst = (a: string[], b: string[]) => [
+  ...new Set([...shared(a, b), a[0], b[0]]),
+];
+
 /** One guide says anything works, so nothing is wrong. */
 const sharedOrAny = (a: Stat[] | 'any', b: Stat[] | 'any') =>
   a === 'any' || b === 'any' ? 'any' : shared(a, b);
 
-/** The easier of two targets: anyone who misses it fails both guides. */
+export const isSilent = (s: SpeedAdvice) => !s.min && !s.under && !s.text;
+
+/** The easier of two targets: anyone who misses it fails both guides. A guide
+ *  that says nothing about Speed does not disagree with the other one. */
 function speedTarget(a: SpeedAdvice, b: SpeedAdvice): SpeedTarget | undefined {
+  if (isSilent(a)) a = b;
+  if (isSilent(b)) b = a;
   const inBattle = a.inBattle && b.inBattle;
   if (a.min && b.min) return { min: Math.min(a.min, b.min), inBattle };
   if (a.under && b.under)
@@ -46,11 +57,11 @@ export function agree({ guides: [a, b] }: Build): Agreed {
     // A guide that names fewer skills has not disagreed about the rest.
     skillsDiffer:
       skills.length < Math.min(a.topSkills.length, b.topSkills.length),
-    relicSets: shared(a.relicSets, b.relicSets),
-    ornamentSets: shared(a.ornamentSets, b.ornamentSets),
+    relicSets: sharedOrFirst(a.relicSets, b.relicSets),
+    ornamentSets: sharedOrFirst(a.ornamentSets, b.ornamentSets),
     mainStats: {
       body: shared(a.mainStats.body, b.mainStats.body),
-      feet: shared(a.mainStats.feet, b.mainStats.feet),
+      feet: sharedOrAny(a.mainStats.feet, b.mainStats.feet),
       sphere: sharedOrAny(a.mainStats.sphere, b.mainStats.sphere),
       rope: sharedOrAny(a.mainStats.rope, b.mainStats.rope),
     },

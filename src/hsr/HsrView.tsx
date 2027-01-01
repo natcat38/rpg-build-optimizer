@@ -3,10 +3,11 @@
  * @packageDocumentation
  */
 import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useHsrAccount } from '../state/hsrAccount';
 import { AnswerEditor } from './AnswerEditor';
 import { Checklist } from './Checklist';
-import { TEAMS } from './data';
+import { LIGHT_CONES, TEAMS } from './data';
 import { NextStepCard } from './NextStepCard';
 import {
   applyStep,
@@ -83,6 +84,20 @@ export default function HsrView() {
             onFill={() =>
               next && nextPart && show(next.member.characterKey, nextPart)
             }
+            onLater={
+              next?.step.kind === 'buy' &&
+              next.member.answers.spareLightCone === 'none' &&
+              !LIGHT_CONES[next.step.lightCone].paid
+                ? () => {
+                    snapshot();
+                    account.setCharacter(next.member.characterKey, {
+                      ...next.member.answers,
+                      spareLightCone: 'later',
+                    });
+                    card.current?.focus();
+                  }
+                : undefined
+            }
             onUndo={
               before &&
               (() => {
@@ -95,10 +110,15 @@ export default function HsrView() {
         )}
         <TeamPicker
           account={account}
-          selected={team?.id}
+          key={team?.id}
+          selected={team}
           onPick={(id) => {
-            account.setTeam(id);
-            setOpen(undefined);
+            // Rendered now, because the card does not exist before the first pick.
+            flushSync(() => {
+              account.setTeam(id);
+              setOpen(undefined);
+            });
+            card.current?.focus();
           }}
         />
         {team && (
@@ -151,7 +171,7 @@ export default function HsrView() {
       </main>
       <footer className="mt-10 text-xs text-muted">
         Your answers are saved in this browser only. Not made or endorsed by
-        HoYoverse, Prydwen or Icy Veins.
+        HoYoverse, Prydwen, HSR Build, Icy Veins or Eneba.
       </footer>
     </div>
   );

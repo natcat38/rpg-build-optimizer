@@ -1,38 +1,15 @@
-/**
- * What two published guides say, typed in from the pages. Never fill a gap from
- * memory: no source, not in here. `data.test.ts` checks the shape;
- * `docs/research/hsr-guide-check.md` is the check against the pages.
- *
- * Relic and ornament sets: a guide's first choice, plus any it rates within 5%
- * of that, or lists without a rating as fine for this team. Sets it calls a
- * fallback, or only for another team, are left out.
- */
+/** The game's names, where light cones come from, and the most played teams.
+ *  Each comes from a page we read. The builds are in `builds.ts`. */
+import { CHECKED, LIST } from './builds';
 import type {
   Build,
   Character,
-  GuideBuild,
   LightCone,
+  Mode,
+  ModeKey,
   Source,
   Team,
 } from './types';
-
-const PRYDWEN = 'https://www.prydwen.gg/star-rail/';
-const ICY_VEINS = 'https://www.icy-veins.com/honkai-star-rail/';
-const CHECKED = '2027-01-01';
-
-const prydwen = (slug: string, updatedOn = '2026-05-31'): Source => ({
-  name: 'Prydwen',
-  url: `${PRYDWEN}characters/${slug}`,
-  checkedOn: CHECKED,
-  updatedOn,
-});
-
-const icyVeins = (slug: string, updatedOn: string): Source => ({
-  name: 'Icy Veins',
-  url: `${ICY_VEINS}${slug}-guide-best-builds`,
-  checkedOn: CHECKED,
-  updatedOn,
-});
 
 /** Skill caps and bonus abilities. */
 export const SKILL_SOURCE: Source = {
@@ -40,6 +17,14 @@ export const SKILL_SOURCE: Source = {
   url: 'https://hsr-build.com/characters/castorice',
   checkedOn: CHECKED,
   updatedOn: CHECKED,
+};
+
+/** The order: levels, light cone, skills, then relics. */
+export const LEVELLING_SOURCE: Source = {
+  name: 'Icy Veins',
+  url: 'https://www.icy-veins.com/honkai-star-rail/character-leveling',
+  checkedOn: CHECKED,
+  updatedOn: '2025-07-05',
 };
 
 export const CHARACTERS: Record<string, Character> = {
@@ -58,6 +43,29 @@ export const CHARACTERS: Record<string, Character> = {
     name: 'Dan Heng (Permansor Terrae)',
     path: 'Preservation',
   },
+  evanescia: { name: 'Evanescia', path: 'Elation' },
+  sparxie: { name: 'Sparxie', path: 'Elation' },
+  'trailblazer-elation': { name: 'Trailblazer (Elation)', path: 'Elation' },
+  firefly: { name: 'Firefly', path: 'Destruction' },
+  fugue: { name: 'Fugue', path: 'Nihility' },
+  'the-dahlia': { name: 'The Dahlia', path: 'Nihility' },
+  lingsha: { name: 'Lingsha', path: 'Abundance' },
+  'ruan-mei': { name: 'Ruan Mei', path: 'Harmony' },
+  'trailblazer-harmony': { name: 'Trailblazer (Harmony)', path: 'Harmony' },
+  archer: { name: 'Archer', path: 'Hunt' },
+  'rin-tohsaka': { name: 'Rin Tohsaka', path: 'Erudition' },
+  acheron: { name: 'Acheron', path: 'Nihility' },
+  'mortenax-blade': { name: 'Mortenax Blade', path: 'Nihility' },
+  tribbie: { name: 'Tribbie', path: 'Harmony' },
+  ashveil: { name: 'Ashveil', path: 'Hunt' },
+  huohuo: { name: 'Huohuo', path: 'Abundance' },
+  hysilens: { name: 'Hysilens', path: 'Nihility' },
+  'black-swan': { name: 'Black Swan', path: 'Nihility' },
+  kafka: { name: 'Kafka', path: 'Nihility' },
+  'robin-summeretto': { name: 'Robin Summeretto', path: 'Remembrance' },
+  saber: { name: 'Saber', path: 'Destruction' },
+  gilgamesh: { name: 'Gilgamesh', path: 'Destruction' },
+  welt: { name: 'Welt', path: 'Nihility' },
 };
 
 const SHOP = 'the Forgotten Hall shop';
@@ -77,9 +85,9 @@ export const LIGHT_CONES: Record<string, LightCone> = {
   'This Love, Forever': { path: 'Remembrance' },
   'Time Woven Into Gold': { path: 'Remembrance' },
   "Memory's Curtain Never Falls": { path: 'Remembrance', from: HERTA },
-  'Time Waits for No One': { path: 'other' },
-  'Post-Op Conversation': { path: 'other' },
-  'Flames Afar': { path: 'other', from: SHOP },
+  'Time Waits for No One': { path: 'Abundance' },
+  'Post-Op Conversation': { path: 'Abundance' },
+  'Flames Afar': { path: 'Destruction', from: SHOP },
 
   'Welcome to the Cosmic City': { path: 'Elation' },
   "Today's Good Luck": { path: 'Elation', ...PASS },
@@ -111,12 +119,83 @@ export const LIGHT_CONES: Record<string, LightCone> = {
 
   'Though Worlds Apart': { path: 'Preservation' },
   'Journey, Forever Peaceful': { path: 'Preservation', ...PASS },
-  'Thus Burns the Dawn': { path: 'other' },
+  'Thus Burns the Dawn': { path: 'Destruction' },
   'Day One of My New Life': { path: 'Preservation' },
   'Trend of the Universal Market': { path: 'Preservation' },
   'Moment of Victory': { path: 'Preservation' },
   'We Are Wildfire': { path: 'Preservation', from: SHOP },
   'Texture of Memories': { path: 'Preservation', from: HERTA },
+
+  'Dazzled by a Flowery World': { path: 'Elation' },
+  'Tomorrow, Together': { path: 'Elation' },
+
+  'Whereabouts Should Dreams Rest': { path: 'Destruction' },
+  'On the Fall of an Aeon': { path: 'Destruction', from: HERTA },
+  'Indelible Promise': { path: 'Destruction' },
+  'A Thankless Coronation': { path: 'Destruction' },
+  'I Am As You Behold': { path: 'Destruction' },
+  'A Trail of Bygone Blood': { path: 'Destruction', ...PASS },
+  'A Secret Vow': { path: 'Destruction' },
+  'Something Irreplaceable': { path: 'Destruction' },
+
+  'Long Road Leads Home': { path: 'Nihility' },
+  'Lies Dance on the Breeze': { path: 'Nihility' },
+  'Resolution Shines As Pearls of Sweat': { path: 'Nihility' },
+  'Solitary Healing': { path: 'Nihility', from: HERTA },
+  'Before the Tutorial Mission Starts': {
+    path: 'Nihility',
+    from: 'a mission reward',
+  },
+  'Never Forget Her Flame': { path: 'Nihility' },
+  'Holiday Thermae Escapade': { path: 'Nihility', ...PASS },
+  Fermata: { path: 'Nihility', from: SHOP },
+  'Along the Passing Shore': { path: 'Nihility' },
+  'Incessant Rain': { path: 'Nihility' },
+  'Good Night and Sleep Well': { path: 'Nihility' },
+  'Boundless Choreo': { path: 'Nihility' },
+  'Reforged in Hellfire': { path: 'Nihility' },
+  'Why Does the Ocean Sing': { path: 'Nihility' },
+  'Reforged Remembrance': { path: 'Nihility' },
+  'Those Many Springs': { path: 'Nihility' },
+  'Patience Is All You Need': { path: 'Nihility' },
+  'Eyes of the Prey': { path: 'Nihility' },
+  "It's Showtime": { path: 'Nihility' },
+  'In the Name of the World': { path: 'Nihility' },
+
+  'Scent Alone Stays True': { path: 'Abundance' },
+  'Quid Pro Quo': { path: 'Abundance', from: SHOP },
+  'What Is Real?': { path: 'Abundance' },
+  "Unto Tomorrow's Morrow": { path: 'Abundance', ...PASS },
+  'Echoes of the Coffin': { path: 'Abundance' },
+  'Night of Fright': { path: 'Abundance' },
+  "Dream's Montage": { path: 'Abundance' },
+  'Shared Feeling': { path: 'Abundance' },
+
+  'Past Self in Mirror': { path: 'Harmony' },
+  'In Pursuit of the Wind': { path: 'Harmony', ...PASS },
+  'Memories of the Past': { path: 'Harmony' },
+  'Meshing Cogs': { path: 'Harmony' },
+  'If Time Were a Flower': { path: 'Harmony' },
+  'Poised to Bloom': { path: 'Harmony' },
+
+  'The Finale of a Lie': { path: 'Hunt' },
+  'The Hell Where Ideals Burn': { path: 'Hunt' },
+  'Baptism of Pure Thought': { path: 'Hunt' },
+  'Cruising in the Stellar Sea': { path: 'Hunt', from: HERTA },
+  'See You at the End': { path: 'Hunt', ...PASS },
+  'Only Silence Remains': { path: 'Hunt' },
+  Swordplay: { path: 'Hunt' },
+  'In the Night': { path: 'Hunt' },
+  'Final Victor': { path: 'Hunt', from: SHOP },
+  'Worrisome, Blissful': { path: 'Hunt' },
+
+  'Flickering Stars': { path: 'Erudition' },
+  'Life Should Be Cast to Flames': { path: 'Erudition' },
+  'Eternal Calculus': { path: 'Erudition', from: HERTA },
+  'Make the World Clamor': { path: 'Erudition' },
+
+  'Rise and Sing': { path: 'Remembrance' },
+  Shadowburn: { path: 'Remembrance' },
 };
 
 export const RELIC_SETS = [
@@ -129,6 +208,22 @@ export const RELIC_SETS = [
   'As Navigator Isee Sees It',
   "Sacerdos' Relived Ordeal",
   'Self-Enshrouded Recluse',
+  'Iron Cavalry Against the Scourge',
+  'Thief of Shooting Meteor',
+  'Eagle of Twilight Line',
+  'Scholar Lost in Erudition',
+  'Passerby of Wandering Cloud',
+  'Genius of Brilliant Stars',
+  'Wavestrider Captain',
+  'The Ashblazing Grand Duke',
+  'Divine-Querying Master Smith',
+  'Pioneer Diver of Dead Waters',
+  'Longevous Disciple',
+  'Watchmaker, Master of Dream Machinations',
+  'Messenger Traversing Hackerspace',
+  'Prisoner in Deep Confinement',
+  'Band of Sizzling Thunder',
+  'Champion of Streetwise Boxing',
 ];
 
 export const ORNAMENT_SETS = [
@@ -148,671 +243,230 @@ export const ORNAMENT_SETS = [
   'Sigonia, the Unclaimed Desolation',
   'Penacony, Land of the Dreams',
   'Fleet of the Ageless',
-];
-
-const build = (
-  id: string,
-  guides: [GuideBuild, GuideBuild],
-  more: Pick<Build, 'note' | 'speedWhy'> = {},
-): Build => ({ id, characterKey: id, guides, ...more });
-
-const LIST: Build[] = [
-  /* ---------- Castorice team ---------- */
-  build(
-    'castorice',
-    [
-      {
-        source: prydwen('castorice'),
-        lightCones: [
-          'Make Farewells More Beautiful',
-          'The Flower Remembers',
-          'Sweat Now, Cry Less',
-          'Time Waits for No One',
-          "The Story's Next Page",
-          'Post-Op Conversation',
-          'Victory In a Blink',
-        ],
-        topSkills: ['memoSkill', 'memoTalent', 'ultimate', 'talent'],
-        relicSets: ['Poet of Mourning Collapse'],
-        ornamentSets: [
-          "Bone Collection's Serene Demesne",
-          'Arcadia of Woven Dreams',
-        ],
-        mainStats: {
-          body: ['CRIT DMG', 'HP%'],
-          feet: ['HP%'],
-          sphere: ['HP%', 'Quantum DMG'],
-          rope: ['HP%'],
-        },
-        speed: { under: 95 },
-        subStats: ['CRIT DMG', 'CRIT Rate', 'HP%'],
-      },
-      {
-        source: icyVeins('castorice', '2026-04-14'),
-        lightCones: [
-          'Make Farewells More Beautiful',
-          "To Evernight's Stars",
-          'The Flower Remembers',
-          'Sweat Now, Cry Less',
-          "The Story's Next Page",
-          'Victory In a Blink',
-          'Flames Afar',
-        ],
-        topSkills: ['memoSkill', 'memoTalent', 'ultimate'],
-        relicSets: ['Poet of Mourning Collapse'],
-        ornamentSets: [
-          "Bone Collection's Serene Demesne",
-          'Arcadia of Woven Dreams',
-        ],
-        mainStats: {
-          body: ['CRIT DMG', 'CRIT Rate'],
-          feet: ['HP%'],
-          sphere: ['HP%', 'Quantum DMG'],
-          rope: ['HP%'],
-        },
-        // Its table says "95 or less", but it quotes the set's text: under 95.
-        speed: { under: 95 },
-        subStats: ['CRIT DMG', 'CRIT Rate', 'HP%'],
-      },
-    ],
-    {
-      speedWhy:
-        'Her relic set gives its biggest CRIT Rate bonus when her Speed is under 95 as the fight starts. Most characters want more Speed. She is the exception.',
-    },
-  ),
-  build('evernight', [
-    {
-      source: prydwen('march-7th-evernight'),
-      lightCones: [
-        "To Evernight's Stars",
-        'Make Farewells More Beautiful',
-        'Sweat Now, Cry Less',
-        'The Flower Remembers',
-        "The Story's Next Page",
-        'Time Waits for No One',
-        "Memory's Curtain Never Falls",
-      ],
-      topSkills: ['ultimate', 'memoSkill', 'skill'],
-      relicSets: ['World-Remaking Deliverer'],
-      ornamentSets: [
-        "Bone Collection's Serene Demesne",
-        'Arcadia of Woven Dreams',
-      ],
-      mainStats: {
-        body: ['CRIT DMG'],
-        feet: ['HP%', 'Speed'],
-        sphere: ['Ice DMG', 'HP%'],
-        rope: ['HP%', 'Energy Regen'],
-      },
-      speed: { min: 99 },
-      subStats: ['CRIT Rate', 'CRIT DMG', 'HP%', 'Speed'],
-    },
-    {
-      source: icyVeins('evernight', '2025-09-22'),
-      lightCones: [
-        "To Evernight's Stars",
-        'Make Farewells More Beautiful',
-        'Long May Rainbows Adorn the Sky',
-        'Sweat Now, Cry Less',
-        'The Flower Remembers',
-        "Memory's Curtain Never Falls",
-      ],
-      topSkills: ['memoSkill', 'ultimate', 'skill'],
-      relicSets: ['World-Remaking Deliverer'],
-      ornamentSets: [
-        "Bone Collection's Serene Demesne",
-        'The Wondrous BananAmusement Park',
-        'Arcadia of Woven Dreams',
-      ],
-      mainStats: {
-        body: ['CRIT DMG'],
-        feet: ['HP%', 'Speed'],
-        sphere: ['Ice DMG', 'HP%'],
-        rope: ['HP%', 'Energy Regen'],
-      },
-      speed: { min: 110, text: '110+, or 137+ with Speed on her feet relic' },
-      subStats: ['CRIT Rate', 'Speed', 'CRIT DMG', 'HP%'],
-    },
-  ]),
-  build(
-    'cyrene',
-    [
-      {
-        source: prydwen('cyrene'),
-        lightCones: [
-          'This Love, Forever',
-          'Long May Rainbows Adorn the Sky',
-          "Memory's Curtain Never Falls",
-        ],
-        topSkills: ['memoSkill', 'skill', 'talent', 'ultimate'],
-        relicSets: ['World-Remaking Deliverer'],
-        ornamentSets: ['Sprightly Vonwacq', 'Amphoreus, The Eternal Land'],
-        mainStats: {
-          body: ['HP%', 'CRIT DMG'],
-          feet: ['Speed'],
-          sphere: ['HP%', 'Ice DMG'],
-          rope: ['HP%'],
-        },
-        speed: { min: 180 },
-        subStats: ['Speed', 'CRIT Rate', 'CRIT DMG', 'HP%'],
-      },
-      {
-        source: icyVeins('cyrene', '2025-11-04'),
-        lightCones: [
-          'This Love, Forever',
-          'Long May Rainbows Adorn the Sky',
-          'Time Woven Into Gold',
-          "To Evernight's Stars",
-          "Memory's Curtain Never Falls",
-          'Sweat Now, Cry Less',
-          'The Flower Remembers',
-          'Make Farewells More Beautiful',
-        ],
-        topSkills: ['memoSkill', 'skill', 'ultimate'],
-        relicSets: ['World-Remaking Deliverer'],
-        ornamentSets: ['Amphoreus, The Eternal Land', 'Sprightly Vonwacq'],
-        mainStats: {
-          body: ['HP%', 'CRIT DMG'],
-          feet: ['Speed'],
-          sphere: ['Ice DMG', 'HP%'],
-          rope: ['HP%'],
-        },
-        speed: { min: 180 },
-        subStats: ['Speed', 'CRIT Rate', 'CRIT DMG', 'HP%'],
-      },
-    ],
-    {
-      // Prydwen puts this mix first and the full set second.
-      note: {
-        part: 'relics',
-        text: 'Two pieces each from two Speed sets also counts. Both guides accept that.',
-      },
-    },
-  ),
-  build('hyacine', [
-    {
-      source: prydwen('hyacine'),
-      lightCones: [
-        'Long May Rainbows Adorn the Sky',
-        "Memory's Curtain Never Falls",
-        "The Story's Next Page",
-      ],
-      topSkills: ['ultimate', 'memoTalent', 'skill'],
-      relicSets: ['Warrior Goddess of Sun and Thunder'],
-      // Amphoreus is only for teams without Castorice.
-      ornamentSets: ['Giant Tree of Rapt Brooding'],
-      mainStats: {
-        body: ['Outgoing Healing', 'HP%'],
-        feet: ['Speed'],
-        sphere: ['HP%'],
-        rope: ['Energy Regen'],
-      },
-      speed: { min: 200, inBattle: true },
-      subStats: ['Speed', 'HP%', 'CRIT DMG', 'Effect RES'],
-    },
-    {
-      source: icyVeins('hyacine', '2025-11-03'),
-      lightCones: [
-        'Long May Rainbows Adorn the Sky',
-        "The Story's Next Page",
-        "To Evernight's Stars",
-        'This Love, Forever',
-        "Memory's Curtain Never Falls",
-        'Make Farewells More Beautiful',
-      ],
-      topSkills: ['memoTalent', 'skill', 'ultimate'],
-      relicSets: ['Warrior Goddess of Sun and Thunder'],
-      ornamentSets: ['Giant Tree of Rapt Brooding'],
-      mainStats: {
-        body: ['Outgoing Healing', 'HP%'],
-        feet: ['Speed', 'HP%'],
-        sphere: ['HP%'],
-        rope: ['Energy Regen'],
-      },
-      // "180 minimum, ideally 200+ in combat": the ideal is the target.
-      speed: {
-        min: 200,
-        inBattle: true,
-        text: 'at least 180, ideally 200 or more',
-      },
-      subStats: ['Speed', 'HP%', 'CRIT DMG'],
-    },
-  ]),
-
-  /* ---------- Silver Wolf LV.999 team ---------- */
-  build(
-    'silver-wolf-lv-999',
-    [
-      {
-        source: prydwen('silver-wolf-lv-999', '2026-11-26'),
-        lightCones: [
-          'Welcome to the Cosmic City',
-          "Today's Good Luck",
-          "Mushy Shroomy's Adventures",
-        ],
-        topSkills: ['basic', 'elation', 'talent', 'ultimate'],
-        relicSets: ['Ever-Glorious Magical Girl'],
-        ornamentSets: ['Punklorde Stage Zero'],
-        mainStats: {
-          body: ['CRIT Rate'],
-          feet: ['Speed'],
-          sphere: 'any',
-          rope: 'any',
-        },
-        speed: { min: 160, text: '160 to 200 or more' },
-        subStats: ['Speed', 'CRIT Rate', 'CRIT DMG'],
-      },
-      {
-        source: icyVeins('silver-wolf-lv-999', '2026-12-03'),
-        lightCones: [
-          'Welcome to the Cosmic City',
-          "Mushy Shroomy's Adventures",
-          "Today's Good Luck",
-        ],
-        topSkills: ['basic', 'elation', 'talent'],
-        relicSets: ['Ever-Glorious Magical Girl'],
-        ornamentSets: ['Punklorde Stage Zero'],
-        mainStats: {
-          body: ['CRIT Rate'],
-          feet: ['Speed'],
-          sphere: ['HP%', 'DEF%'],
-          rope: ['HP%', 'DEF%'],
-        },
-        speed: { min: 160 },
-        subStats: ['Speed', 'CRIT Rate', 'CRIT DMG'],
-      },
-    ],
-    {
-      note: {
-        part: 'ornaments',
-        text: 'Prydwen says any main stat works here. Icy Veins picks HP% or DEF%.',
-      },
-    },
-  ),
-  build('aha', [
-    {
-      source: prydwen('aha', '2026-12-23'),
-      lightCones: [
-        'Upon the First Echo of "Aha"',
-        "Mushy Shroomy's Adventures",
-      ],
-      topSkills: ['talent', 'skill', 'elation'],
-      // Diviner is left out: Yao Guang wears it, and it does not stack.
-      relicSets: ['Dreamlit Actor'],
-      ornamentSets: ["God's Moment of Joy", 'Broken Keel'],
-      mainStats: {
-        body: ['CRIT Rate'],
-        feet: ['Speed'],
-        sphere: ['HP%', 'DEF%'],
-        rope: ['HP%', 'DEF%'],
-      },
-      speed: { min: 150 },
-      subStats: ['Speed', 'CRIT Rate', 'CRIT DMG'],
-    },
-    {
-      source: icyVeins('aeon-aha', '2026-10-05'),
-      lightCones: [
-        'Upon the First Echo of "Aha"',
-        "Mushy Shroomy's Adventures",
-        'Elation Brimming With Blessings',
-        "See You at the World's End!",
-      ],
-      topSkills: ['skill', 'talent', 'elation'],
-      relicSets: ['Dreamlit Actor'],
-      ornamentSets: ["God's Moment of Joy", 'Sprightly Vonwacq'],
-      mainStats: {
-        body: ['CRIT Rate'],
-        feet: ['Speed'],
-        sphere: ['HP%', 'DEF%'],
-        rope: ['HP%', 'DEF%'],
-      },
-      speed: { min: 160 },
-      subStats: ['Speed', 'CRIT Rate', 'CRIT DMG'],
-    },
-  ]),
-  build('yao-guang', [
-    {
-      source: prydwen('yao-guang', '2026-06-15'),
-      lightCones: ['When She Decided to See', "Mushy Shroomy's Adventures"],
-      topSkills: ['skill', 'ultimate', 'talent'],
-      relicSets: ['Diviner of Distant Reach'],
-      ornamentSets: [
-        'Lushaka, the Sunken Seas',
-        'Sprightly Vonwacq',
-        "God's Moment of Joy",
-        'Broken Keel',
-      ],
-      mainStats: {
-        body: ['CRIT DMG', 'CRIT Rate'],
-        feet: ['Speed'],
-        sphere: ['HP%', 'DEF%'],
-        rope: ['Energy Regen'],
-      },
-      speed: { min: 160, text: '160 to 200' },
-      subStats: ['Speed', 'CRIT Rate', 'CRIT DMG'],
-    },
-    {
-      source: icyVeins('yao-guang', '2026-02-12'),
-      lightCones: [
-        'When She Decided to See',
-        "Mushy Shroomy's Adventures",
-        "Today's Good Luck",
-        'Sneering',
-      ],
-      topSkills: ['ultimate', 'elation', 'skill'],
-      relicSets: ['Diviner of Distant Reach'],
-      ornamentSets: ['Lushaka, the Sunken Seas'],
-      mainStats: {
-        body: ['CRIT Rate'],
-        feet: ['Speed'],
-        sphere: ['HP%', 'DEF%'],
-        rope: ['Energy Regen'],
-      },
-      speed: {
-        min: 160,
-        text: '160+, or 180+ with her signature light cone',
-      },
-      subStats: ['Speed', 'CRIT Rate', 'CRIT DMG'],
-    },
-  ]),
-  build('pearl', [
-    {
-      source: prydwen('pearl', '2026-11-26'),
-      lightCones: [
-        'Colors for Tomorrow',
-        'When She Decided to See',
-        'Until the Flowers Bloom Again',
-        "Mushy Shroomy's Adventures",
-      ],
-      topSkills: ['elation', 'ultimate', 'basic'],
-      relicSets: ['Dreamlit Actor'],
-      ornamentSets: [
-        'Broken Keel',
-        'Sprightly Vonwacq',
-        "God's Moment of Joy",
-        'City of Converging Stars',
-      ],
-      mainStats: {
-        body: ['Outgoing Healing', 'DEF%'],
-        feet: ['Speed'],
-        sphere: ['DEF%'],
-        rope: ['Energy Regen'],
-      },
-      speed: { min: 160, text: '160 to 180' },
-      subStats: ['Speed', 'DEF%'],
-    },
-    {
-      source: icyVeins('pearl', '2026-09-27'),
-      lightCones: [
-        'Colors for Tomorrow',
-        'Until the Flowers Bloom Again',
-        "Mushy Shroomy's Adventures",
-      ],
-      topSkills: ['ultimate', 'talent', 'elation'],
-      relicSets: ['Dreamlit Actor'],
-      // Lushaka is left out: it says it only suits a team with Sparxie.
-      ornamentSets: ['Sprightly Vonwacq', 'Broken Keel'],
-      mainStats: {
-        body: ['Outgoing Healing', 'DEF%'],
-        feet: ['Speed'],
-        sphere: ['DEF%'],
-        rope: ['Energy Regen'],
-      },
-      speed: { min: 160 },
-      subStats: ['Speed', 'DEF%', 'Effect RES'],
-    },
-  ]),
-
-  /* ---------- Himeko Nova team ---------- */
-  build('himeko-nova', [
-    {
-      source: prydwen('himeko-nova', '2026-07-24'),
-      lightCones: [
-        'A Star That Lights the Night',
-        'Into the Unreachable Veil',
-        'Night on the Milky Way',
-        'Today Is Another Peaceful Day',
-        'The Day The Cosmos Fell',
-        'The Seriousness of Breakfast',
-      ],
-      topSkills: ['talent', 'ultimate', 'skill'],
-      relicSets: ['As Navigator Isee Sees It'],
-      ornamentSets: [
-        'Fallen Star Anchorage',
-        'The Wondrous BananAmusement Park',
-        'Rutilant Arena',
-      ],
-      mainStats: {
-        body: ['CRIT Rate', 'CRIT DMG'],
-        feet: ['ATK%', 'Speed'],
-        sphere: ['ATK%', 'Fire DMG'],
-        rope: ['ATK%'],
-      },
-      speed: { text: 'no extra Speed is best' },
-      subStats: ['CRIT Rate', 'CRIT DMG', 'ATK%', 'Speed'],
-    },
-    {
-      source: icyVeins('himeko-nova', '2026-06-02'),
-      lightCones: [
-        'A Star That Lights the Night',
-        'Night on the Milky Way',
-        'Into the Unreachable Veil',
-        'Before Dawn',
-        'Today Is Another Peaceful Day',
-        "Geniuses' Repose",
-        'The Day The Cosmos Fell',
-        'The Seriousness of Breakfast',
-      ],
-      // It also ties "Assist Skill" for first, which is not one of the skills
-      // you level.
-      topSkills: ['talent', 'ultimate'],
-      relicSets: ['As Navigator Isee Sees It'],
-      // Sigonia is left out: only for Pure Fiction.
-      ornamentSets: [
-        'Fallen Star Anchorage',
-        'The Wondrous BananAmusement Park',
-        'Rutilant Arena',
-      ],
-      mainStats: {
-        body: ['CRIT Rate', 'CRIT DMG'],
-        feet: ['Speed', 'ATK%'],
-        sphere: ['Fire DMG', 'ATK%'],
-        rope: ['ATK%'],
-      },
-      speed: { min: 111 },
-      subStats: ['CRIT Rate', 'CRIT DMG', 'Speed', 'ATK%'],
-    },
-  ]),
-  build('sparkle', [
-    {
-      source: prydwen('sparkle'),
-      lightCones: [
-        'Shine Bright Like Her',
-        'Dance! Dance! Dance!',
-        'A Grounded Ascent',
-        'Earthly Escapade',
-        "But the Battle Isn't Over",
-      ],
-      topSkills: ['skill', 'ultimate', 'talent'],
-      relicSets: ["Sacerdos' Relived Ordeal"],
-      // Penacony is left out: only when the team shares her element.
-      ornamentSets: ['Lushaka, the Sunken Seas', 'Broken Keel'],
-      mainStats: {
-        body: ['CRIT DMG'],
-        feet: ['Speed'],
-        sphere: ['HP%', 'DEF%'],
-        rope: ['Energy Regen'],
-      },
-      speed: {
-        min: 167,
-        text: '167 to 200, depending on her relics and light cone',
-      },
-      subStats: ['Speed', 'CRIT DMG', 'HP%', 'DEF%', 'Effect RES'],
-    },
-    {
-      source: icyVeins('sparkle', '2025-07-19'),
-      lightCones: [
-        'A Grounded Ascent',
-        'Earthly Escapade',
-        'Dance! Dance! Dance!',
-        "But the Battle Isn't Over",
-        'Planetary Rendezvous',
-        'Past and Future',
-      ],
-      topSkills: ['skill', 'ultimate', 'talent'],
-      relicSets: ["Sacerdos' Relived Ordeal"],
-      ornamentSets: ['Lushaka, the Sunken Seas', 'Broken Keel'],
-      mainStats: {
-        body: ['CRIT DMG'],
-        feet: ['Speed'],
-        sphere: ['HP%', 'DEF%'],
-        rope: ['Energy Regen'],
-      },
-      speed: { min: 150 },
-      subStats: ['Speed', 'CRIT DMG'],
-    },
-  ]),
-  build('sunday', [
-    {
-      source: prydwen('sunday'),
-      lightCones: [
-        'A Grounded Ascent',
-        "But the Battle Isn't Over",
-        'Past and Future',
-        'Dance! Dance! Dance!',
-      ],
-      topSkills: ['skill', 'ultimate', 'talent'],
-      relicSets: ["Sacerdos' Relived Ordeal"],
-      // Penacony is left out: only when the team shares his element.
-      ornamentSets: [
-        'Lushaka, the Sunken Seas',
-        'Broken Keel',
-        'Fleet of the Ageless',
-      ],
-      mainStats: {
-        body: ['CRIT DMG'],
-        feet: ['Speed'],
-        sphere: ['HP%', 'DEF%'],
-        rope: ['Energy Regen'],
-      },
-      speed: { text: '1 less than your main damage dealer' },
-      subStats: ['Speed', 'CRIT DMG', 'Effect RES', 'DEF%', 'HP%'],
-    },
-    {
-      source: icyVeins('sunday', '2025-07-07'),
-      lightCones: [
-        'A Grounded Ascent',
-        "But the Battle Isn't Over",
-        'Dance! Dance! Dance!',
-        'Past and Future',
-      ],
-      topSkills: ['talent', 'ultimate', 'skill'],
-      relicSets: ["Sacerdos' Relived Ordeal"],
-      ornamentSets: ['Lushaka, the Sunken Seas', 'Broken Keel'],
-      mainStats: {
-        body: ['CRIT DMG'],
-        feet: ['Speed'],
-        sphere: ['HP%', 'DEF%'],
-        rope: ['Energy Regen'],
-      },
-      speed: { text: '1 less than your main damage dealer' },
-      subStats: ['Speed', 'CRIT DMG'],
-    },
-  ]),
-  build('dan-heng-permansor-terrae', [
-    {
-      source: prydwen('dan-heng-permansor-terrae'),
-      lightCones: [
-        'Though Worlds Apart',
-        'Journey, Forever Peaceful',
-        'Thus Burns the Dawn',
-        'Day One of My New Life',
-        'Trend of the Universal Market',
-      ],
-      topSkills: ['skill', 'ultimate', 'talent'],
-      relicSets: ['Self-Enshrouded Recluse'],
-      ornamentSets: [
-        'Lushaka, the Sunken Seas',
-        'City of Converging Stars',
-        'Penacony, Land of the Dreams',
-        'Broken Keel',
-        'Fleet of the Ageless',
-      ],
-      mainStats: {
-        body: ['ATK%'],
-        feet: ['Speed', 'ATK%'],
-        sphere: ['ATK%'],
-        rope: ['Energy Regen'],
-      },
-      speed: { min: 134 },
-      subStats: ['Speed', 'ATK%', 'Effect RES'],
-    },
-    {
-      source: icyVeins('dan-heng-permansor-terrae', '2025-10-01'),
-      lightCones: [
-        'Though Worlds Apart',
-        'Journey, Forever Peaceful',
-        'Day One of My New Life',
-        'Moment of Victory',
-        'We Are Wildfire',
-        'Texture of Memories',
-      ],
-      topSkills: ['talent', 'ultimate', 'skill'],
-      relicSets: ['Self-Enshrouded Recluse'],
-      ornamentSets: [
-        'Lushaka, the Sunken Seas',
-        'Penacony, Land of the Dreams',
-      ],
-      mainStats: {
-        body: ['ATK%'],
-        feet: ['Speed', 'ATK%'],
-        sphere: ['ATK%', 'Physical DMG'],
-        rope: ['ATK%', 'Energy Regen'],
-      },
-      speed: { min: 134 },
-      subStats: ['ATK%', 'Speed'],
-    },
-  ]),
+  'Forge of the Kalpagni Lantern',
+  'Talia: Kingdom of Banditry',
+  'Tengoku@Livestream',
+  'Izumo Gensei and Takama Divine Realm',
+  'Inert Salsotto',
+  'Space Sealing Station',
+  'Firmament Frontline: Glamoth',
+  'Duran, Dynasty of Running Wolves',
+  'Revelry by the Sea',
+  'Pan-Cosmic Commercial Enterprise',
+  'Cosmic Life Sciences Institute',
+  'Subspace ASC Center',
 ];
 
 export const BUILDS: Record<string, Build> = Object.fromEntries(
   LIST.map((b) => [b.id, b]),
 );
 
-/** The most used team in each fight, in Prydwen's default order: teams without
- *  extra copies of limited characters. */
-const moc = (team: Pick<Team, 'id' | 'name' | 'rating' | 'members'>): Team => ({
-  ...team,
-  mode: 'Memory of Chaos',
-  season: 'Echo of Darkness',
-  sample: 15026,
-  // allthings.how/honkai-star-rail-4-8-memory-of-chaos
-  reviewBy: '2027-01-25',
-  source: {
-    name: 'Prydwen player data',
-    url: `${PRYDWEN}memory-of-chaos`,
-    checkedOn: CHECKED,
-    updatedOn: '2026-12-30',
-  },
+const USAGE = (slug: string): Source => ({
+  name: 'HSR Build, from Prydwen player data',
+  url: `https://hsr-build.com/best-teams/${slug}`,
+  checkedOn: CHECKED,
+  updatedOn: '2026-12-17',
 });
 
+/** `endsOn` dates: gachafans.com schedules for 4.7 and 4.8. Anomaly Arbitration
+ *  changes with every version: icy-veins.com/honkai-star-rail/anomaly-arbitration. */
+export const MODES: Record<ModeKey, Mode> = {
+  moc: {
+    name: 'Memory of Chaos',
+    season: 'Echo of Darkness',
+    sample: 12390,
+    endsOn: '2027-01-25',
+    source: USAGE('memory-of-chaos'),
+  },
+  pf: {
+    name: 'Pure Fiction',
+    season: 'Fiction Made Truth',
+    sample: 15005,
+    endsOn: '2027-01-11',
+    source: USAGE('pure-fiction'),
+  },
+  as: {
+    name: 'Apocalyptic Shadow',
+    season: "Navigator's Netherveil",
+    sample: 16355,
+    endsOn: '2026-12-28',
+    source: USAGE('apocalyptic-shadow'),
+  },
+  aa: {
+    name: 'Anomaly Arbitration',
+    season: 'version 4.7',
+    sample: 13958,
+    endsOn: '2026-12-23',
+    source: USAGE('anomaly-arbitration'),
+  },
+};
+
+/** Every team on the source's four lists of 21. Counts only teams without extra
+ *  copies of limited characters, except Anomaly Arbitration, which does not say. */
 export const TEAMS: Team[] = [
-  moc({
-    id: 'castorice',
-    name: 'Castorice team',
-    rating: 'Most used in fight 2',
-    members: ['castorice', 'evernight', 'cyrene', 'hyacine'],
-  }),
-  moc({
+  {
     id: 'silver-wolf',
-    name: 'Silver Wolf LV.999 team',
-    rating: 'Most used in fight 3',
+    name: 'Silver Wolf LV.999 with Aha and Yao Guang',
     members: ['silver-wolf-lv-999', 'aha', 'yao-guang', 'pearl'],
-  }),
-  moc({
+    usage: { moc: 37.53, pf: 32.8, as: 29.68, aa: 29.5 },
+  },
+  {
+    id: 'castorice',
+    name: 'Castorice with Cyrene',
+    members: ['castorice', 'evernight', 'cyrene', 'hyacine'],
+    usage: { moc: 30.37, pf: 29.85, as: 43.52, aa: 23.62 },
+  },
+  {
+    id: 'evanescia',
+    name: 'Evanescia with Aha',
+    members: ['evanescia', 'aha', 'yao-guang', 'pearl'],
+    usage: { moc: 12.72, pf: 13.69, as: 11.82, aa: 10.55 },
+  },
+  {
+    id: 'silver-wolf-sparxie-aha',
+    name: 'Silver Wolf LV.999 with Sparxie and Aha',
+    members: ['silver-wolf-lv-999', 'sparxie', 'aha', 'pearl'],
+    usage: { moc: 11.84, pf: 11.23, as: 10.44, aa: 8.66 },
+  },
+  {
+    id: 'firefly-lingsha',
+    name: 'Firefly with Lingsha',
+    members: ['firefly', 'fugue', 'the-dahlia', 'lingsha'],
+    usage: { moc: 9.19, pf: 5.7, as: 6.59, aa: 4.76 },
+  },
+  {
+    id: 'archer',
+    name: 'Archer with Dan Heng',
+    members: ['archer', 'rin-tohsaka', 'sparkle', 'dan-heng-permansor-terrae'],
+    usage: { moc: 7.58, pf: 5.53, as: 4.2, aa: 8.93 },
+  },
+  {
     id: 'himeko-nova',
-    name: 'Himeko Nova team',
-    rating: 'Most used in fight 1',
+    name: 'Himeko Nova with Sparkle',
     members: ['himeko-nova', 'sparkle', 'sunday', 'dan-heng-permansor-terrae'],
-  }),
+    usage: { moc: 6.04, pf: 6.93, as: 7.71, aa: 7.36 },
+  },
+  {
+    id: 'silver-wolf-sparxie-yao-guang',
+    name: 'Silver Wolf LV.999 with Sparxie and Yao Guang',
+    members: ['silver-wolf-lv-999', 'sparxie', 'yao-guang', 'pearl'],
+    usage: { moc: 5.84, pf: 7.51, as: 10.56, aa: 10.49 },
+  },
+  {
+    id: 'acheron',
+    name: 'Acheron with Tribbie and Hyacine',
+    members: ['acheron', 'mortenax-blade', 'tribbie', 'hyacine'],
+    usage: { moc: 5.75, pf: 6.32, aa: 6.37 },
+  },
+  {
+    id: 'firefly-ruan-mei',
+    name: 'Firefly with Ruan Mei',
+    members: ['firefly', 'fugue', 'ruan-mei', 'the-dahlia'],
+    usage: { moc: 5.56, pf: 3.04, as: 3.88, aa: 2.81 },
+  },
+  {
+    id: 'castorice-robin',
+    name: 'Castorice with Robin Summeretto',
+    members: ['castorice', 'evernight', 'robin-summeretto', 'hyacine'],
+    usage: { moc: 4.97, pf: 6.06, as: 8.4, aa: 4.22 },
+  },
+  {
+    id: 'firefly-trailblazer',
+    name: 'Firefly with Trailblazer',
+    members: ['firefly', 'fugue', 'trailblazer-harmony', 'the-dahlia'],
+    usage: { moc: 4.12, pf: 2.8, as: 2.66 },
+  },
+  {
+    id: 'hysilens',
+    name: 'Hysilens with Dan Heng',
+    members: ['hysilens', 'black-swan', 'kafka', 'dan-heng-permansor-terrae'],
+    usage: { moc: 3.91, pf: 4.57, as: 2.63, aa: 5.54 },
+  },
+  {
+    id: 'hysilens-huohuo',
+    name: 'Hysilens with Huohuo',
+    members: ['hysilens', 'black-swan', 'kafka', 'huohuo'],
+    usage: { moc: 3.49, pf: 4.49, aa: 2.61 },
+  },
+  {
+    id: 'evernight',
+    name: 'Evernight with Cyrene',
+    members: ['evernight', 'cyrene', 'robin-summeretto', 'hyacine'],
+    usage: { moc: 3.29, pf: 2.44, as: 3.02, aa: 3.22 },
+  },
+  {
+    id: 'saber',
+    name: 'Saber with Gilgamesh',
+    members: ['saber', 'gilgamesh', 'robin-summeretto', 'huohuo'],
+    usage: { moc: 3.22, pf: 3.37, as: 2.37, aa: 2.91 },
+  },
+  {
+    id: 'castorice-tribbie',
+    name: 'Castorice with Tribbie',
+    members: ['castorice', 'evernight', 'tribbie', 'hyacine'],
+    usage: { moc: 2.9, pf: 2.95, as: 4.26 },
+  },
+  {
+    id: 'acheron-ashveil',
+    name: 'Acheron with Ashveil',
+    members: ['acheron', 'ashveil', 'mortenax-blade', 'hyacine'],
+    usage: { moc: 2.77, pf: 2.38, aa: 2.76 },
+  },
+  {
+    id: 'archer-huohuo',
+    name: 'Archer with Huohuo',
+    members: ['archer', 'rin-tohsaka', 'sparkle', 'huohuo'],
+    usage: { moc: 2.58, as: 4.43, aa: 4.03 },
+  },
+  {
+    id: 'acheron-huohuo',
+    name: 'Acheron with Tribbie and Huohuo',
+    members: ['acheron', 'mortenax-blade', 'tribbie', 'huohuo'],
+    usage: { moc: 2.58, pf: 3.66, aa: 3.11 },
+  },
+  {
+    id: 'himeko-nova-robin-sunday',
+    name: 'Himeko Nova with Robin Summeretto and Sunday',
+    members: [
+      'himeko-nova',
+      'robin-summeretto',
+      'sunday',
+      'dan-heng-permansor-terrae',
+    ],
+    usage: { moc: 2.44, as: 2.49, aa: 2.8 },
+  },
+  {
+    id: 'evanescia-huohuo',
+    name: 'Evanescia with Trailblazer and Huohuo',
+    members: ['evanescia', 'trailblazer-elation', 'yao-guang', 'huohuo'],
+    usage: { pf: 3.93, as: 3.22 },
+  },
+  {
+    id: 'himeko-nova-welt',
+    name: 'Himeko Nova with Robin Summeretto and Welt',
+    members: [
+      'himeko-nova',
+      'robin-summeretto',
+      'welt',
+      'dan-heng-permansor-terrae',
+    ],
+    usage: { pf: 2.36, as: 2.55, aa: 2.56 },
+  },
+  {
+    id: 'silver-wolf-trailblazer',
+    name: 'Silver Wolf LV.999 with Trailblazer',
+    members: [
+      'silver-wolf-lv-999',
+      'trailblazer-elation',
+      'yao-guang',
+      'pearl',
+    ],
+    usage: { as: 2.9, aa: 3.42 },
+  },
+  {
+    id: 'evanescia-trailblazer',
+    name: 'Evanescia with Trailblazer and Pearl',
+    members: ['evanescia', 'trailblazer-elation', 'yao-guang', 'pearl'],
+    usage: { as: 2.35 },
+  },
 ];

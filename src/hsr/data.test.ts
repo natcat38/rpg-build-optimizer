@@ -3,12 +3,21 @@ import {
   BUILDS,
   CHARACTERS,
   LIGHT_CONES,
+  MODES,
   ORNAMENT_SETS,
   RELIC_SETS,
   TEAMS,
 } from './data';
 import { agree } from './compare';
-import type { MainStats, Source, Stat } from './types';
+import type { MainStats, ModeKey, Source, Stat } from './types';
+
+/** Not for the character's Path, but a guide lists it for its stats. */
+const OFF_PATH = [
+  'Time Waits for No One',
+  'Post-Op Conversation',
+  'Flames Afar',
+  'Thus Burns the Dawn',
+];
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -22,10 +31,25 @@ function checkSource(s: Source) {
 /** What each piece can roll: prydwen.gg/star-rail/guides/relics. */
 const BASE: Stat[] = ['HP%', 'ATK%', 'DEF%'];
 const CAN_HAVE: Record<keyof MainStats, Stat[]> = {
-  body: [...BASE, 'CRIT Rate', 'CRIT DMG', 'Outgoing Healing'],
+  body: [
+    ...BASE,
+    'CRIT Rate',
+    'CRIT DMG',
+    'Outgoing Healing',
+    'Effect Hit Rate',
+  ],
   feet: [...BASE, 'Speed'],
-  sphere: [...BASE, 'Quantum DMG', 'Ice DMG', 'Fire DMG', 'Physical DMG'],
-  rope: [...BASE, 'Energy Regen'],
+  sphere: [
+    ...BASE,
+    'Quantum DMG',
+    'Ice DMG',
+    'Fire DMG',
+    'Physical DMG',
+    'Lightning DMG',
+    'Wind DMG',
+    'Imaginary DMG',
+  ],
+  rope: [...BASE, 'Energy Regen', 'Break Effect'],
 };
 
 describe.each(Object.entries(BUILDS))('build %s', (id, build) => {
@@ -42,7 +66,9 @@ describe.each(Object.entries(BUILDS))('build %s', (id, build) => {
     for (const g of build.guides) {
       expect(new Set(g.lightCones).size).toBe(g.lightCones.length);
       for (const c of g.lightCones)
-        expect([path, 'other'], c).toContain(LIGHT_CONES[c]?.path);
+        expect(LIGHT_CONES[c]?.path === path || OFF_PATH.includes(c), c).toBe(
+          true,
+        );
       for (const s of g.relicSets) expect(RELIC_SETS).toContain(s);
       for (const s of g.ornamentSets) expect(ORNAMENT_SETS).toContain(s);
       for (const slot of Object.keys(CAN_HAVE) as (keyof MainStats)[]) {
@@ -54,7 +80,6 @@ describe.each(Object.entries(BUILDS))('build %s', (id, build) => {
       if (path !== 'Remembrance')
         expect(g.topSkills.join()).not.toMatch(/memo/);
       if (path !== 'Elation') expect(g.topSkills).not.toContain('elation');
-      expect(g.speed.min ?? g.speed.under ?? g.speed.text).toBeDefined();
     }
   });
 
@@ -71,15 +96,27 @@ describe.each(Object.entries(BUILDS))('build %s', (id, build) => {
   });
 });
 
-describe.each(TEAMS)('team $id', (team) => {
-  it('is sourced and expires after it was checked', () => {
-    checkSource(team.source);
-    expect(team.sample).toBeGreaterThan(0);
-    expect(team.reviewBy > team.source.checkedOn).toBe(true);
-  });
+it.each(Object.entries(MODES))('mode %s is sourced', (key, mode) => {
+  checkSource(mode.source);
+  expect(mode.sample).toBeGreaterThan(0);
+  expect(mode.endsOn > mode.source.updatedOn).toBe(true);
+  // The source lists 21 teams for each mode.
+  expect(TEAMS.filter((t) => t.usage[key as ModeKey])).toHaveLength(21);
+});
 
-  it('has four different characters', () => {
-    const keys = team.members.map((id) => BUILDS[id].characterKey);
-    expect(new Set(keys).size).toBe(4);
-  });
+it('has no team twice, and no build without a team', () => {
+  const ids = (xs: string[]) => new Set(xs).size;
+  expect(ids(TEAMS.map((t) => t.id))).toBe(TEAMS.length);
+  expect(ids(TEAMS.map((t) => t.name))).toBe(TEAMS.length);
+  expect(ids(TEAMS.map((t) => [...t.members].sort().join()))).toBe(
+    TEAMS.length,
+  );
+  expect(new Set(TEAMS.flatMap((t) => t.members))).toEqual(
+    new Set(Object.keys(BUILDS)),
+  );
+});
+
+it.each(TEAMS)('team $id has four different characters', (team) => {
+  const keys = team.members.map((id) => BUILDS[id].characterKey);
+  expect(new Set(keys).size).toBe(4);
 });

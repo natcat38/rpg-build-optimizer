@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { safeStorage } from './safeStorage';
-import { BUILDS, CHARACTERS, LIGHT_CONES, TEAMS } from '../hsr/data';
+import { BUILDS, CHARACTERS, TEAMS } from '../hsr/data';
 import { LEVEL_TARGET, SKILL_CAP } from '../hsr/rank';
 import type { Answers, GearAnswers, SkillKey, Worn } from '../hsr/types';
 
@@ -36,16 +36,14 @@ const bool = (v: unknown) => (typeof v === 'boolean' ? v : undefined);
 function readAnswers(key: string, v: unknown): Answers {
   const a = object(v);
   const skills = object(a.skills);
-  const cone = (c: unknown, extra: string) => {
-    if (c === extra) return extra;
-    if (typeof c !== 'string' || !has(LIGHT_CONES, c)) return;
-    const { path } = LIGHT_CONES[c];
-    return path === 'other' || path === CHARACTERS[key].path ? c : undefined;
-  };
+  // A character's one build has the same id.
+  const cones = BUILDS[key].guides.flatMap((g) => g.lightCones);
+  const cone = (c: unknown, ...extra: string[]) =>
+    typeof c === 'string' && [...extra, ...cones].includes(c) ? c : undefined;
   return {
     level: whole(a.level, LEVEL_TARGET),
     lightCone: cone(a.lightCone, 'other'),
-    spareLightCone: cone(a.spareLightCone, 'none'),
+    spareLightCone: cone(a.spareLightCone, 'none', 'later'),
     bonus: bool(a.bonus),
     skills: Object.fromEntries(
       (Object.keys(SKILL_CAP) as SkillKey[]).flatMap((k) => {

@@ -1,7 +1,9 @@
 /** Every sentence the HSR tab says about a step. Plain words, no logic that
  *  changes the ranking. */
+import { isSilent } from './compare';
 import { CHARACTERS, LIGHT_CONES } from './data';
 import {
+  hasSpare,
   LEVEL_TARGET,
   nextRaise,
   speedOk,
@@ -58,16 +60,23 @@ export const petNote = (skills: SkillKey[]) =>
     ? ['Pet skills are called memosprite skills in the game.']
     : [];
 
-export const speedText = ({ min, under, text }: SpeedAdvice) =>
-  text ?? (under ? `under ${under}` : `${min} or more`);
+export const speedText = (s: SpeedAdvice) =>
+  isSilent(s)
+    ? 'no number given'
+    : (s.text ?? (s.under ? `under ${s.under}` : `${s.min} or more`));
 
 export const BATTLE_NOTE =
   'The guides count Speed during a fight. The character page can show less, so treat this as a rough check.';
 
 /** The Speed advice when there is no number to check. */
 export function speedAdvice(m: Member): string {
-  const [a, b] = m.build.guides.map((g) => speedText(g.speed));
-  return a === b ? `Aim for ${a}.` : `Guides differ: ${a}, or ${b}.`;
+  const says = m.build.guides.filter((g) => !isSilent(g.speed));
+  if (!says.length) return 'Neither guide gives a number.';
+  const [a, b = a] = says.map((g) => speedText(g.speed));
+  if (a !== b) return `Guides differ: ${a}, or ${b}.`;
+  return says.length === 2
+    ? `Both guides say: ${a}.`
+    : `${says[0].source.name} says: ${a}.`;
 }
 
 export const longDate = (iso: string) =>
@@ -105,7 +114,7 @@ export function describe(m: Member, step: Step): Words {
       return {
         action: `Raise ${name} from level ${answers.level} to ${LEVEL_TARGET}.`,
         hint: [`${LEVEL_TARGET} is the highest level.`],
-        why: "Level comes first because everything else builds on it. Prydwen's ratings assume level 80.",
+        why: 'Level comes first because everything else builds on it. Icy Veins lists it first too.',
       };
     case 'equip':
       return {
@@ -120,9 +129,13 @@ export function describe(m: Member, step: Step): Words {
         hint: [
           paid
             ? `This light cone comes from ${from}, which costs real money. Skipping it is fine.`
-            : `This light cone comes from ${from}. You pay with in-game currency, not real money.`,
+            : `This light cone comes from ${from}. It costs no real money.`,
         ],
-        why: `You own no light cone on either guide's list, and this is one you can get without luck. We can't say yet how much stronger it would make you.`,
+        why: `You own no light cone on either guide's list, and this is one you can get without luck. ${
+          paid
+            ? 'It comes last because it costs money.'
+            : "Icy Veins' levelling guide puts the light cone right after levels, before skills and relics."
+        } We can't say how much stronger it would make you.`,
       };
     }
     case 'bonus':
@@ -155,7 +168,15 @@ export function describe(m: Member, step: Step): Words {
           ...mainStatLines(m, step.part),
           ...noteFor(m, step.part),
         ],
-        why: `Both guides recommend it for ${name}. You need new pieces anyway, so get the right main stats at the same time. The main stat is the big number at the top of each piece.`,
+        why: `${
+          build.guides.every((g) =>
+            (relics ? agreed.relicSets : agreed.ornamentSets).every((s) =>
+              (relics ? g.relicSets : g.ornamentSets).includes(s),
+            ),
+          )
+            ? 'Both guides recommend this'
+            : "Each of these is on both guides' lists or is one guide's first choice. Any one of them is fine"
+        } for ${name}. You need new pieces anyway, so get the right main stats at the same time. The main stat is the big number at the top of each piece.`,
       };
     }
     case 'mains':
@@ -181,6 +202,7 @@ export function describe(m: Member, step: Step): Words {
         why: `${
           build.speedWhy ?? 'Speed decides how often a character gets a turn.'
         } ${build.guides
+          .filter((g) => !isSilent(g.speed))
           .map((g) => `${g.source.name} says ${speedText(g.speed)}.`)
           .join(' ')}`,
       };
@@ -215,14 +237,17 @@ export function boxOf(
       if (!a.lightCone || (a.lightCone === 'other' && !a.spareLightCone))
         return box('ask', 'Which light cone?');
       if (a.lightCone !== 'other') return box('done', a.lightCone);
-      if (a.spareLightCone !== 'none')
-        return box('change', `Swap to ${a.spareLightCone}`);
-      return m.forSale
-        ? box(
-            'change',
-            `Later: ${m.forSale}, from ${LIGHT_CONES[m.forSale].from}`,
-          )
-        : box('none', 'Keep yours. You own nothing on the lists.');
+      if (hasSpare(a)) return box('change', `Swap to ${a.spareLightCone}`);
+      if (!m.forSale)
+        return box('none', 'Keep yours. You own nothing on the lists.');
+      return box(
+        'change',
+        `${
+          a.spareLightCone === 'later' || LIGHT_CONES[m.forSale].paid
+            ? 'Later'
+            : 'Get'
+        }: ${m.forSale}, from ${LIGHT_CONES[m.forSale].from}`,
+      );
     case 'skills': {
       if (
         a.bonus === undefined ||

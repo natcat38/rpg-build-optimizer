@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { agree } from './compare';
-import { BUILDS, TEAMS } from './data';
+import { BUILDS, MODES, TEAMS } from './data';
 import {
   applyStep,
   firstStep,
@@ -14,7 +14,7 @@ import {
 import type { Answers, GearAnswers } from './types';
 import { boxOf, describe as words, type Status } from './words';
 
-const [TEAM] = TEAMS;
+const TEAM = TEAMS.find((t) => t.id === 'castorice')!;
 const DONE: Answers = {
   level: 80,
   lightCone: 'Sweat Now, Cry Less',
@@ -24,6 +24,7 @@ const DONE: Answers = {
 const RIGHT = { set: true, mainStats: true };
 const GOOD: GearAnswers = { relics: RIGHT, ornaments: RIGHT, speed: 94 };
 const NO_CONE = { lightCone: 'other', spareLightCone: 'none' };
+const LATER = { lightCone: 'other', spareLightCone: 'later' };
 
 const castorice = (a: Partial<Answers> = {}, g: GearAnswers = {}): Member =>
   lineup(TEAM, {
@@ -47,6 +48,18 @@ describe('first step for one character', () => {
       },
       {},
       'equip lightCone',
+    ],
+    [
+      'free light cone before skills',
+      { ...NO_CONE, bonus: false },
+      {},
+      'buy lightCone',
+    ],
+    [
+      'skills before a free light cone that can wait',
+      { ...LATER, bonus: false },
+      {},
+      'bonus skills',
     ],
     ['blank bonus', { bonus: undefined }, {}, 'ask skills'],
     [
@@ -82,8 +95,8 @@ describe('first step for one character', () => {
       'set ornaments',
     ],
     ['blank Speed', {}, { speed: undefined }, 'ask speed'],
-    ['95 is not under 95', NO_CONE, { speed: 95 }, 'speed speed'],
-    ['a light cone to buy comes last', NO_CONE, {}, 'buy lightCone'],
+    ['95 is not under 95', LATER, { speed: 95 }, 'speed speed'],
+    ['a free light cone that can wait comes last', LATER, {}, 'buy lightCone'],
     ['nothing left', {}, {}, 'small undefined'],
   ])('%s', (_, a, g, want) => {
     const step = firstStep(castorice(a, g));
@@ -92,6 +105,14 @@ describe('first step for one character', () => {
 
   it('offers the free light cone before the battle pass one', () => {
     expect(castorice().forSale).toBe('Victory In a Blink');
+  });
+
+  it('leaves a light cone that costs money until the end', () => {
+    const m = castorice({ ...NO_CONE, bonus: false });
+    m.forSale = 'Sweat Now, Cry Less';
+    expect(firstStep(m).kind).toBe('bonus');
+    m.answers.bonus = true;
+    expect(firstStep(m).kind).toBe('buy');
   });
 
   it('asks for Speed again after new gear', () => {
@@ -126,9 +147,22 @@ describe('what the two guides agree on', () => {
     expect(speed('hyacine')).toMatchObject({ min: 200, inBattle: true });
   });
 
-  it('has no Speed target unless both give a number', () => {
+  it('uses one number when the other guide is silent', () => {
+    expect(speed('kafka')).toMatchObject({ min: 154 });
+    expect(speed('firefly')).toMatchObject({ min: 154 });
+  });
+
+  it("accepts each guide's own first choice of set", () => {
+    // An older guide leaves out a set that did not exist yet.
+    expect(agree(BUILDS.archer).relicSets).toContain(
+      'As Navigator Isee Sees It',
+    );
+  });
+
+  it('has no Speed target when a guide advises against one', () => {
     expect(speed('himeko-nova')).toBeUndefined();
     expect(speed('sunday')).toBeUndefined();
+    expect(speed('gilgamesh')).toBeUndefined(); // both silent
   });
 
   it('accepts any main stat when one guide does', () => {
@@ -198,7 +232,7 @@ describe('next step for a team', () => {
   });
 });
 
-it('marks a team out of date from the day its season ends', () => {
-  expect(isOutOfDate(TEAM, new Date(2027, 0, 24))).toBe(false);
-  expect(isOutOfDate(TEAM, new Date(2027, 0, 25))).toBe(true);
+it('marks a list out of date from the day its season ends', () => {
+  expect(isOutOfDate(MODES.moc, new Date(2027, 0, 24))).toBe(false);
+  expect(isOutOfDate(MODES.moc, new Date(2027, 0, 25))).toBe(true);
 });

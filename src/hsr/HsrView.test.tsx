@@ -23,7 +23,9 @@ describe('HSR tab', () => {
 
   it('goes from a first visit to a finished character, and remembers it', async () => {
     const { unmount } = render(<HsrView />);
-    await click(/^Castorice team/);
+    await click('Pure Fiction');
+    await click(/^Castorice with Cyrene/);
+    expect(screen.getByRole('region', { name: 'Do This Next' })).toHaveFocus();
     await click('I Have Castorice');
     expect(screen.getByLabelText("Castorice's level")).toHaveFocus();
     await userEvent.keyboard('80');
@@ -68,6 +70,29 @@ describe('HSR tab', () => {
     expect(step().getByText('This team is in good shape.')).toBeVisible();
   });
 
+  it('lets a free light cone wait', async () => {
+    useHsrAccount.setState({
+      lastTeam: 'castorice',
+      characters: {
+        castorice: {
+          level: 80,
+          lightCone: 'other',
+          spareLightCone: 'none',
+          bonus: false,
+          skills: {},
+        },
+      },
+    });
+    render(<HsrView />);
+    expect(
+      step().getByText('Get Victory In a Blink for Castorice.'),
+    ).toBeVisible();
+    await click("I Can't Get It Yet");
+    expect(step().getByText(/bonus abilities\.$/)).toBeVisible();
+    await click('Undo');
+    expect(step().getByText(/^Get Victory/)).toBeVisible();
+  });
+
   it('undoes a step and a removed character', async () => {
     useHsrAccount.setState({
       lastTeam: 'himeko-nova',
@@ -101,7 +126,7 @@ describe('HSR tab', () => {
     render(<HsrView />);
     await click(/^Sunday\s*Speed/);
     expect(screen.getByText(/no number to check/)).toHaveTextContent(
-      'Aim for 1 less than your main damage dealer.',
+      'Both guides say: 1 less than your main damage dealer.',
     );
   });
 });

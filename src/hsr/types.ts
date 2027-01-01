@@ -1,7 +1,15 @@
 /** Shapes for the HSR tab. Each game is its own module (ADR-0029). */
 
 export type Path =
-  'Remembrance' | 'Elation' | 'Erudition' | 'Harmony' | 'Preservation';
+  | 'Remembrance'
+  | 'Elation'
+  | 'Erudition'
+  | 'Harmony'
+  | 'Preservation'
+  | 'Destruction'
+  | 'Hunt'
+  | 'Nihility'
+  | 'Abundance';
 
 export type SkillKey =
   | 'basic'
@@ -27,7 +35,12 @@ export type Stat =
   | 'Quantum DMG'
   | 'Ice DMG'
   | 'Fire DMG'
-  | 'Physical DMG';
+  | 'Physical DMG'
+  | 'Lightning DMG'
+  | 'Wind DMG'
+  | 'Imaginary DMG'
+  | 'Effect Hit Rate'
+  | 'Break Effect';
 
 export interface Source {
   name: string;
@@ -41,12 +54,12 @@ export interface Source {
 /** Any stat in a slot's list is right. Head and hands have no choice. */
 export interface MainStats {
   body: Stat[];
-  feet: Stat[];
+  feet: Stat[] | 'any';
   sphere: Stat[] | 'any';
   rope: Stat[] | 'any';
 }
 
-/** What one guide says about Speed. */
+/** What one guide says about Speed. Empty when it gives no advice we can use. */
 export interface SpeedAdvice {
   min?: number;
   /** A ceiling: Speed must stay below this. */
@@ -61,7 +74,7 @@ export interface GuideBuild {
   source: Source;
   /** Best first. */
   lightCones: string[];
-  /** The guide's top three, best first. Four when it ties the third place. */
+  /** The guide's top three, best first. More when it ties the third place. */
   topSkills: SkillKey[];
   /** Four-piece sets. Any of these is right. */
   relicSets: string[];
@@ -88,8 +101,7 @@ export interface Character {
 }
 
 export interface LightCone {
-  /** 'other' = not for this character's Path, so only its stats count. */
-  path: Path | 'other';
+  path: Path;
   /** Where it can be had without luck. */
   from?: string;
   /** It costs real money. */
@@ -99,17 +111,23 @@ export interface LightCone {
 export interface Team {
   id: string;
   name: string;
-  /** What the source says about it, in plain words. */
-  rating: string;
-  mode: string;
+  /** Build ids. Four, main damage dealer first. */
+  members: string[];
+  /** Percent of players who used it, for each mode whose list it is on. */
+  usage: Partial<Record<ModeKey, number>>;
+}
+
+export type ModeKey = 'moc' | 'pf' | 'as' | 'aa';
+
+/** An endgame mode, and the season its team list was counted in. */
+export interface Mode {
+  name: string;
   season: string;
   /** How many players the source counted. */
   sample: number;
-  /** YYYY-MM-DD, the season's end. From then on the team is out of date. */
-  reviewBy: string;
+  /** YYYY-MM-DD. From then on the list is out of date. */
+  endsOn: string;
   source: Source;
-  /** Build ids. Four, main damage dealer first. */
-  members: string[];
 }
 
 /** One character's saved answers. A missing field is a blank, never a zero. */
@@ -117,7 +135,8 @@ export interface Answers {
   level?: number;
   /** A light cone name, or 'other'. */
   lightCone?: string;
-  /** A light cone name, or 'none'. Only asked when `lightCone` is 'other'. */
+  /** A light cone name, 'none', or 'later': none, and the free one has to wait.
+   *  Only asked when `lightCone` is 'other'. */
   spareLightCone?: string;
   /** All three bonus abilities unlocked. */
   bonus?: boolean;

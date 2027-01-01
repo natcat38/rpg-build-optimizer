@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 import { SourceLink } from '../components/ui/SourceLink';
+import { LIGHT_CONES } from './data';
 import { LEVEL_TARGET, SKILL_CAP, type Member, type Part } from './rank';
 import type { Answers, GearAnswers, SkillKey, Worn } from './types';
 import {
@@ -236,7 +237,18 @@ export function AnswerEditor({
             <Choice
               label="Do you own one of these, not in use?"
               value={a.spareLightCone}
-              options={[['none', 'No, none of them'], ...cones]}
+              options={[
+                ['none', 'No, none of them'],
+                ...(member.forSale && !LIGHT_CONES[member.forSale].paid
+                  ? [
+                      ['later', "No, and I can't get one yet"] as [
+                        string,
+                        string,
+                      ],
+                    ]
+                  : []),
+                ...cones,
+              ]}
               onChange={(spareLightCone) => onAnswers({ ...a, spareLightCone })}
             />
           )}
