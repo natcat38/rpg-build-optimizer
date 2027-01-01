@@ -74,6 +74,41 @@ export const CHARACTERS: Record<string, Character> = {
   },
   roccia: { name: 'Roccia', element: 'Havoc', weaponType: 'gauntlets' },
   rebecca: { name: 'Rebecca', element: 'Electro', weaponType: 'pistols' },
+  augusta: { name: 'Augusta', element: 'Electro', weaponType: 'broadblade' },
+  cartethyia: { name: 'Cartethyia', element: 'Aero', weaponType: 'sword' },
+  'rover-aero': { name: 'Rover (Aero)', element: 'Aero', weaponType: 'sword' },
+  galbrena: { name: 'Galbrena', element: 'Fusion', weaponType: 'pistols' },
+  lucy: { name: 'Lucy', element: 'Spectro', weaponType: 'pistols' },
+  carlotta: { name: 'Carlotta', element: 'Glacio', weaponType: 'pistols' },
+  zhezhi: { name: 'Zhezhi', element: 'Glacio', weaponType: 'rectifier' },
+  jinhsi: { name: 'Jinhsi', element: 'Spectro', weaponType: 'broadblade' },
+  brant: { name: 'Brant', element: 'Fusion', weaponType: 'sword' },
+  changli: { name: 'Changli', element: 'Fusion', weaponType: 'sword' },
+  jiyan: { name: 'Jiyan', element: 'Aero', weaponType: 'broadblade' },
+  phoebe: { name: 'Phoebe', element: 'Spectro', weaponType: 'rectifier' },
+  'rover-spectro': {
+    name: 'Rover (Spectro)',
+    element: 'Spectro',
+    weaponType: 'sword',
+  },
+  zani: { name: 'Zani', element: 'Spectro', weaponType: 'gauntlets' },
+  camellya: { name: 'Camellya', element: 'Havoc', weaponType: 'sword' },
+  encore: { name: 'Encore', element: 'Fusion', weaponType: 'rectifier' },
+  yinlin: { name: 'Yinlin', element: 'Electro', weaponType: 'rectifier' },
+  lingyang: { name: 'Lingyang', element: 'Glacio', weaponType: 'gauntlets' },
+  'xiangli-yao': {
+    name: 'Xiangli Yao',
+    element: 'Electro',
+    weaponType: 'gauntlets',
+  },
+  calcharo: { name: 'Calcharo', element: 'Electro', weaponType: 'broadblade' },
+  chixia: { name: 'Chixia', element: 'Fusion', weaponType: 'pistols' },
+  'rover-havoc': {
+    name: 'Rover (Havoc)',
+    element: 'Havoc',
+    weaponType: 'sword',
+  },
+  danjin: { name: 'Danjin', element: 'Havoc', weaponType: 'sword' },
 };
 
 export const WEAPONS: Record<string, Weapon> = {
@@ -156,6 +191,15 @@ export const WEAPONS: Record<string, Weapon> = {
   'Lustrous Razor': { type: 'broadblade' },
   Autumntrace: { type: 'broadblade', battlePass: true },
   'Meditations on Mercy': { type: 'broadblade' },
+  "Defier's Thorn": { type: 'sword' },
+  'Guardian Sword': { type: 'sword' },
+  'Unflickering Valor': { type: 'sword' },
+  'Laser Shearer': { type: 'sword' },
+  'Lunar Cutter': { type: 'sword' },
+  "Ocean's Gift": { type: 'rectifier' },
+  'Undying Flame': { type: 'pistols' },
+  Thunderbolt: { type: 'pistols' },
+  Novaburst: { type: 'pistols' },
 };
 
 export const SETS = [
@@ -182,6 +226,19 @@ export const SETS = [
   'Empyrean Anthem',
   'Flaming Clawprint',
   'Midnight Veil',
+  'Frosty Resolve',
+  'Windward Pilgrimage',
+  "Flamewing's Shadow",
+  'Shadow of Shattered Dreams',
+  'Molten Rift',
+  'Tidebreaking Courage',
+  'Celestial Light',
+  'Eternal Radiance',
+  'Havoc Eclipse',
+  'Endless Resonance',
+  'Freezing Frost',
+  'Void Thunder',
+  'Thread of Severed Fate',
 ];
 
 /** Loose limits for a typed stat: they catch typos, not unusual builds. */
@@ -422,9 +479,11 @@ const slots = (...ids: string[][]): Team['slots'] =>
   );
 
 /**
- * Every team in Prydwen's top two groups (T0 and T0.5), for either mode. Left
- * out: Phrolova beside Yangyang: Xuanling, and Sigrika beside Phrolova. Nobody
- * has checked which build they need there.
+ * Every team on Prydwen's team tier list, best group first. Left out, because
+ * the guide does not say which build they need there: Phrolova beside Yangyang:
+ * Xuanling, Sigrika beside Phrolova, Lucilla, Qiuyuan and Denia beside Galbrena,
+ * Denia beside Brant, and Anna beside Camellya. Phoebe's Whimpering Wastes group
+ * is for other teammates.
  */
 export const TEAMS: Team[] = [
   {
@@ -475,6 +534,7 @@ export const TEAMS: Team[] = [
     id: 'yangyang-xuanling',
     name: 'Yangyang: Xuanling team',
     tower: 'T0',
+    wastes: 'T1.5',
     slots: slots(
       ['yangyang-xuanling'],
       ['chisa-second-slot', 'rebecca', 'lynae'],
@@ -486,6 +546,7 @@ export const TEAMS: Team[] = [
     id: 'jingran',
     name: 'Jingran team',
     tower: 'T0',
+    wastes: 'T1',
     slots: slots(
       ['jingran'],
       ['iuno-hybrid', 'mortefi'],
@@ -496,6 +557,7 @@ export const TEAMS: Team[] = [
   {
     id: 'phrolova',
     name: 'Phrolova Echo team',
+    tower: 'T1',
     wastes: 'T0',
     slots: slots(
       ['phrolova'],
@@ -532,6 +594,7 @@ export const TEAMS: Team[] = [
     id: 'aemeath-rupture',
     name: 'Aemeath Tune Rupture team',
     tower: 'T0.5',
+    wastes: 'T3',
     slots: slots(['aemeath'], ['anna-rupture', 'lynae'], ['mornye', 'lupa']),
     ...LISTED,
   },
@@ -539,6 +602,7 @@ export const TEAMS: Team[] = [
     id: 'luuk-herssen',
     name: 'Luuk Herssen team',
     tower: 'T0.5',
+    wastes: 'T2',
     slots: slots(
       ['luuk-herssen'],
       ['denia-strain', 'lynae', 'sanhua'],
@@ -550,9 +614,242 @@ export const TEAMS: Team[] = [
     id: 'suoming',
     name: 'Suoming team',
     tower: 'T0.5',
+    wastes: 'T3',
     slots: slots(
       ['suoming-dps'],
       ['anna-concord', 'lynae', 'sanhua'],
+      ['mornye', 'the-shorekeeper', 'verina'],
+    ),
+    ...LISTED,
+  },
+  /* ---------- Below the top two groups, added 2027-01-02 ---------- */
+  {
+    id: 'aemeath-fusion',
+    name: 'Aemeath Mono Fusion team',
+    tower: 'T1',
+    wastes: 'T3',
+    slots: slots(['aemeath'], ['lupa'], ['mornye', 'brant', 'changli']),
+    ...LISTED,
+  },
+  {
+    id: 'augusta',
+    name: 'Augusta team',
+    tower: 'T1',
+    wastes: 'T1.5',
+    slots: slots(
+      ['augusta'],
+      ['iuno-hybrid', 'lynae', 'mortefi'],
+      ['the-shorekeeper', 'verina'],
+    ),
+    ...LISTED,
+  },
+  {
+    id: 'cartethyia',
+    name: 'Cartethyia team',
+    tower: 'T1',
+    wastes: 'T2',
+    slots: slots(
+      ['cartethyia'],
+      ['ciaccona'],
+      ['chisa-cartethyia', 'rover-aero'],
+    ),
+    ...LISTED,
+  },
+  {
+    id: 'galbrena',
+    name: 'Galbrena team',
+    tower: 'T1',
+    wastes: 'T1.5',
+    slots: slots(
+      ['galbrena'],
+      ['lupa', 'lynae'],
+      ['mornye', 'the-shorekeeper', 'lily'],
+    ),
+    ...LISTED,
+  },
+  {
+    id: 'iuno',
+    name: 'Iuno team',
+    tower: 'T1',
+    wastes: 'T4',
+    slots: slots(
+      ['iuno-dps'],
+      ['lynae'],
+      ['mornye', 'ciaccona', 'the-shorekeeper'],
+    ),
+    ...LISTED,
+  },
+  {
+    id: 'lucy',
+    name: 'Lucy team',
+    tower: 'T1',
+    wastes: 'T3',
+    slots: slots(
+      ['lucy'],
+      ['rebecca'],
+      ['mornye', 'the-shorekeeper', 'verina'],
+    ),
+    ...LISTED,
+  },
+  {
+    id: 'carlotta',
+    name: 'Carlotta team',
+    tower: 'T1.5',
+    wastes: 'T4',
+    slots: slots(
+      ['carlotta'],
+      ['lynae', 'zhezhi'],
+      ['mornye', 'the-shorekeeper', 'verina'],
+    ),
+    ...LISTED,
+  },
+  {
+    id: 'jinhsi-unison',
+    name: 'Jinhsi Unison team',
+    tower: 'T1.5',
+    wastes: 'T1',
+    slots: slots(
+      ['jinhsi'],
+      ['hsin-unison'],
+      ['the-shorekeeper', 'lily', 'verina'],
+    ),
+    ...LISTED,
+  },
+  {
+    id: 'fusion-trio',
+    name: 'Galbrena Fusion trio',
+    tower: 'T1.5',
+    wastes: 'T3',
+    slots: slots(['galbrena', 'changli'], ['brant'], ['lupa']),
+    ...LISTED,
+  },
+  {
+    id: 'brant',
+    name: 'Brant team',
+    tower: 'T2',
+    wastes: 'T4',
+    slots: slots(['brant'], ['lupa'], ['mornye']),
+    ...LISTED,
+  },
+  {
+    id: 'jiyan-iuno',
+    name: 'Jiyan Mono Aero team',
+    tower: 'T2',
+    wastes: 'T4',
+    slots: slots(['jiyan'], ['iuno-hybrid'], ['ciaccona']),
+    ...LISTED,
+  },
+  {
+    id: 'phoebe',
+    name: 'Phoebe team',
+    tower: 'T2',
+    slots: slots(
+      ['phoebe-dps'],
+      ['lynae', 'chisa-second-slot', 'mortefi'],
+      ['rover-spectro'],
+    ),
+    ...LISTED,
+  },
+  {
+    id: 'zani',
+    name: 'Zani team',
+    tower: 'T2',
+    wastes: 'T3',
+    slots: slots(
+      ['zani'],
+      ['phoebe-support'],
+      ['rover-spectro', 'the-shorekeeper'],
+    ),
+    ...LISTED,
+  },
+  {
+    id: 'camellya',
+    name: 'Camellya team',
+    tower: 'T3',
+    wastes: 'T4',
+    slots: slots(
+      ['camellya'],
+      ['lynae', 'roccia-camellya', 'sanhua'],
+      ['mornye', 'the-shorekeeper', 'verina'],
+    ),
+    ...LISTED,
+  },
+  {
+    id: 'encore',
+    name: 'Encore team',
+    tower: 'T3',
+    wastes: 'T4',
+    slots: slots(['encore'], ['lupa'], ['mornye', 'the-shorekeeper', 'brant']),
+    ...LISTED,
+  },
+  {
+    id: 'jinhsi',
+    name: 'Jinhsi team',
+    tower: 'T3',
+    wastes: 'T4',
+    slots: slots(
+      ['jinhsi'],
+      ['zhezhi', 'yinlin'],
+      ['the-shorekeeper', 'verina'],
+    ),
+    ...LISTED,
+  },
+  {
+    id: 'jiyan-ciaccona',
+    name: 'Jiyan and Ciaccona team',
+    tower: 'T3',
+    wastes: 'T4',
+    slots: slots(['jiyan'], ['ciaccona'], ['the-shorekeeper', 'verina']),
+    ...LISTED,
+  },
+  {
+    id: 'lingyang',
+    name: 'Lingyang team',
+    tower: 'T3',
+    wastes: 'T4',
+    slots: slots(
+      ['lingyang'],
+      ['lynae', 'zhezhi'],
+      ['mornye', 'the-shorekeeper', 'verina'],
+    ),
+    ...LISTED,
+  },
+  {
+    id: 'xiangli-yao',
+    name: 'Xiangli Yao team',
+    tower: 'T3',
+    wastes: 'T4',
+    slots: slots(
+      ['xiangli-yao'],
+      ['lynae', 'yinlin'],
+      ['mornye', 'the-shorekeeper', 'verina'],
+    ),
+    ...LISTED,
+  },
+  {
+    id: 'calcharo',
+    name: 'Calcharo team',
+    tower: 'T4',
+    wastes: 'T4',
+    slots: slots(['calcharo'], ['xiangli-yao'], ['the-shorekeeper', 'verina']),
+    ...LISTED,
+  },
+  {
+    id: 'chixia',
+    name: 'Chixia team',
+    tower: 'T4',
+    wastes: 'T4',
+    slots: slots(['chixia'], ['brant', 'mornye'], ['lupa']),
+    ...LISTED,
+  },
+  {
+    id: 'rover-havoc',
+    name: 'Rover (Havoc) team',
+    tower: 'T4',
+    wastes: 'T4',
+    slots: slots(
+      ['rover-havoc'],
+      ['lynae', 'roccia-camellya', 'danjin'],
       ['mornye', 'the-shorekeeper', 'verina'],
     ),
     ...LISTED,

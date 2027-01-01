@@ -24,7 +24,9 @@ v1.0.0 completed one full cycle (see `CHANGELOG.md`). The boxes below are for th
   - [x] The last HSR characters with two guides: Bronya, Lynx, Bailu, Gepard, March 7th (Preservation), Trailblazer (Preservation), Arlan, Trailblazer (Destruction), Clara, Dan Heng, Yanqing, Hook, Guinaifen, Luka, Sampo, Misha, Qingque, Sushang, Xueyi
   - [ ] HSR Jingliu, Blade, Yunli, Serval and Himeko: Icy Veins has no build guide for them, so no second guide yet
   - [x] WuWa second choices: Mortefi, Lupa, Sanhua, Buling, Verina, Lily, Cantarella, Roccia, Rebecca
-  - [ ] The other WuWa characters. Read one page at a time in Chrome, build facts only, with credit (owner's decision, 2027-01-02)
+  - [x] WuWa, the rest of Prydwen's team tier list: Augusta, Cartethyia, Rover (Aero), Galbrena, Lucy, Carlotta, Zhezhi, Jinhsi, Brant, Changli, Jiyan, Phoebe, Rover (Spectro), Zani, Camellya, Encore, Yinlin, Lingyang, Xiangli Yao, Calcharo, Chixia, Rover (Havoc), Danjin. Read one page at a time in Chrome, build facts only, with credit (owner's decision, 2027-01-02)
+  - [ ] WuWa mode plans for the 22 teams below the top two groups: Game8's list does not say what they should equip
+  - [ ] WuWa characters who are in no team on that list: no team, so no build yet
   - [ ] Genshin: Imaginarium Theater and Stygian Onslaught plans, and new characters, after the owner's fresh export (separate session)
         Exit: all slices to the cut line done, CI green. Skills: tdd, ponytail.
 - [ ] 4 · Verify — the real thing works end to end

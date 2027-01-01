@@ -216,6 +216,22 @@ describe('what the next upgrade is worth', () => {
     expect(advise(members[1], members)).toMatchObject({ rate: 60, dmg: 220 });
   });
 
+  it('does not swap one 4-cost for what the other should already have', () => {
+    const [cartethyia] = other('cartethyia', {
+      characters: {
+        cartethyia: {
+          skills: {},
+          critRate: 20,
+          critDmg: 250,
+          energyRegen: 110,
+        },
+      },
+      gear: { cartethyia: { cost4: 'CRIT DMG' } },
+    });
+    const a = advise(cartethyia, [cartethyia]);
+    expect(a).toMatchObject({ kind: 'damage', main4: undefined });
+  });
+
   it('suggests only main stats the guide lists', () => {
     const [jingran] = other('jingran', {
       characters: {

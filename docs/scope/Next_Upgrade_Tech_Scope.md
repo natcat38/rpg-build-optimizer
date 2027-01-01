@@ -302,7 +302,8 @@ Leave out: the sample account and the `placeholder target` labels. A first visit
 - A slot with more than one option has a `Use [name]` button. The pick is saved per team. The default is the first owned option.
 - Once a team is picked, the others fold under `Change Team`.
 - [x] Batch 3 (2027-01-02): the second choices Mortefi, Lupa, Sanhua, Buling, Verina, Lily, Cantarella, Roccia and Rebecca, and Lucilla beside Sigrika. 31 characters now.
-- Left out: Phrolova beside Yangyang: Xuanling, and Sigrika beside Phrolova. Nobody has checked yet which build they need there.
+- [x] Batch 4 (2027-01-02): the 22 teams below the top two groups, and 23 characters. 34 teams and 54 characters now. Mode plans do not use these teams.
+- Left out, because nobody has checked which build they need there: Phrolova beside Yangyang: Xuanling, Sigrika beside Phrolova, Lucilla, Qiuyuan and Denia beside Galbrena, Denia beside Brant, and Anna beside Camellya.
 - A build can carry `setNote`, when a character's usual set is wrong for this team. Denia and Chisa have one.
 
 ## Slice 7: Expiry and characters with two builds (done 2027-01-01)

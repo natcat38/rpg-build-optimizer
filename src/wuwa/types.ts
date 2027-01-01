@@ -98,12 +98,12 @@ export interface Weapon {
   battlePass?: true;
 }
 
-export type Tier = 'T0' | 'T0.5';
+export type Tier = 'T0' | 'T0.5' | 'T1' | 'T1.5' | 'T2' | 'T3' | 'T4';
 
 export interface Team {
   id: string;
   name: string;
-  /** Its group for each mode, when that is one of the top two. */
+  /** Its group for each mode, when it is on that list. */
   tower?: Tier;
   wastes?: Tier;
   gameVersion: string;

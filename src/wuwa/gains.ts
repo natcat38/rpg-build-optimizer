@@ -172,9 +172,12 @@ export function advise(m: Member, team: Member[]): Advice | undefined {
     rate,
     dmg,
     subs,
-    // A main stat the guide doesn't list is not a suggestion.
+    // A main stat the guide doesn't list is not a suggestion. Neither is one
+    // only the first of two 4-costs should have: the other may have it already.
     main4:
-      main4 && m.agreed.mainStats.cost4.includes(main4.stat)
+      main4 &&
+      m.agreed.mainStats.cost4.includes(main4.stat) &&
+      (m.agreed.mainStats.second4?.includes(main4.stat) ?? true)
         ? main4
         : undefined,
     first: numbers.first,

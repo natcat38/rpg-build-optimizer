@@ -213,6 +213,31 @@ Energy Regen 3-cost, one may be Spectro DMG. Verina's 4-cost is CRIT Rate or ATK
 - **Battle pass weapons:** Solar Flame is one, says Rebecca's page. Celestial Spiral is not: it comes [from banners](https://game8.co/games/Wuthering-Waves/archives/474517). Our file had both the wrong way round.
 - **Left out:** Phrolova beside Yangyang: Xuanling, and Sigrika beside Phrolova. Nobody has checked yet which build they need there.
 
+## Batch 4: teams below the top two groups, Prydwen only
+
+Read on 2027-01-02, one page at a time in Chrome. The numbers were typed from the page text. No script compared them afterwards, unlike batch 3.
+
+- **Teams:** the 22 teams from T1 to T4 on the [team tier list](https://www.prydwen.gg/wuthering-waves/team-tier-list), with their groups for both modes. The top 12 teams got the group they were missing.
+- **Characters:** Augusta, Cartethyia, Rover (Aero), Galbrena, Lucy, Carlotta, Zhezhi, Jinhsi, Brant, Changli, Jiyan, Phoebe, Rover (Spectro), Zani, Camellya, Encore, Yinlin, Lingyang, Xiangli Yao, Calcharo, Chixia, Rover (Havoc), Danjin.
+- **New roles:** Iuno as main damage (first column), Chisa beside Cartethyia, Phoebe as main damage and as Zani's support, and Roccia at the 130% Energy Regen given beside Camellya.
+
+Choices we made:
+
+| Character                                                         | The page says                                                               | In the app                                                |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Encore, Lingyang, Rover (Aero, Spectro, Havoc), Yinlin and others | Weapon scores above 100, measured against a weapon that is not the best     | Scaled so the best is 100                                 |
+| Zani, Phoebe (support)                                            | The weapon order is not the score order                                     | The page's order, with its scores                         |
+| Rover (Aero)                                                      | One weapon only, Bloodpact's Pledge                                         | No scores                                                 |
+| Brant                                                             | Tidebreaking Courage is best with 250% Energy Regen, Molten Rift below that | Both count, with a note                                   |
+| Lingyang                                                          | Three sets within 2.2%                                                      | All three count                                           |
+| Camellya, Xiangli Yao, Calcharo, Jiyan, Encore                    | A second set, 3% to 8% behind                                               | Left out                                                  |
+| Cartethyia                                                        | One 4-cost with CRIT Rate and one with CRIT DMG                             | No advice to swap either                                  |
+| Encore, Rover (Havoc)                                             | Separate skill orders for Hyper Carry and Quick Swap                        | Hyper Carry, which is how the tier list names their teams |
+| Phoebe (main damage)                                              | About 111% Energy Regen in the team with Lynae                              | Target 111%                                               |
+| Phoebe team                                                       | Other teammates in Whimpering Wastes                                        | No Whimpering Wastes group shown                          |
+
+Crit counted: Crown of Valor, Windward Pilgrimage, Eternal Radiance, Shadow of Shattered Dreams, from the set text, and Jiyan's 12% CRIT DMG. Flamewing's Shadow gives 20% CRIT Rate to Heavy Attack and Echo Skill damage only, which is nearly all Galbrena deals. Yinlin's 15% CRIT Rate lasts 5 seconds and is not counted.
+
 ## Compared with a simulation
 
 On 2027-01-01 our estimates were compared with [Phrololab](https://phrololab.com), which plays each
