@@ -27,8 +27,9 @@ HSR Build and Prydwen are one. Eneba's list for Trailblazer (Harmony) is almost 
 Prydwen's, so count that pair as little more than one opinion.
 
 Terms, checked the same day: Icy Veins has nothing against automated reading. HSR Build allows
-quoting with credit. No terms page was found on Prydwen, and it refused further pages after about 15
-in one sitting, so we stopped there. Stop when refused.
+quoting with credit. Prydwen refused further pages after about 15 in one sitting, so we stopped
+there. Stop when refused. Its [terms page](https://www.prydwen.gg/terms), which we only found on
+2027-01-02, bars extracting data in bulk.
 
 ## Stat targets and light cone scores
 

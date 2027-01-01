@@ -13,6 +13,7 @@ Changes on `main` since the `v1.0.0` tag (#71–#119).
 - "What's Missing" for endgame teams. The Genshin plan now builds every member: one who can't meet the guide gets the closest build, and the list names the Energy Recharge, main stat, set or weapon that falls short. It uses the guide's first-pick weapon when you own one nobody wears, which needs a fresh GOOD import. In WuWa and HSR a listed weapon that isn't the best shows "Works, not the best" instead of "Done", and WuWa mode plans list what each character lacks ([ADR-0019](docs/adr/0019-plan-output.md)).
 - Wuthering Waves tab: pick a team, answer a short form, and get the one thing to do next, with the reason and links to the guides. It covers the 12 teams in Prydwen's top two groups for Tower of Adversity and Whimpering Wastes, and opens first. Where a slot has more than one option, you can swap. Once a team passes every check, your crit stats show which substat, main stat or weapon helps most. ([ADR-0029](docs/adr/0029-each-game-is-its-own-module.md)).
 - Wuthering Waves mode plans: pick Whimpering Wastes or Endstate Matrix and get a team for each fight from the characters you own, what to equip, what the rewards need, and who still needs building.
+- Wuthering Waves: nine more teammates, so a slot has more people who can fill it: Mortefi, Lupa, Sanhua, Buling, Verina, Lily, Cantarella, Roccia and Rebecca. Lucilla can now join Sigrika.
 - Honkai: Star Rail tab: the same idea for the 25 most used teams in Memory of Chaos, Pure Fiction, Apocalyptic Shadow and Anomaly Arbitration, with light cones, relics, ornaments and Speed from two guides for each character. It also says which relic stats to look for with the light cone you have, and which light cones would do better.
 - Honkai: Star Rail: Ellen and Astra Yao, with three teams. Mode plans send Ellen where the guide does.
 - Honkai: Star Rail: 13 more characters the mode guides name, with 13 teams: Imbibitor Lunae, Phainon, Mydei, Cerydra, Luocha, Aventurine Waveflair, Trailblazer (Remembrance), Asta, Jiaoqiu, Gallagher, Natasha, Yukong and Hanya.
@@ -22,6 +23,7 @@ Changes on `main` since the `v1.0.0` tag (#71–#119).
 
 ### Fixed
 
+- WuWa no longer tells you to buy Celestial Spiral from the battle pass, which doesn't sell it. Solar Flame, which it does sell, is now suggested.
 - HSR relic advice no longer shows damage percentages or suggests a crit body piece from them. Compared with a team simulation, the estimate failed for all ten builds tried and often named the wrong small stat, because teammates raise crit during a fight. Advice now follows the guide's stat targets in order.
 - WuWa estimates are compared with a team simulation on every test run, and show a percentage only where the two agree. Crit bonuses for Luuk Herssen and Lynae that came from one unreliable site are gone; Luuk's best substat was wrong because of it.
 - A set's elemental DMG bonus no longer counts for a character of another element, so Crimson Witch stops boosting Hydro characters ([ADR-0028](docs/adr/0028-element-aware-set-bonuses.md)).

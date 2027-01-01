@@ -174,6 +174,38 @@ describe('what the next upgrade is worth', () => {
     expect(sigrika()).toMatchObject({ dmg: 200, buffUnknown: true });
   });
 
+  it("counts Lily's Echo Skill crit for Sigrika only, up to its cap", () => {
+    const stats = { skills: {}, critRate: 50, critDmg: 200 };
+    const main = (team: string, key: string, energyRegen?: number) => {
+      const members = other(team, {
+        characters: {
+          [key]: { ...stats, energyRegen: 120 },
+          lily: { skills: {}, energyRegen },
+        },
+        gear: {},
+      });
+      return advise(members[0], members);
+    };
+    expect(main('sigrika', 'sigrika', 180)).toMatchObject({
+      rate: 50,
+      dmg: 200,
+    });
+    expect(main('sigrika', 'sigrika', 225)).toMatchObject({
+      rate: 55,
+      dmg: 210,
+    });
+    expect(main('sigrika', 'sigrika', 300)).toMatchObject({
+      rate: 60,
+      dmg: 220,
+    });
+    expect(main('sigrika', 'sigrika')).toMatchObject({ buffUnknown: true });
+    expect(main('hsin-unison', 'hsin')).toMatchObject({
+      rate: 50,
+      dmg: 200,
+      buffUnknown: false,
+    });
+  });
+
   it("counts Qiuyuan's own team buff once for Qiuyuan", () => {
     const members = other('sigrika', {
       characters: {

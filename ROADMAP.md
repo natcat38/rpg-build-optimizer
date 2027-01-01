@@ -19,8 +19,9 @@ v1.0.0 completed one full cycle (see `CHANGELOG.md`). The boxes below are for th
   - [x] HSR Ellen and Astra Yao
   - [x] HSR characters the mode guides name: Imbibitor Lunae, Phainon, Mydei, Cerydra, Luocha, Aventurine Waveflair, Trailblazer (Remembrance), Asta, Jiaoqiu, Gallagher, Natasha, Yukong, Hanya
   - [ ] HSR Tingyun and Pela: no second guide we may use yet (Icy Veins has none)
-  - [ ] The other 44 HSR characters
-  - [ ] WuWa second choices: Mortefi, Lupa, Sanhua, Buling, Verina, Lily, Cantarella, Roccia, Rebecca. Then everyone else
+  - [ ] The other 44 HSR characters. Read one page at a time in Chrome, build facts only, with credit (owner's decision, 2027-01-02)
+  - [x] WuWa second choices: Mortefi, Lupa, Sanhua, Buling, Verina, Lily, Cantarella, Roccia, Rebecca
+  - [ ] The other WuWa characters. Read one page at a time in Chrome, build facts only, with credit (owner's decision, 2027-01-02)
   - [ ] Genshin: Imaginarium Theater and Stygian Onslaught plans, and new characters, after the owner's fresh export (separate session)
         Exit: all slices to the cut line done, CI green. Skills: tdd, ponytail.
 - [ ] 4 · Verify — the real thing works end to end

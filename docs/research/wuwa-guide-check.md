@@ -185,6 +185,34 @@ Different main stats: Jingran wears two 4-cost (CRIT DMG or HP%) and three 1-cos
 | Suoming as main damage: 100% CRIT DMG, Seal Master. Unison ends it early, so not counted there                             | [Kit text](https://www.wuwabuild.com/resonators/suoming/kit)                   |
 | Qiuyuan, for the team: 2% CRIT DMG per 1% CRIT Rate over 50, up to 30%                                                     | [Kit text](https://www.wuwabuild.com/resonators/qiuyuan/kit), Sundering Strike |
 
+## Batch 3: second choices, Prydwen only
+
+Read on 2027-01-02. A script compared every weapon, its place in the list and its score with the
+page text. Sets, skills, main stats and Energy Regen were compared by eye.
+
+| Build                                                                                              | Weapons                     | Echo set                               | Top three skills                                     | Energy Regen                                                        |
+| -------------------------------------------------------------------------------------------------- | --------------------------- | -------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------- |
+| [Mortefi](https://www.prydwen.gg/wuthering-waves/characters/mortefi)                               | 10, Static Mist best        | Moonlit Clouds or Empyrean Anthem      | Resonance Liberation, Forte Circuit, Basic Attack    | Top of the range: 130%                                              |
+| [Lupa](https://www.prydwen.gg/wuthering-waves/characters/lupa)                                     | 12, Wildfire Mark best      | Flaming Clawprint                      | Resonance Liberation, Intro, Forte Circuit           | Top of the range: 130%                                              |
+| [Sanhua](https://www.prydwen.gg/wuthering-waves/characters/sanhua)                                 | 11, Emerald Sentence best   | Moonlit Clouds                         | Forte Circuit, Resonance Liberation, Resonance Skill | 100%. None needed                                                   |
+| [Buling](https://www.prydwen.gg/wuthering-waves/characters/buling)                                 | 6, Stringmaster best        | Rejuvenating Glow                      | Forte Circuit, Basic Attack, Resonance Skill         | Top of the range: 180%. 125% to 135% with two Resonance Chain nodes |
+| [Verina](https://www.prydwen.gg/wuthering-waves/characters/verina)                                 | 3, Variation best           | Rejuvenating Glow                      | Forte Circuit, Resonance Liberation, Resonance Skill | Top of the range: 230%                                              |
+| [Lily](https://www.prydwen.gg/wuthering-waves/characters/lily)                                     | 2, Lullaby best             | Rejuvenating Glow                      | Forte Circuit, Intro, Basic Attack                   | 250%, the number given for this set                                 |
+| [Cantarella](https://www.prydwen.gg/wuthering-waves/characters/cantarella)                         | 10, Whispers of Sirens best | Midnight Veil, the one for Havoc teams | Forte Circuit, Resonance Skill, Resonance Liberation | 120%, the number given beside Phrolova                              |
+| [Roccia](https://www.prydwen.gg/wuthering-waves/characters/roccia)                                 | 12, Tragicomedy best        | Midnight Veil or Moonlit Clouds        | Forte Circuit, Resonance Liberation, Basic Attack    | 120%, the number given beside Phrolova                              |
+| [Rebecca](https://www.prydwen.gg/wuthering-waves/characters/rebecca)                               | 10, Skull Thrasher best     | Moonlit Clouds                         | Forte Circuit, Resonance Liberation, Basic Attack    | Top of the range: 118%                                              |
+| [Lucilla (Echo support, second column)](https://www.prydwen.gg/wuthering-waves/characters/lucilla) | 11, Freeze Frame best       | Moonlit Clouds                         | Resonance Liberation, Resonance Skill, Forte Circuit | 100%                                                                |
+
+Different main stats: Buling and Cantarella may use one Energy Regen 3-cost. Verina and Lily use
+Energy Regen 3-cost, one may be Spectro DMG. Verina's 4-cost is CRIT Rate or ATK%. Lily's 4-cost and
+1-cost are HP%.
+
+- **No scores for Mortefi and Sanhua, or for Static Mist on Rebecca.** The scores rate the character's own damage. Prydwen ranks these higher for what they give the team, so a score would suggest a worse swap.
+- **Lily's crit for the team:** up to 10% CRIT Rate and 20% CRIT DMG, from Energy Regen over 190%, for Echo Skill damage only. We count it for Sigrika, whose damage is nearly all Echo Skill ([Lily](https://www.prydwen.gg/wuthering-waves/characters/lily), [Sigrika](https://www.prydwen.gg/wuthering-waves/characters/sigrika)).
+- **Rebecca's 30% CRIT DMG** is not counted. It lasts only while in Huntress mode, which the rotation leaves early.
+- **Battle pass weapons:** Solar Flame is one, says Rebecca's page. Celestial Spiral is not: it comes [from banners](https://game8.co/games/Wuthering-Waves/archives/474517). Our file had both the wrong way round.
+- **Left out:** Phrolova beside Yangyang: Xuanling, and Sigrika beside Phrolova. Nobody has checked yet which build they need there.
+
 ## Compared with a simulation
 
 On 2027-01-01 our estimates were compared with [Phrololab](https://phrololab.com), which plays each

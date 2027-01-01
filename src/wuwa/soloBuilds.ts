@@ -43,7 +43,8 @@ interface Solo {
   setNote?: string;
   /** Prydwen's damage scores, best first, so they double as the weapon list. */
   scores?: Record<string, number>;
-  /** Only for a support, who has no scores. */
+  /** Only for a support with no scores, or when the guide's order is not its
+   *  score order. */
   weapons?: string[];
   skills: SkillKey[];
   sets: string[];
@@ -126,6 +127,20 @@ const LUCILLA = {
   mains: 'Glacio DMG',
   energy: 100,
 } satisfies Partial<Solo>;
+// Second column: Echo, scored in a Sigrika team.
+const LUCILLA_ECHO = {
+  'Freeze Frame': 100,
+  'Lethean Elegy': 99,
+  Stringmaster: 87.6,
+  'Whispers of Sirens': 81.6,
+  'Rime-Draped Sprouts': 80.5,
+  'Forged Dwarf Star': 79.5,
+  'Luminous Hymn': 79.5,
+  'Cosmic Ripples': 73.5,
+  Augment: 73.3,
+  'Radiant Dawn': 68.6,
+  'Waltz in Masquerade': 62.1,
+};
 const QIUYUAN = {
   of: 'qiuyuan',
   version: '3.7',
@@ -193,23 +208,17 @@ const LIST: Build[] = [
     label: 'Echo build',
     setNote:
       'It needs only three pieces. Fill the other two with Reel of Spliced Memories or Moonlit Clouds.',
-    // Second column: Echo.
-    scores: {
-      'Freeze Frame': 100,
-      'Lethean Elegy': 99,
-      Stringmaster: 87.6,
-      'Whispers of Sirens': 81.6,
-      'Rime-Draped Sprouts': 80.5,
-      'Forged Dwarf Star': 79.5,
-      'Luminous Hymn': 79.5,
-      'Cosmic Ripples': 73.5,
-      Augment: 73.3,
-      'Radiant Dawn': 68.6,
-      'Waltz in Masquerade': 62.1,
-    },
+    scores: LUCILLA_ECHO,
     sets: ['Dream of the Lost'],
     subs: [...CRIT, 'ATK%', 'ATK'],
     setCrit: { 'Dream of the Lost': [20, 0] },
+  }),
+  solo('lucilla-echo-support', {
+    ...LUCILLA,
+    label: 'Echo support build',
+    scores: LUCILLA_ECHO,
+    sets: ['Moonlit Clouds'],
+    subs: [...CRIT, 'ATK%', 'ATK'],
   }),
   solo('suisui', {
     of: 'suisui',
@@ -670,6 +679,228 @@ const LIST: Build[] = [
     setCrit: { 'Dream of the Lost': [20, 0] },
     // Octet, at five stacks.
     ownCrit: [0, 25],
+  }),
+  solo('mortefi', {
+    of: 'mortefi',
+    version: '3.7',
+    setNote:
+      'Empyrean Anthem only beats Moonlit Clouds with a 5-star weapon and 9 or 10 crit substats.',
+    // No scores: they rate Mortefi's own damage, and the guide puts Static Mist
+    // first for what it gives the team.
+    weapons: [
+      'Static Mist',
+      'Spectrum Blaster',
+      'The Last Dance',
+      'Woodland Aria',
+      'Lux & Umbra',
+      'Spectral Trigger',
+      'Skull Thrasher',
+      'Solar Flame',
+      'Relativistic Jet',
+      'Pistols#26',
+    ],
+    skills: ['liberation', 'forte', 'basic'],
+    sets: ['Moonlit Clouds', 'Empyrean Anthem'],
+    mains: 'Fusion DMG',
+    subs: [...USUAL, 'ATK'],
+    energy: 130,
+  }),
+  solo('lupa', {
+    of: 'lupa',
+    version: '3.7',
+    scores: {
+      'Wildfire Mark': 100,
+      'Ages of Harvest': 87.8,
+      Kumokiri: 87.3,
+      'Verdant Summit': 85.4,
+      'Radiance Cleaver': 84.1,
+      'Thunderflare Dominion': 83.6,
+      'Lustrous Razor': 78.1,
+      'Waning Redshift': 75.4,
+      'Aureate Zenith': 74,
+      Autumntrace: 72.3,
+      'Helios Cleaver': 68.9,
+      'Meditations on Mercy': 66.6,
+    },
+    skills: ['liberation', 'intro', 'forte'],
+    sets: ['Flaming Clawprint'],
+    mains: 'Fusion DMG',
+    subs: [...USUAL, 'ATK', 'Resonance Liberation DMG'],
+    energy: 130,
+  }),
+  solo('sanhua', {
+    of: 'sanhua',
+    version: '3.7',
+    // No scores, like Mortefi: Emerald Sentence is first for the team.
+    weapons: [
+      'Emerald Sentence',
+      'Blazing Brilliance',
+      'Azure Oath',
+      'Everbright Polestar',
+      'Unspoken Rue',
+      'Frostburn',
+      'Red Spring',
+      'Glint of Clouds',
+      'Emerald of Genesis',
+      'Feather Edge',
+      'Commando of Conviction',
+    ],
+    skills: ['forte', 'liberation', 'skill'],
+    sets: ['Moonlit Clouds'],
+    mains: 'Glacio DMG',
+    subs: USUAL,
+    energy: 100,
+  }),
+  solo('buling', {
+    of: 'buling',
+    version: '3.8',
+    weapons: [
+      'Stringmaster',
+      'Lethean Elegy',
+      'Rime-Draped Sprouts',
+      'Luminous Hymn',
+      'Cosmic Ripples',
+      'Waltz in Masquerade',
+    ],
+    skills: ['forte', 'basic', 'skill'],
+    sets: ['Rejuvenating Glow'],
+    mains: {
+      cost4: CRIT,
+      cost3a: ['Electro DMG'],
+      cost3b: ['Electro DMG', 'Energy Regen'],
+      cost1: ['ATK%'],
+    },
+    subs: [...USUAL, 'ATK'],
+    // 125 to 135 is enough with two Resonance Chain nodes.
+    energy: 180,
+  }),
+  solo('verina', {
+    of: 'verina',
+    version: '3.6',
+    weapons: ['Variation', 'Rectifier#25', 'Call of the Abyss'],
+    skills: ['forte', 'liberation', 'skill'],
+    sets: ['Rejuvenating Glow'],
+    mains: {
+      cost4: ['CRIT Rate', 'ATK%'],
+      cost3a: ['Energy Regen'],
+      cost3b: ['Energy Regen', 'Spectro DMG'],
+      cost1: ['ATK%'],
+    },
+    subs: [...USUAL, 'ATK'],
+    energy: 230,
+  }),
+  solo('lily', {
+    of: 'lily',
+    version: '3.8',
+    weapons: ['Lullaby', 'Cadenza'],
+    skills: ['forte', 'intro', 'basic'],
+    sets: ['Rejuvenating Glow'],
+    mains: {
+      cost4: ['HP%'],
+      cost3a: ['Energy Regen'],
+      cost3b: ['Energy Regen', 'Spectro DMG'],
+      cost1: ['HP%'],
+    },
+    subs: [
+      'Energy Regen',
+      'CRIT DMG',
+      'CRIT Rate',
+      'HP%',
+      'Heavy Attack DMG',
+      'HP',
+    ],
+    // The number for this set. The main echo adds the last 10 in a fight.
+    energy: 250,
+  }),
+  solo('cantarella', {
+    of: 'cantarella',
+    version: '3.7',
+    scores: {
+      'Whispers of Sirens': 100,
+      'Rime-Draped Sprouts': 87,
+      Stringmaster: 85,
+      'Lethean Elegy': 84.5,
+      'Luminous Hymn': 82.6,
+      'Cosmic Ripples': 82.5,
+      'Radiant Dawn': 77.9,
+      Augment: 77.8,
+      'Fusion Accretion': 71.8,
+      'Jinzhou Keeper': 68.4,
+    },
+    skills: ['forte', 'skill', 'liberation'],
+    // The set for Havoc teams, and the Energy Regen given for it.
+    sets: ['Midnight Veil'],
+    mains: {
+      cost4: CRIT,
+      cost3a: ['Havoc DMG'],
+      cost3b: ['Havoc DMG', 'Energy Regen'],
+      cost1: ['ATK%'],
+    },
+    subs: [...USUAL, 'ATK', 'Basic Attack DMG'],
+    energy: 120,
+  }),
+  solo('roccia', {
+    of: 'roccia',
+    version: '3.6',
+    setNote:
+      'Midnight Veil only beats Moonlit Clouds with a 5-star weapon and 9 or 10 crit substats.',
+    scores: {
+      Tragicomedy: 100,
+      'Solsworn Ciphers': 90,
+      'Blazing Justice': 88.2,
+      "Verity's Handle": 88.1,
+      'Pulsation Bracer': 86.6,
+      "Moongazer's Sigil": 84.7,
+      'Abyss Surges': 81.2,
+      'Aether Strike': 72.9,
+      'Celestial Spiral': 72.6,
+      Stonard: 69.5,
+      'Hollow Mirage': 69.2,
+      'Legend of Drunken Hero': 66.6,
+    },
+    skills: ['forte', 'liberation', 'basic'],
+    sets: ['Midnight Veil', 'Moonlit Clouds'],
+    mains: 'Havoc DMG',
+    subs: [...USUAL, 'Heavy Attack DMG', 'ATK'],
+    // The number given beside Phrolova.
+    energy: 120,
+    first:
+      'Get Roccia to 70% CRIT Rate first. That gives the whole team the most ATK.',
+  }),
+  solo('rebecca', {
+    of: 'rebecca',
+    version: '3.6',
+    weapons: [
+      'Skull Thrasher',
+      'Spectrum Blaster',
+      'Static Mist',
+      'Phasic Homogenizer',
+      'Woodland Aria',
+      'The Last Dance',
+      'Spectral Trigger',
+      'Lux & Umbra',
+      'Solar Flame',
+      'Pistols#26',
+    ],
+    // Static Mist has no score here: the guide puts it third for the team, but
+    // its 83.3 is only Rebecca's own damage.
+    scores: {
+      'Skull Thrasher': 100,
+      'Spectrum Blaster': 93,
+      'Phasic Homogenizer': 90.7,
+      'Woodland Aria': 86.3,
+      'The Last Dance': 85.8,
+      'Spectral Trigger': 85.4,
+      'Lux & Umbra': 85.4,
+      'Solar Flame': 77.7,
+      'Pistols#26': 75.8,
+    },
+    skills: ['forte', 'liberation', 'basic'],
+    sets: ['Moonlit Clouds'],
+    mains: 'Electro DMG',
+    subs: [...USUAL, 'Basic Attack DMG', 'ATK'],
+    // Huntress mode's 30% CRIT DMG is left out: Rebecca soon switches to Guts.
+    energy: 118,
   }),
 ];
 
