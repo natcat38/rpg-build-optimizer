@@ -2,7 +2,7 @@ import { cn } from '../components/ui/cn';
 import { Disclosure } from '../components/ui/Disclosure';
 import { SourceLink } from '../components/ui/SourceLink';
 import { TEAMS } from './data';
-import { lineup, type Account } from './rank';
+import { lineup, orderTeams, outOfDate, type Account } from './rank';
 import type { Team } from './types';
 import { longDate, nameOf } from './words';
 
@@ -17,6 +17,9 @@ export function TeamPicker({
   onPick: (id: string) => void;
 }) {
   const [{ source, gameVersion }] = TEAMS;
+  // Swedish dates are YYYY-MM-DD, in the player's own time zone.
+  const today = new Date().toLocaleDateString('sv-SE');
+  const ordered = orderTeams(TEAMS, account, today);
   const cards = (teams: Team[]) => (
     <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {teams.map((team) => {
@@ -49,6 +52,11 @@ export function TeamPicker({
                 Whimpering Wastes: {team.wastes}
               </span>
             )}
+            {outOfDate(team, today) && (
+              <span className="text-warning mt-1 block text-sm">
+                Out of date (version {team.gameVersion})
+              </span>
+            )}
             {missing.length < members.length && (
               <span className="mt-1 block text-sm text-paper/85">
                 {missing.length
@@ -68,7 +76,7 @@ export function TeamPicker({
       </h2>
       {selected ? (
         <>
-          {cards(TEAMS.filter((t) => t.id === selected))}
+          {cards(ordered.filter((t) => t.id === selected))}
           {/* A new pick closes it again. */}
           <Disclosure
             key={selected}
@@ -76,11 +84,11 @@ export function TeamPicker({
             size="md"
             className="mt-2"
           >
-            {cards(TEAMS.filter((t) => t.id !== selected))}
+            {cards(ordered.filter((t) => t.id !== selected))}
           </Disclosure>
         </>
       ) : (
-        cards(TEAMS)
+        cards(ordered)
       )}
       <p className="mt-2 text-xs text-muted">
         T0 is the best group and T0.5 is next. Expert opinion, version{' '}

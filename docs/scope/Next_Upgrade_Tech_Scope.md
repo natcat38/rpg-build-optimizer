@@ -295,9 +295,9 @@ Leave out: the sample account and the `placeholder target` labels. A first visit
 - Left out: Mortefi, Lupa, Sanhua, Buling, Verina, Lily, Cantarella, Roccia and Rebecca, and Phrolova as a teammate. They are only second choices in a slot. Add them if someone asks.
 - A build can carry `setNote`, when a character's usual set is wrong for this team. Denia and Chisa have one.
 
-## Slice 7: Expiry and characters with two builds
+## Slice 7: Expiry and characters with two builds (done 2027-01-01)
 
-**Files:** `src/wuwa/teams.ts`, `src/wuwa/WuwaView.tsx` · **Size:** M
+**Files:** `src/wuwa/rank.ts`, `src/wuwa/TeamPicker.tsx` · **Size:** M
 
 ### 7.1 Out-of-date teams
 

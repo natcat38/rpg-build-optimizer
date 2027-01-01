@@ -82,6 +82,25 @@ export function lineup(team: Team, account: Account): Member[] {
   }));
 }
 
+/** `today` is YYYY-MM-DD. The review day itself still counts. */
+export const outOfDate = (team: Team, today: string) => today > team.reviewBy;
+
+/** Teams still in date first, then the fewest missing characters. Ties keep
+ *  the list's own order. */
+export function orderTeams(
+  teams: Team[],
+  account: Account,
+  today: string,
+): Team[] {
+  const missing = (t: Team) =>
+    lineup(t, account).filter((m) => !m.owned).length;
+  return [...teams].sort(
+    (a, b) =>
+      Number(outOfDate(a, today)) - Number(outOfDate(b, today)) ||
+      missing(a) - missing(b),
+  );
+}
+
 /** The lowest stop that not every skill has reached, and the skills below it. */
 export function nextStop(
   skills: SkillKey[],

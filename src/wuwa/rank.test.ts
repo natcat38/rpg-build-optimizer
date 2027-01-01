@@ -6,6 +6,7 @@ import {
   firstStep,
   lineup,
   nextStep,
+  orderTeams,
   type Account,
   type Step,
 } from './rank';
@@ -213,5 +214,27 @@ describe('comparing two guides', () => {
     const b = pair({}, { mainStats: { ...base.mainStats, cost4: ['HP%'] } });
     expect(agree(b).mainStats.cost4).toEqual([]);
     expect(agree(b).mainStats.cost1).toEqual(['ATK%']);
+  });
+});
+
+describe('team order', () => {
+  const ids = (today: string, a: Account, teams = TEAMS) =>
+    orderTeams(teams, a, today).map((t) => t.id);
+  const nobody: Account = { characters: {}, gear: {} };
+
+  it('puts teams the player can field first, and ties in list order', () => {
+    const a = {
+      ...nobody,
+      characters: { jingran: DONE, iuno: DONE, 'the-shorekeeper': DONE },
+    };
+    expect(ids('2027-01-01', a)[0]).toBe('jingran');
+    expect(ids('2027-01-01', nobody)).toEqual(TEAMS.map((t) => t.id));
+  });
+
+  it('moves a team to the bottom the day after its review date', () => {
+    const [old, ...rest] = TEAMS;
+    const teams = [{ ...old, reviewBy: '2027-01-10' }, ...rest];
+    expect(ids('2027-01-10', nobody, teams)[0]).toBe(old.id);
+    expect(ids('2027-01-11', nobody, teams).pop()).toBe(old.id);
   });
 });
