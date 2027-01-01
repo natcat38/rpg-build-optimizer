@@ -26,8 +26,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
-          npm run --silent versions:check > report.txt
-          status=$?
+          # Actions runs this with -e, so catch the exit code here.
+          status=0
+          npm run --silent versions:check > report.txt || status=$?
           cat report.txt
           if [ "$status" -eq 0 ]; then exit 0; fi
           # 1 means a source could not be read: fail, so it is never missed.
