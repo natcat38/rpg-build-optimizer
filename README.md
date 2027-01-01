@@ -34,7 +34,7 @@ A GOOD-file upload unlocks the four account-level features — Roster, Teams, Pl
 - **One plan** — optimised builds for all eight members over your shared inventory, plus one farming list.
 - **Investment advice** — which characters to pull for and which weapons to craft, ranked by the team-score points each would unlock.
 
-**Wuthering Waves** has its own tab: pick a team, answer a short form, and get one thing to do next, taken from published guides. It covers Prydwen's top 12 teams, and plans which of them to bring to Whimpering Wastes and Endstate Matrix. **Honkai: Star Rail** works the same way and covers 41 teams across all four endgame modes. It also says which relic stats to look for with the light cone you have.
+**Wuthering Waves** has its own tab: pick a team, answer a short form, and get one thing to do next, taken from published guides. It covers Prydwen's top 12 teams, and plans which of them to bring to Whimpering Wastes and Endstate Matrix. **Honkai: Star Rail** works the same way and covers 50 teams across all four endgame modes. It also says which relic stats to look for with the light cone you have.
 
 ## Quick start
 

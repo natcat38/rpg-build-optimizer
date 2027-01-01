@@ -87,6 +87,14 @@ export const CHARACTERS: Record<string, Character> = {
   natasha: { name: 'Natasha', path: 'Abundance' },
   yukong: { name: 'Yukong', path: 'Harmony' },
   hanya: { name: 'Hanya', path: 'Harmony' },
+  'the-herta': { name: 'The Herta', path: 'Erudition' },
+  anaxa: { name: 'Anaxa', path: 'Erudition' },
+  aglaea: { name: 'Aglaea', path: 'Remembrance' },
+  cipher: { name: 'Cipher', path: 'Nihility' },
+  robin: { name: 'Robin', path: 'Harmony' },
+  aventurine: { name: 'Aventurine', path: 'Preservation' },
+  feixiao: { name: 'Feixiao', path: 'Hunt' },
+  'topaz-numby': { name: 'Topaz & Numby', path: 'Hunt' },
 };
 
 const SHOP = 'the Forgotten Hall shop';
@@ -234,6 +242,17 @@ export const LIGHT_CONES: Record<string, LightCone> = {
   'Rise and Sing': { path: 'Remembrance' },
   Shadowburn: { path: 'Remembrance' },
   'Fly Into a Pink Tomorrow': { path: 'Remembrance', from: 'a story quest' },
+
+  Reminiscence: { path: 'Remembrance' },
+  "Geniuses' Greetings": { path: 'Remembrance' },
+  'The Great Cosmic Enterprise': { path: 'Erudition' },
+  Sagacity: { path: 'Erudition' },
+  "For Tomorrow's Journey": { path: 'Harmony' },
+  'Inherently Unjust Destiny': { path: 'Preservation' },
+  'Concert for Two': { path: 'Preservation' },
+  "Landau's Choice": { path: 'Preservation' },
+  'I Venture Forth to Hunt': { path: 'Hunt' },
+  'Return to Darkness': { path: 'Hunt', ...PASS },
 };
 
 export const RELIC_SETS = [
@@ -265,6 +284,10 @@ export const RELIC_SETS = [
   'Champion of Streetwise Boxing',
   'Musketeer of Wild Wheat',
   'Wastelander of Banditry Desert',
+  'Hunter of Glacial Forest',
+  'Hero of Triumphant Song',
+  'The Wind-Soaring Valorous',
+  'Knight of Purity Palace',
 ];
 
 export const ORNAMENT_SETS = [
@@ -659,5 +682,68 @@ export const TEAMS: Team[] = [
     members: ['acheron', 'jiaoqiu', 'tribbie', 'hyacine'],
     usage: {},
     source: ICY('jiaoqiu', '2026-12-02'),
+  },
+  {
+    id: 'the-herta',
+    name: 'The Herta with Anaxa',
+    members: ['the-herta', 'anaxa', 'tribbie', 'dan-heng-permansor-terrae'],
+    usage: {},
+    source: HB('the-herta'),
+  },
+  {
+    id: 'anaxa',
+    name: 'Anaxa with Cerydra',
+    members: ['anaxa', 'cerydra', 'cyrene', 'dan-heng-permansor-terrae'],
+    usage: {},
+    source: HB('anaxa'),
+  },
+  {
+    id: 'aglaea',
+    name: 'Aglaea with Sunday',
+    members: ['aglaea', 'sunday', 'tribbie', 'huohuo'],
+    usage: {},
+    source: HB('aglaea', '2026-12-30'),
+  },
+  {
+    id: 'aglaea-cyrene',
+    name: 'Aglaea with Cyrene',
+    members: ['aglaea', 'cyrene', 'robin-summeretto', 'hyacine'],
+    usage: {},
+    source: HB('aglaea', '2026-12-30'),
+  },
+  {
+    id: 'feixiao',
+    name: 'Feixiao with Robin',
+    members: ['feixiao', 'robin', 'topaz-numby', 'aventurine'],
+    usage: {},
+    source: HB('feixiao'),
+  },
+  {
+    id: 'feixiao-ashveil',
+    name: 'Feixiao with Ashveil',
+    members: ['feixiao', 'ashveil', 'mortenax-blade', 'tribbie'],
+    usage: {},
+    source: HB('feixiao'),
+  },
+  {
+    id: 'acheron-cipher',
+    name: 'Acheron with Cipher',
+    members: ['acheron', 'cipher', 'mortenax-blade', 'hyacine'],
+    usage: {},
+    source: HB('cipher'),
+  },
+  {
+    id: 'castorice-cipher',
+    name: 'Castorice with Cipher',
+    members: ['castorice', 'evernight', 'cipher', 'hyacine'],
+    usage: {},
+    source: HB('cipher'),
+  },
+  {
+    id: 'aventurine-waveflair-robin',
+    name: 'Aventurine Waveflair with Robin',
+    members: ['aventurine-waveflair', 'yao-guang', 'robin', 'huohuo'],
+    usage: {},
+    source: HB('robin'),
   },
 ];
