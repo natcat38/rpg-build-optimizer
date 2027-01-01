@@ -57,3 +57,20 @@ opens an issue when we are behind.
    ```
 
    Commit the regenerated `docs/speed-report.md` if it changed.
+
+## Honkai: Star Rail
+
+The HSR tab runs on its own dates. Run this when a list says it is out of date, and after each HSR
+version.
+
+1. **Team lists.** Read the four mode pages under `hsr-build.com/best-teams`. In `src/hsr/data.ts`,
+   update `MODES` (season, players, end date, count date) and each team's `usage`, add teams that
+   are new to a list of 21, and drop teams that are on none. `data.test.ts` checks the 21.
+2. **New characters.** Add two guides from two websites to `src/hsr/builds.ts`, and the character,
+   light cones and sets to `data.ts`. No second guide means the team stays out.
+3. **Changed guides.** For each build, compare the guide's own date with `updatedOn`. Retype the
+   ones that moved.
+4. **Check the typing** against the saved pages, and record any choice you had to make in
+   [hsr-guide-check.md](../research/hsr-guide-check.md).
+
+Wait 2 seconds between pages on HSR Build. If a site refuses, stop.

@@ -95,7 +95,8 @@ These apply to the HSR tab only. **Build**, **step** and **skill stop** mean the
 - **Memosprite** — a summoned ally with its own skills. The UI says "pet".
 - **Relics** — the four gear pieces: head, hands, body and feet.
 - **Ornaments** — the two planar gear pieces: sphere and rope. They have their own sets.
-- **Speed target** — the Speed both guides accept, as a minimum or a ceiling.
+- **Speed target** — the Speed the guides accept, as a minimum or a ceiling. Missing when a guide advises against one.
+- **Mode** — one of the four endgame modes. Each has its own team list, season and end date.
 
 ### Five things called "score"
 
