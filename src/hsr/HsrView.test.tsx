@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import HsrView from './HsrView';
@@ -143,5 +143,36 @@ describe('HSR tab', () => {
     expect(screen.getByText(/no Speed number to check/)).toHaveTextContent(
       'Both guides say: 1 less than your main damage dealer.',
     );
+  });
+
+  it('plans a mode, says what is missing, and opens the team', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-02T12:00') });
+    useHsrAccount.setState({
+      characters: Object.fromEntries(
+        ['castorice', 'evernight', 'cyrene', 'hyacine'].map((k) => [
+          k,
+          { level: 70, skills: {} },
+        ]),
+      ),
+    });
+    const { unmount } = render(<HsrView />);
+    await click('Plan Apocalyptic Shadow');
+    const plan = within(
+      screen.getByRole('region', { name: 'Which Mode Are You Stuck In?' }),
+    );
+    expect(
+      plan.getByText('Raise Castorice from level 70 to 80.'),
+    ).toBeVisible();
+    expect(plan.getAllByText('No full team left')).toHaveLength(2);
+    await click('Check Castorice with Cyrene');
+    expect(useHsrAccount.getState().lastTeam).toBe('castorice');
+    expect(screen.getByRole('region', { name: 'Do This Next' })).toHaveFocus();
+    unmount();
+
+    vi.setSystemTime(new Date('2027-02-08T12:00'));
+    render(<HsrView />);
+    await click('Plan Apocalyptic Shadow');
+    expect(screen.getByText(/We have no new plan yet/)).toBeVisible();
+    vi.useRealTimers();
   });
 });

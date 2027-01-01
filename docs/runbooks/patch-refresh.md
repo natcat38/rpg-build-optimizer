@@ -86,4 +86,9 @@ version.
 5. **Check the typing** against the saved pages, and record any choice you had to make in
    [hsr-guide-check.md](../research/hsr-guide-check.md).
 
+6. **Mode plans.** When a season in `src/hsr/modes.ts` ends, read that mode's GachaFans guide and check
+   the bosses and elements against HSR Build. Update `endsOn`, the source dates, `tips`, and each
+   fight's `boss`, `weak`, `best` and `note`. `best` takes only main damage dealers with a team in
+   `TEAMS`. Anomaly Arbitration changes with every version, the others about every six weeks.
+
 Wait 2 seconds between pages on HSR Build. If a site refuses, stop.
