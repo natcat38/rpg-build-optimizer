@@ -1,7 +1,7 @@
 # Next Upgrade: Tech Scope (WuWa, phases 0 and 1)
 
-Status: **approved by the owner** (2027-01-01). Slice 1 is built.
-Product scope: [Next_Upgrade_Product_Scope.md](Next_Upgrade_Product_Scope.md). Design reference: `prototypes/wuwa/index.html`, thrown away after Slice 5.
+Status: **approved by the owner** (2027-01-01). Slices 1 to 5 are built; the owner tries the screen before Phase 1.
+Product scope: [Next_Upgrade_Product_Scope.md](Next_Upgrade_Product_Scope.md). The mock-up it came from was deleted in Slice 5.
 
 Covers the WuWa tab only. HSR, Genshin's new layout and phase 2 damage numbers each get their own tech scope once WuWa has shipped, so they can reuse what it teaches.
 
@@ -40,7 +40,7 @@ Input: a team in slot order (main damage dealer first), the saved answers, the b
 ```text
 for each owned character in the team, in slot order:
   take the FIRST that applies:
-    1 level below target                                 -> raise level
+    1 level below 80                                     -> raise to 80
     2 weapon not on either guide's list, listed one owned -> equip it
     3 any agreed top skill below target                  -> raise to the next stop, together
     4 gear set wrong                                     -> switch set, with its main stats
@@ -48,7 +48,8 @@ for each owned character in the team, in slot order:
     5 weapon not listed, none owned, one is buyable      -> buy or craft it
     6 nothing above                                      -> smaller stats
 the first character whose step is 1 to 5 wins
-if none, show "in good shape" with step 6
+if none, and the main damage dealer is below 90      -> raise them to 90
+if none of those, show "in good shape" with step 6
 ```
 
 A blank answer stops that character at that point with "Tell us ...". It is never read as zero.
@@ -81,7 +82,7 @@ type SkillKey = 'basic' | 'skill' | 'forte' | 'liberation' | 'intro';
 interface Source {
   name: string;
   url: string; // https
-  checkedOn: string; // YYYY-MM-DD, when a person read it
+  checkedOn: string; // YYYY-MM-DD, when it was read
   updatedOn: string; // the guide's own date
   gameVersion?: string; // only some guides say
 }
@@ -130,7 +131,7 @@ Weapons carry `type` and, where it applies, `buyable: 'battle-pass' | 'craft'` w
 
 **Q2. Skill stops: yes.** 6 and 8 are the app's own pacing and are labelled so. 10 is the [game's cap](https://game8.co/games/Wuthering-Waves/archives/455396).
 
-- Level target: 80 is likely right. Skill level 9 needs a character's rank 6. [Prydwen](https://www.prydwen.gg/wuthering-waves/guides/resonator-progression) says each rank adds 10 levels up to 90, so the sixth and last rank should open at 80. That is worked out, not stated. Slice 2 needs a source or an in-game check that says it directly.
+- Level target (owner, 2027-01-01): 80 for everyone, then 90 for the main damage dealer only, once nobody on the team has another step. 80 is our own rule of thumb and is labelled so.
 
 **Q3. Phase 0 team: Hsin, Suoming, The Shorekeeper.** Prydwen's Hsin Unison team, top group (T0), Tower of Adversity.
 
@@ -171,7 +172,7 @@ const GenshinApp = lazy(() => import('./App'));
 
 ## Slice 2: One team's data
 
-**Files:** `src/wuwa/types.ts`, `src/wuwa/data/{characters,weapons,sets,builds,teams}.ts`, `src/wuwa/data/data.test.ts` · **Size:** M
+**Files:** `src/wuwa/types.ts`, `src/wuwa/data.ts`, `src/wuwa/data.test.ts` (one file until Slice 6 needs more) · **Size:** M
 
 ### 2.1 Enter the data
 
@@ -192,7 +193,7 @@ Characters, weapons and sets used by the Phase 0 team only, with the shapes from
 
 ### 2.3 Catch typing mistakes
 
-These tests prove the data is well formed, not that it is true. Before merge, the facts are read a second time and compared with our file. A fresh agent does this for Prydwen, given only the links. For Mobalytics the owner compares one short list per character with the page. The result goes in the pull request.
+These tests prove the data is well formed, not that it is true. Before merge, the facts are read a second time and compared with our file. A fresh agent does this for Prydwen, given only the links. For Mobalytics the owner compares one short list per character with the page. The result goes in [the guide check](../research/wuwa-guide-check.md).
 
 ## Slice 3: Ranking
 
@@ -266,7 +267,7 @@ Leave out: the sample account and the `placeholder target` labels. A first visit
 - One test clicks through: pick a team, answer everything, mark steps done, reload, answers still there.
 - Check in a browser at 320, 375, 768 and 1440 px.
 - Run `npm run size:check`. WuWa must load as its own chunk. If the total passes the 5% limit, update the baseline on purpose and say so in the pull request.
-- Make WuWa the default tab and delete `prototypes/`.
+- Make WuWa the default tab and delete the mock-up.
 
 # Phase 1: Every current team
 

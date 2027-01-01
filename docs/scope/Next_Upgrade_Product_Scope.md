@@ -127,6 +127,7 @@ Settled after the owner tried the WuWa mock-up (2026-12-31):
 - The screen is a checklist: one row per character, and tapping a box changes that answer
 - A character's top three skills are raised together in stops, not one at a time. The stops are 6, 8 and 10. 10 is the game's cap, 6 and 8 are our own pacing and say so
 - A wrong gear set and its main stats are one step. Main stats are a step of their own only when the set is already right
+- Everyone goes to level 80. Only the main damage dealer goes on to 90, last of all
 - Prydwen and Mobalytics are the two guides, on trial for the first team: Hsin, Suoming and The Shorekeeper
 - The ranking order stays as written, including paid steps for the main damage dealer before teammates
 
